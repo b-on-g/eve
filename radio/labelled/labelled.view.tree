@@ -1,7 +1,7 @@
 $eve_radio_labelled $eve_button
 	variant? \ghost
 	size? \m
-	justify_content \flex-start
+	justify_content? \flex-start
 	attr *
 		^
 		for <= radio_id \

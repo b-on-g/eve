@@ -52,9 +52,10 @@
 
 | Что | Статус | Сделать |
 | --- | --- | --- |
-| Палитра (`palette/`, OKLCH + HSL fallback) | есть, 10 пресетов | держать модель «тема = 4 параметра», пресеты короткие |
-| Типографика (`$eve_text_*`) | есть (`bodyMd` и др.) | **в $mol токенов нет** — завершить шкалу (size/weight/line, `1rem` база, `1.5rem` строка, `.5rem` ритм — [AGENTS/размеры и отступы](AGENTS/размеры и отступы)); привести к antd Typography, не к inline h1..h6 из `$mol_text` |
-| Размеры/отступы | частично ($mol_gap) | `control_height` (min 40px/6mm для тач), радиусы, шкала `0.25/.5/.75/1rem` |
+| Палитра (`palette/`, OKLCH + HSL fallback) | есть, 10 пресетов | держать модель «тема = 4 параметра + `radius_ratio`», пресеты короткие |
+| Типографика (`$eve_text_*`) | есть (`bodyMd` и др.) | роли контракта (`$eve_identity_text_roles`) → стили бренда, many-to-one; **в $mol токенов нет** — шкала у каждого пака (size/weight/line, `1rem` база, `1.5rem` строка, `.5rem` ритм — [AGENTS/размеры и отступы](AGENTS/размеры и отступы)); привести к antd Typography, не к inline h1..h6 из `$mol_text` |
+| Идентика бренда (`identity/`) | есть | контракт + 3 пака (`$mol`, Geist, Wildberries), strictness (fail-fast), session-pinned, переключатель в тулбаре; см. [identity/readme.md](identity/readme.md). Дальше: редактор тем = генератор атрибутов/переменных поверх идентики |
+| Размеры/отступы | частично ($mol_gap) | `control_height` (min 40px/6mm для тач), радиусы (`radius = height / radius_ratio`), шкала `0.25/.5/.75/1rem` |
 | Слои z-index | `$mol_layer` 1..5 | оставить, добавить слои оверлеев (диалог → поповер → тултип → тост) |
 | Motion | нет | токены длительности/кривой (модель antd `motion`), анимации закрытия через `data-enter`/`data-leave` |
 | Тема | `theme/`, `palette/` | скин-плагин (модель `$bog_builderui_skin`): атрибуты на корне + raw `theme.css` с пресетами; **редактор тем = генератор атрибутов/переменных**, не TS-кода |

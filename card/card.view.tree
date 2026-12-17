@@ -1,5 +1,5 @@
 $eve_card $eve_flex
-	direction \column
+	direction? \column
 	sub /
 		<= Head $eve_surface
 			variant \ghost

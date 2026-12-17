@@ -1,8 +1,8 @@
 $eve_radio $eve_button
 	disabled? null
 	colors? \primary
-	justify_content \center
-	align_items \center
+	justify_content? \center
+	align_items? \center
 	size? null
 	attr *
 		^
