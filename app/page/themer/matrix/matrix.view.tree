@@ -1,0 +1,18 @@
+$eve_app_page_themer_matrix $eve_flex
+	direction \column
+	gap \1rem
+	sub /
+		<= Title $eve_text
+			content \Матрица состояний
+			text_role \subheading
+		<= Hint $eve_text
+			content \Каждая ячейка показывает пару состояний рядом: обычное и выбранное. Клик по образцу переключает выбор.
+			text_role \body
+		<= Grid $eve_flex
+			wrap \wrap
+			gap \1.5rem
+			sub <= Cells /
+				<= Cell* $eve_app_page_themer_matrix_cell
+					sample_variant <= cell_variant* \
+					sample_color <= cell_color* \
+					label <= cell_label* \

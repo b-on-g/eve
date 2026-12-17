@@ -3,7 +3,7 @@ $eve_radio $eve_button
 	colors? \primary
 	justify_content \center
 	align_items \center
-	size null
+	size? null
 	attr *
 		^
 		mol_check_checked <= checked? false

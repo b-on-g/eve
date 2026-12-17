@@ -9,6 +9,7 @@ $eve_app_page_components $eve_page
 				surfaces <= Surfaces $eve_app_page_components_surface
 				text <= Text $eve_app_page_components_text
 				link <= Link $eve_app_page_components_link
+				menu <= Menu $eve_app_page_components_menu
 				flex <= Flex $eve_app_page_components_flex
 				button <= Button $eve_app_page_components_button
 				alert <= Alert $eve_app_page_components_alert
@@ -21,6 +22,7 @@ $eve_app_page_components $eve_page
 				slider <= Slider $eve_app_page_components_slider
 				- delimiter for input logical (Надо где-то его придумать) 
 				radio <= Radio $eve_app_page_components_radio
+				input <= Input $eve_app_page_components_input
 				checkbox <= Checkbox $eve_app_page_components_checkbox
 				switch <= Switch $eve_app_page_components_switch
 				tab <= Tab $eve_app_page_components_tab

@@ -1,13 +1,14 @@
 $eve_text $eve_surface
-	variant \text
+	variant? \text
 	colors? \medium
 	interactive? null
-	text_variant \bodyMd
+	text_role? \body
+	text_variant? null
 	text_align \start
 	font_weight_override? null
 	variable_font false
 	modifiers /string
-	content \
+	content? \
 	sub /
 		<= Body $mol_text
 			text <= content \

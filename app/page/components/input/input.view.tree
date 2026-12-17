@@ -1,0 +1,63 @@
+$eve_app_page_components_input $eve_app_page_sb_page
+	title \Input
+	Head null
+	body /
+		<= Input_catalog $eve_app_page_sb_catalog
+			param \input
+			spreads *
+				basic <= Basic_page $eve_app_page_sb_page
+					title \Basic
+					body /
+						<= Basic_playground $eve_app_page_sb_playground
+							component_name \Live_input
+							default_source \
+								\Live_input $eve_input
+								\	- Text input: stock $mol_string control inside the field contract
+								\	label \E-mail
+								\	hint \name@domain.com
+								\	value? \me@example.com
+								\	clearable? true
+								\
+				states <= States_page $eve_app_page_sb_page
+					title \States
+					body /
+						<= States_playground $eve_app_page_sb_playground
+							component_name \Live_input_states
+							default_source \
+								\Live_input_states $eve_input
+								\	- Validation contract: describe, visible error, required, limits
+								\	label \Password
+								\	descr \At least 8 characters
+								\	error? \Too short
+								\	error_visible? true
+								\	required? true
+								\	length_max? +32
+								\	type \password
+								\	clearable? true
+								\
+				disabled <= Disabled_page $eve_app_page_sb_page
+					title \Disabled and ReadOnly
+					body /
+						<= Disabled_playground $eve_app_page_sb_playground
+							component_name \Live_input_disabled
+							default_source \
+								\Live_input_disabled $eve_input
+								\	- Disabled and readonly in two forms
+								\	label \Nickname
+								\	value? \eve_user
+								\	disabled? false
+								\	readonly? false
+								\
+				textarea <= Textarea_page $eve_app_page_sb_page
+					title \Textarea
+					body /
+						<= Textarea_playground $eve_app_page_sb_playground
+							component_name \Live_input_textarea
+							default_source \
+								\Live_input_textarea $eve_input_textarea
+								\	- Multiline variant on stock $mol_textarea_edit
+								\	label \Comment
+								\	hint \Say something
+								\	value? \
+								\	descr \Three rows tall
+								\

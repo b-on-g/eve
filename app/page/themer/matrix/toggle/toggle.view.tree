@@ -1,0 +1,5 @@
+$eve_app_page_themer_matrix_toggle $eve_button
+	selected? false
+	attr *
+		^
+		eve_selected <= selected? false

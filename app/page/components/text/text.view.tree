@@ -1,6 +1,8 @@
 $eve_app_page_components_text $eve_app_page_sb_page
 	title \Text
 	Head null
+	style_variant* \
+	style_label* \
 	body /
 		<= Text_catalog $eve_app_page_sb_catalog
 			param \text
@@ -13,12 +15,12 @@ $eve_app_page_components_text $eve_app_page_sb_page
 							default_source \
 								\Live_text $eve_text
 								\	colors \medium
-								\	text_variant \bodyMd
+								\	text_role \body
 								\	text_align \start
 								\	font_weight_override? null
 								\	variable_font false
 								\	modifiers /
-								\		underline
+								\		\underline
 								\	content \The quick brown fox jumps over the lazy dog.
 								\
 				samples <= Samples_page $eve_app_page_sb_page
@@ -36,39 +38,46 @@ $eve_app_page_components_text $eve_app_page_sb_page
 									sub /
 										<= H1 $eve_text
 											colors \primary
-											text_variant \heading3xl
-											content \Heading 3xl
+											text_role \heading
+											content \Heading role
 										<= H2 $eve_text
-											text_variant \heading2xl
-											content \Heading 2xl
-										<= H3 $eve_text
-											text_variant \headingXl
-											content \Heading xl
+											text_role \subheading
+											content \Subheading role
 								<= Body_stack $eve_flex
 									direction \column
 									gap \0.5rem
 									sub /
-										<= B_lg $eve_text
-											text_variant \bodyLg
-											content \Body large — quick brown fox
 										<= B_md $eve_text
-											text_variant \bodyMd
-											content \Body medium — quick brown fox
+											text_role \body
+											content \Body role — quick brown fox
 										<= B_sm $eve_text
-											text_variant \bodySm
-											content \Body small — quick brown fox
+											text_role \caption
+											content \Caption role — quick brown fox
+								<= Brand_scale $eve_flex
+									direction \column
+									gap \0.5rem
+									sub /
+										<= Scale_title $eve_text
+											text_role \subheading
+											content \Brand scale (active identity catalog)
+										<= Style_list $eve_flex
+											direction \column
+											gap \0.25rem
+											sub <= style_rows /
+												<= Style_row* $eve_text
+													text_variant <= style_variant* \
+													content <= style_label* \
 								<= Align_demo $eve_text
 									colors \high
-									text_variant \bodyMd
-									text_align \center
+									text_role \body
 									content \Centered body (text_align)
 								<= Weight_demo $eve_text
-									text_variant \bodyMd
+									text_role \body
 									font_weight_override \bold
-									content \Bold override on bodyMd
+									content \Bold override on body role
 								<= Variable_hint $eve_text
 									colors \low
-									text_variant \bodySm
+									text_role \caption
 									content \Toggle variable_font in Playground for variable fonts (wght axis); static fonts ignore it.
 								<= Modifiers_row $eve_flex
 									direction \row
@@ -77,25 +86,25 @@ $eve_app_page_components_text $eve_app_page_sb_page
 									wrap \wrap
 									sub /
 										<= Mod_upper $eve_text
-											text_variant \bodyMd
+											text_role \body
 											modifiers /
-												uppercase
+												\uppercase
 											content \uppercase
 										<= Mod_strike $eve_text
-											text_variant \bodyMd
+											text_role \body
 											modifiers /
-												strikethrough
+												\strikethrough
 											content \strikethrough
 										<= Mod_under $eve_text
-											text_variant \bodyMd
+											text_role \body
 											modifiers /
-												underline
+												\underline
 											content \underline
 										<= Mod_combo $eve_text
-											text_variant \bodyMd
+											text_role \body
 											modifiers /
-												underline
-												strikethrough
+												\underline
+												\strikethrough
 											content \underline + strikethrough
 								<= Interactive_row $eve_flex
 									direction \row

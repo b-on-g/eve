@@ -23,31 +23,38 @@ $eve_app_page_components_surface $eve_app_page_sb_page
 								\
 				showcase <= Showcase_page $eve_app_page_sb_page
 					title \Showcase
-					body /
-						<= Hint $eve_text
-							variant \text
-							colors \low
-							text_variant \bodyMd
-							content \TODO: сделать по-другому селект этот, а то он путает...
-						<= Variant_select $mol_select
-							dictionary <= variants *
-								soft \Soft
-								solid \Solid
-								outline \Outline
-								ghost \Ghost
-							value? <=> Variant_select_value? \soft
-						<= Card $eve_flex
-							align_items \center
-							justify_content \center
-							sub /
-								<= Showcase_grid $eve_surface
-									sub <= grid_cells /
-	Grid_empty $eve_surface
-	Grid_column_header* $mol_paragraph
-		title <= grid_header_text* \
-	Grid_row_header* $mol_paragraph
-		title <= grid_row_text* \
+					body <= showcase_groups /
+	Showcase_group* $eve_flex
+		direction \column
+		sub /
+			<= Group_title* $eve_text
+				variant \text
+				colors \high
+				text_role \body
+				content <= group_title* \
+			<= Group_grid* $eve_surface
+				sub <= group_cells* /
+	Grid_empty* $mol_view
+	Grid_column_header* $eve_text
+		variant \text
+		colors \medium
+		text_role \caption
+		content <= grid_header_text* \
+	Grid_row_header* $eve_text
+		variant \text
+		colors \medium
+		text_role \caption
+		content <= grid_row_text* \
 	Grid_cell* $eve_surface
-		variant <= Variant_select_value
+		variant <= grid_cell_variant* \
 		colors <= grid_cell_color* \
 		state <= grid_cell_state* \
+		attr *
+			^
+			eve_selected <= grid_cell_selected* false
+		sub /
+			<= Cell_caption* $eve_text
+				variant \text
+				colors? null
+				text_role \caption
+				content <= grid_cell_caption* \

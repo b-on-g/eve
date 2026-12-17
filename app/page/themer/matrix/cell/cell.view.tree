@@ -1,0 +1,34 @@
+$eve_app_page_themer_matrix_cell $eve_flex
+	direction \row
+	gap \1rem
+	size \s
+	colors \low
+	variant \soft
+	sample_variant? \
+	sample_color? \
+	label? \
+	sub /
+		<= Not_selected_column $eve_flex
+			direction \column
+			gap \0.25rem
+			align_items \center
+			sub /
+				<= Not_selected $eve_app_page_themer_matrix_toggle
+					variant <= sample_variant
+					colors <= sample_color
+					label <= label
+				<= Not_selected_caption $eve_text
+					content \не выбран
+					text_role \caption
+		<= Selected_column $eve_flex
+			direction \column
+			gap \0.25rem
+			align_items \center
+			sub /
+				<= Selected $eve_app_page_themer_matrix_toggle
+					variant <= sample_variant
+					colors <= sample_color
+					label <= label
+				<= Selected_caption $eve_text
+					content \выбран
+					text_role \caption

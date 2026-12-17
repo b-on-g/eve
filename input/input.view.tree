@@ -1,0 +1,27 @@
+$eve_input $eve_field
+	value? \
+	hint? \
+	clearable? false
+	readonly? false
+	length_max? +Infinity
+	type? \text
+	keyboard? \text
+	clear?event null
+	control <= Edit $mol_string
+		value? <=> value?
+		hint <= hint
+		type <= type
+		keyboard <= keyboard
+		length_max <= length_max
+		field *
+			^
+			disabled <= disabled
+			readOnly <= readonly
+	Clear $eve_button
+		size \xs
+		variant \ghost
+		colors null
+		label \×
+		hint @ \Clear
+		enabled <= clear_enabled false
+		click?event <=> clear?event

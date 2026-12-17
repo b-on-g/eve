@@ -2,9 +2,10 @@ namespace $.$$ {
 
 	export class $eve_radio_group extends $.$eve_radio_group {
 
-		@$mol_mem
-		group_name() {
-			return `${ this }.${ this.value() }`
+		/** Имя группы: данные, а не зашитая производная (форма задаёт своё имя радиогруппы). */
+		@ $mol_mem
+		group_name( next?: string ): string {
+			return next ?? `${ this }.${ this.value() }`
 		}
 
 		@$mol_mem

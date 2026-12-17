@@ -12,7 +12,7 @@ $eve_chip $eve_flex
 		<= Label $eve_text
 			variant \text
 			colors? null
-			text_variant \bodyMd
+			text_role \chip_label
 			content <= label \
 		<= Remove $eve_button
 			variant \ghost

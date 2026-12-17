@@ -32,6 +32,5 @@ $eve_app_page_components_avatar $eve_app_page_sb_page
 								\		a \Alice
 								\		b \Bob
 								\		c \Carol
-								\	avatar_uri*
-								\		a \https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg
+								\	- Аватары без картинок: uri пустой, имена из avatars
 								\

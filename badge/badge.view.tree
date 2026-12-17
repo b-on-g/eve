@@ -1,6 +1,6 @@
 $eve_badge $eve_surface
-	variant \solid
-	colors \danger
+	variant? \solid
+	colors? \danger
 	size? \xs
 	attr *
 		^
@@ -9,5 +9,5 @@ $eve_badge $eve_surface
 		<= Text $eve_text
 			variant \text
 			colors? null
-			text_variant \bodyMd
+			text_role \badge_text
 			content <= value \

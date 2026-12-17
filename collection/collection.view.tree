@@ -1,0 +1,13 @@
+$eve_collection $eve_surface
+	option_ids /string
+	option_key* \
+	option_disabled* false
+	option_aria_disabled* false
+	option_typeahead* \
+	option_row* \
+	option_dom_id* \
+	option_index* -1
+	option_first \
+	option_last \
+	option_navigable* true
+	option_activatable* true

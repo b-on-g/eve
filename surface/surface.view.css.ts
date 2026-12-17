@@ -50,7 +50,7 @@ namespace $.$$ {
 		part: string,
 		modifier: string = 'enabled'
 	): string {
-		return get_token( 'surface', color, variant, part, modifier )
+		return $eve_palette_token( color, variant, part, modifier )
 	}
 
 	/**
@@ -94,7 +94,7 @@ namespace $.$$ {
 	 * @param property - Property name (e.g., 'height', 'padding', 'font')
 	 */
 	export function get_token_size( size: $eve_surface_size, property: string ): string {
-		return `${ TOKEN_PREFIX }surface_size_${ size }_${ property }`
+		return $eve_palette_token_size( size, property )
 	}
 
 	/**
@@ -102,7 +102,7 @@ namespace $.$$ {
 	 * @param size - Size name (e.g., 'xs', 'sm', 'md')
 	 */
 	export function get_token_radius( size: $eve_surface_size ): string {
-		return `${ TOKEN_PREFIX }surface_radius_${ size }`
+		return $eve_palette_token_radius( size )
 	}
 
 	/**
@@ -111,9 +111,7 @@ namespace $.$$ {
 	 * @param size - Size name (e.g., 'xs', 'sm', 'md')
 	 */
 	export function get_token_border( size?: $eve_surface_size ): string {
-		return size
-			? `${ TOKEN_PREFIX }surface_size_${ size }_border`
-			: `${ TOKEN_PREFIX }surface_border_width`
+		return $eve_palette_token_border( size )
 	}
 
 	/**
@@ -121,7 +119,7 @@ namespace $.$$ {
 	 * @param property - Property name (e.g., 'border_width', 'transition_duration')
 	 */
 	export function get_token_surface_property( property: string ): string {
-		return `${ TOKEN_PREFIX }surface_${ property }`
+		return $eve_palette_token_property( property )
 	}
 
 	/**
@@ -130,6 +128,12 @@ namespace $.$$ {
 	export function var_token( token: string, fallback?: string ): string {
 		return fallback ? `var(${ token }, ${ fallback })` : `var(${ token })`
 	}
+
+	// Состояние selected устойчиво живёт на атрибуте выбора, как в selection
+	const selected_marker = ':is(' + $eve_selection_attr + ')'
+
+	// Выключенный вид: нативный флаг и атрибут доступности стилизуются одинаково
+	const off_marker = ':is(:disabled, [aria-disabled="true"])'
 
 	// Helper to generate color + variant + state styles
 	function generate_surface_styles() {
@@ -202,6 +206,25 @@ namespace $.$$ {
 					base_styles.border = 'none'
 				}
 
+				const selected_style = state_styles[ 'selected' ] || {}
+				const disabled_style = state_styles[ 'disabled' ] || {}
+
+				// У outline выбранность усиливает обводку: чистый тон роли
+				// и удвоенный вес штриха тенью, чтобы не сдвигать геометрию
+				const border_selected_token = $eve_surface_get_token_surface( color, 'outline', 'border', 'selected' )
+				const selected_extra = variant === 'outline' ? {
+					border: {
+						color: var_token( border_selected_token ),
+					},
+					boxShadow: `inset 0 0 0 ${ var_token( get_token_border() ) } ${ var_token( border_selected_token ) }`,
+				} : {}
+
+				// Облик выбранности держится и под наведением
+				const selected_look = {
+					...selected_style,
+					...selected_extra,
+				}
+
 				variant_styles[ variant ] = {
 					...base_styles,
 					transition: `all ${ var_token( get_token_surface_property( 'transition_duration' ) ) } ${ var_token( get_token_surface_property( 'transition_easing' ) ) }`,
@@ -212,11 +235,27 @@ namespace $.$$ {
 							true: {
 								':hover': state_styles[ 'hovered' ] || {},
 								':active': state_styles[ 'pressed' ] || {},
-								':disabled': state_styles[ 'disabled' ] || {},
+								[ off_marker ]: disabled_style,
+								[ ':is(:hover, :active)' + off_marker ]: disabled_style,
 							},
 						},
 						// Programmatic states via attributes
 						eve_surface_state: state_styles,
+					},
+
+					// Выбор: устойчивое состояние на атрибуте выбора. Нажатие
+					// сильнее выбора, выключение приглушает и выбор тоже,
+					// комбинации селекторов держат приоритет своей специфичностью
+					// и не зависят от порядка правил в стиле
+					[ selected_marker ]: {
+						...selected_look,
+						':hover': selected_look,
+						':active': state_styles[ 'pressed' ] || {},
+						':hover:active': state_styles[ 'pressed' ] || {},
+						[ off_marker ]: disabled_style,
+						[ ':hover' + off_marker ]: disabled_style,
+						[ ':active' + off_marker ]: disabled_style,
+						[ ':hover:active' + off_marker ]: disabled_style,
 					},
 				}
 			}

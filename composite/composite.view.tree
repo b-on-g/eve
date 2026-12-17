@@ -1,0 +1,20 @@
+$eve_composite $eve_collection
+	active_id? \
+	focus_select? false
+	virtual_focus? false
+	orientation? \vertical
+	cycle? false
+	page_size? +10
+	typeahead_delay? +500
+	option_tab_index* -1
+	option_active* false
+	option_select*?event null
+	attr *
+		^
+		role <= aria_role \listbox
+		tabindex <= tab_index -1
+		aria-activedescendant <= activedescendant null string
+		aria-orientation <= aria_orientation null string
+	event *
+		^
+		keydown? <=> event_key? null

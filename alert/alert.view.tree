@@ -1,6 +1,6 @@
 $eve_alert $eve_flex
-	colors \info
-	variant \soft
+	colors? \info
+	variant? \soft
 	enabled? true
 	close?event null
 	attr *

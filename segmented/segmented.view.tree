@@ -1,6 +1,13 @@
 $eve_segmented $eve_selection_single
-	variant \solid
-	colors \low
+	substrate_color \low
+	substrate_variant \solid
+	plate_color \lowest
+	plate_variant \solid
+	option_color \text
+	option_variant \text
+	option_label_text_role \option_text
+	variant <= substrate_variant \solid
+	colors <= substrate_color \low
 	size? \m
 	plate_width? \
 	plate_inset_start? \
@@ -10,13 +17,17 @@ $eve_segmented $eve_selection_single
 			sub /
 				<= Plate $eve_surface
 					interactive? false
-					colors \lowest
+					colors <= plate_color \lowest
+					variant <= plate_variant \solid
 					style *
 						width <= plate_width
 						insetInlineStart <= plate_inset_start
 						- borderRadius <= plate_border_radius
 				^ segments /
 					<= Segment* $eve_segmented_option
+						variant <= option_variant \text
+						colors <= option_color \text
+						label_text_role <= option_label_text_role \option_text
 						selected <= option_selected*
 						label <= option_label*
 						event_click?event <=> option_click*?event

@@ -1,0 +1,97 @@
+$eve_app_page_components_menu $eve_app_page_sb_page
+	title \Menu
+	Head null
+	body /
+		<= Menu_catalog $eve_app_page_sb_catalog
+			param \menu
+			spreads *
+				bare <= Bare_page $eve_app_page_sb_page
+					title \Bare
+					body /
+						<= Bare_playground $eve_app_page_sb_playground
+							component_name \Live_menu_link
+							default_source \
+								\Live_menu_link $eve_menu_link
+								\	- Пункт меню: роль и размер берутся из осей поверхностей
+								\	colors \medium
+								\	size \m
+								\	title \Bare item
+								\	arg *
+								\		component \link
+								\
+				roles <= Roles_page $eve_app_page_sb_page
+					title \Roles
+					body /
+						<= Roles_playground $eve_app_page_sb_playground
+							component_name \Live_menu_link_roles
+							default_source \
+								\Live_menu_link_roles $eve_flex
+								\	- Пункты меню в ролях поверхностей
+								\	direction \column
+								\	sub /
+								\		<= Primary_item $eve_menu_link
+								\			colors \primary
+								\			title \Primary item
+								\			arg *
+								\				component \link
+								\		<= Danger_item $eve_menu_link
+								\			colors \danger
+								\			title \Danger item
+								\			arg *
+								\				component \link
+								\		<= High_item $eve_menu_link
+								\			colors \high
+								\			title \High item
+								\			arg *
+								\				component \link
+								\
+				sizes <= Sizes_page $eve_app_page_sb_page
+					title \Sizes
+					body /
+						<= Sizes_playground $eve_app_page_sb_playground
+							component_name \Live_menu_link_sizes
+							default_source \
+								\Live_menu_link_sizes $eve_flex
+								\	- Пункты меню в размерах поверхностей
+								\	direction \column
+								\	sub /
+								\		<= Small_item $eve_menu_link
+								\			size \s
+								\			title \Small item
+								\			arg *
+								\				component \link
+								\		<= Medium_item $eve_menu_link
+								\			size \m
+								\			title \Medium item
+								\			arg *
+								\				component \link
+								\		<= Large_item $eve_menu_link
+								\			size \l
+								\			title \Large item
+								\			arg *
+								\				component \link
+								\
+				selected <= Selected_page $eve_app_page_sb_page
+					title \Selected
+					body /
+						<= Selected_playground $eve_app_page_sb_playground
+							component_name \Live_menu_link_selected
+							default_source \
+								\Live_menu_link_selected $eve_flex
+								\	- Подпись выбранного пункта пока держится на состояниях роли
+								\	direction \column
+								\	sub /
+								\		<= First_item $eve_menu_link
+								\			title \First item
+								\			arg *
+								\				component \link
+								\		<= Second_item $eve_menu_link
+								\			selected true
+								\			title \Selected item
+								\			arg *
+								\				component \link
+								\		<= Third_item $eve_menu_link
+								\			title \Third item
+								\			arg *
+								\				component \link
+								\

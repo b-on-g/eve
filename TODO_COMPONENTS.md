@@ -2,7 +2,11 @@
 
 **Целевой ориентир набора компонентов:** исходники [Ant Design](https://github.com/ant-design/ant-design) в репозитории [`references/ant-design`](../../ant-design/components) (каталог `components/*`). Сверяем покрытие и сценарии использования с этой библиотекой, а не только с внутренним `@mo/ui`.
 
+**Поведение и доступность** компонентов ведём по гайдлайнам [Ariakit](https://ariakit.org) — чеклист перенесён в [decisions/ariakit](../decisions/ariakit/readme.md) (roving tabindex, semantics disabled/aria-disabled, жизненный цикл диалогов, политика стилизации).
+
 **Про «полный паритет»:** часть сценариев в `$mol` уже закрыта готовыми модулями проще и короче; дублировать их в Eve смысла может не быть — такие случаи отмечаем и возвращаемся к решению позже.
+
+**Порядок работ и слои** (токены → поведенческие ядра Ariakit → компоненты, фазы 0–3, DoD, view.tree-идиомы) — в общем плане [PLAN.md](PLAN.md).
 
 **Дополнительные референсы:** [design-hypothesis](../../design-hypothesis/README.md) (Surface + идеи вёрстки), `@mo/ui` в `packages/ui` — где удобно переносить токены/паттерны банка. Доступность и роли — [WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/patterns/) (рядом с зеркалом спецификаций в `references/w3c.github.io`). Именование в Eve: вторая опора к **Surface** — модуль **`text`** / **`$eve_text_*`** (у Ant — `Typography`). Провайдеры саббренда MO не обязательны для Eve (см. [ADR 0001](../../../decisions/0001-colors/README.md)).
 

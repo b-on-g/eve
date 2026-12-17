@@ -4,34 +4,43 @@ namespace $.$$ {
 
 	$mol_style_define( $eve_app_page_components_surface, {
 
+		Showcase_group: {
+			gap: $mol_gap.block,
+		},
 
-		Showcase_grid: {
+		Group_grid: {
 			display: 'grid',
-			gridTemplateColumns: `120px repeat(${ $eve_surface.STATE_MODIFIERS.length }, 1fr)`,
-			gap: px( 8 ),
-			// background: { color: $mol_theme.line },
-			padding: px( 1 ),
-
+			gridTemplateColumns: `11rem repeat(${ $eve_surface.STATE_MODIFIERS.length }, max-content)`,
+			gap: [ rem( 0.5 ), rem( 1.25 ) ],
+			alignItems: 'center',
+			padding: $mol_gap.block,
 		},
 
 		Grid_empty: {
-			background: { color: $mol_theme.card },
+			background: { color: 'transparent' },
 		},
+
 		Grid_column_header: {
 			display: 'flex',
 			justifyContent: 'center',
 			alignItems: 'center',
 			padding: $mol_gap.block,
 		},
+
 		Grid_row_header: {
 			display: 'flex',
-			justifyContent: 'center',
+			justifyContent: 'flex-start',
 			alignItems: 'center',
 			padding: $mol_gap.block,
 		},
 
 		Grid_cell: {
-			minHeight: rem( 8 ),
+			minHeight: rem( 3 ),
+			minWidth: rem( 5.5 ),
+			display: 'grid',
+			placeItems: 'center',
+			padding: [ rem( 0.5 ), rem( 1 ) ],
 		},
+
 	} )
 }

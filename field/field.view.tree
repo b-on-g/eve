@@ -1,0 +1,40 @@
+$eve_field $eve_surface
+	dom_name \div
+	label? \
+	descr? \
+	error? \
+	error_visible? false
+	required? false
+	disabled? false
+	control null
+	sub /
+		<= Label $eve_field_label
+			attr *
+				^
+				for <= label_for null string
+			sub / <= label \
+		<= Body $eve_field_body
+			sub <= content /
+				<= Contract $eve_field_contract
+					Sub <= control
+					attr *
+						^
+						aria-describedby <= describedby null string
+						aria-invalid <= aria_invalid null string
+						aria-required <= required_attr null string
+						aria-disabled <= disabled_attr null string
+		<= Descr $eve_field_descr
+			sub / <= descr \
+		<= Error $eve_field_error
+			sub / <= error_shown \
+
+$eve_field_label $mol_view
+	dom_name \label
+
+$eve_field_body $eve_surface
+
+$eve_field_descr $mol_view
+
+$eve_field_error $mol_view
+
+$eve_field_contract $mol_ghost

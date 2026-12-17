@@ -1,5 +1,5 @@
 $eve_input_logical_switch_labelled $eve_button
-	variant \ghost
+	variant? \ghost
 	size? \m
 	justify_content \flex-start
 	sub /

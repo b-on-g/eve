@@ -1,3 +1,17 @@
 $eve_app_page_sb_catalog $mol_book2_catalog
-	- без понятия опять же, что это за компонент Placeholder и зачем он там нужен - 0 шансов и желания разбираться
+	- Пустой разворот книги (заглушка) каталогу не нужна: рисуем свои развороты
 	Placeholder null
+	- Каркас бокового меню — страница eve_page с фоном уровня поверхности
+	Menu $eve_page
+		title <= menu_title
+		tools /
+			^ menu_tools
+			^ addon_tools
+		- Заголовок бокового меню скрыт: активный пункт и так помечен в списке
+		Head null
+		body <= menu_body
+		foot <= menu_foot
+	- Пункты меню — ссылки-поверхности eve_menu_link вместо мол-овской верстки ссылок
+	Menu_link* $eve_menu_link
+		arg <= menu_link_arg*
+		sub <= menu_link_content*

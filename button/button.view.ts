@@ -31,8 +31,10 @@ namespace $.$$ {
 		}
 
 		event_key_press( event: KeyboardEvent ) {
-			if( event.keyCode === $mol_keyboard_code.enter ) {
-				return this.activate( event )
+			switch( event.keyCode ) {
+				case $mol_keyboard_code.enter:
+				case $mol_keyboard_code.space:
+					return this.activate( event )
 			}
 		}
 

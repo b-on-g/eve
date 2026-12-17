@@ -1,0 +1,15 @@
+$eve_presence $eve_focusable
+	showed? false
+	animated? true
+	animating? false
+	presence \closed
+	mounted false
+	data_open false
+	data_enter false
+	data_leave false
+	presence_end null
+	attr *
+		^
+		data-open <= data_open false
+		data-enter <= data_enter false
+		data-leave <= data_leave false

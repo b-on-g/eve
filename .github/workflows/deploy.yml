@@ -18,6 +18,15 @@ jobs:
                   package: eve
                   modules: app
 
+            # Negative control: runner must complete and report a non empty suite.
+            # Failing tests already fail the build above; this step makes the gate explicit.
+            - name: Test
+              run: |
+                  set -o pipefail
+                  node eve/app/-/node.test.js | tee test.log
+                  grep -q 'All tests passed' test.log
+                  grep -Eq 'count [1-9][0-9]*' test.log
+
             - uses: JamesIves/github-pages-deploy-action@4.1.7
               with:
                   branch: gh-pages

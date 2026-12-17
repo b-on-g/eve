@@ -1,0 +1,34 @@
+$eve_app_page_themer_sample $eve_flex
+	theme_name? \
+	theme_attr? \
+	direction \column
+	sub /
+		<= Title $eve_text
+			content <= theme_name \
+			text_role \body
+		<= Tools $eve_flex
+			sub /
+				<= Solid $eve_button
+					colors \primary
+					variant \solid
+					label \Primary
+				<= Soft $eve_button
+					colors \primary
+					variant \soft
+					label \Soft
+				<= Outline $eve_button
+					colors \primary
+					variant \outline
+					label \Outline
+				<= Ghost $eve_button
+					colors \primary
+					variant \ghost
+					label \Ghost
+				<= Danger $eve_button
+					colors \danger
+					variant \solid
+					label \Danger
+				<= Success $eve_button
+					colors \success
+					variant \soft
+					label \Success

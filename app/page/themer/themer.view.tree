@@ -3,3 +3,10 @@ $eve_app_page_themer $eve_page
 	Head null
 	body /
 		<= Colors $eve_app_page_themer_colors
+		<= Matrix $eve_app_page_themer_matrix
+		<= Themes $eve_flex
+			direction \column
+			sub <= theme_samples /
+				<= Theme_sample* $eve_app_page_themer_sample
+					theme_name <= sample_name* \
+					theme_attr <= sample_attr* \

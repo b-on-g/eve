@@ -28,6 +28,11 @@ namespace $.$$ {
 		@$mol_mem_key
 		option_selected( id: string ): boolean { return this.value() === id }
 
+		@ $mol_mem_key
+		option_typeahead( id: string ): string {
+			return this.option_label( id )
+		}
+
 		@$mol_mem_key
 		option_click( id: string, event?: Event ) {
 

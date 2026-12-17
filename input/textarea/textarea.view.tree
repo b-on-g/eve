@@ -1,0 +1,13 @@
+$eve_input_textarea $eve_input
+	Edit $mol_textarea_edit
+		value? <=> value?
+		hint <= hint
+		keyboard <= keyboard
+		length_max <= length_max
+		attr *
+			^
+			type null
+		field *
+			^
+			disabled <= disabled
+			readOnly <= readonly

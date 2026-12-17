@@ -12,7 +12,7 @@ namespace $.$$ {
 
 		Input: {
 			width: '100%',
-			accentColor: 'currentcolor',
+			accentColor: 'currentColor',
 		},
 	} )
 

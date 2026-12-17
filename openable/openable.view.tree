@@ -1,0 +1,8 @@
+$eve_openable $eve_presence
+	hide_on_escape? true
+	hide_on_outside_click? false
+	hide_request?event null
+	show?event null
+	hide?event null
+	toggle?event null
+	interact_outside?event null

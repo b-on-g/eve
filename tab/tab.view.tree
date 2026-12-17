@@ -1,6 +1,6 @@
 $eve_tab $eve_button
-	size null
-	variant \text
+	size? null
+	variant? \text
 	colors <= tab_colors \primary
 	selected? false
 	attr *

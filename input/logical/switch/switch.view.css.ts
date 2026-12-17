@@ -17,7 +17,7 @@ namespace $.$$ {
 
 		// Slider (inner circle)
 		Slider: {
-			background: { color: 'currentcolor' },
+			background: { color: 'currentColor' },
 			border: { radius: '50%' },
 			
 			// Animation for smooth movement

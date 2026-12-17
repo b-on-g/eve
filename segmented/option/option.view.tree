@@ -1,6 +1,7 @@
 $eve_segmented_option $eve_button
-	variant \text
+	variant? \text
 	size? \s
+	label_text_role \option_text
 	label \
 	selected false
 	attr *

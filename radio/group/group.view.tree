@@ -9,6 +9,6 @@ $eve_radio_group $eve_selection_single
 				<= Option* $eve_radio_labelled
 					name <= group_name
 					value <= option_value*
-					checked? <= option_selected*
+					checked <= option_selected*
 					label <= option_label*
 					event_click?event <=> option_click*?event

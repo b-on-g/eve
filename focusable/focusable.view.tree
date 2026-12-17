@@ -1,0 +1,26 @@
+$eve_focusable $mol_view
+	disabled? false
+	accessible_when_disabled? false
+	focus_trap? false
+	focus_visible? false
+	nav_allowed true
+	tab_index 0
+	aria_disabled false
+	disabled_native false
+	data_focus false
+	data_focus_visible false
+	focus_items /
+	trap_next?event null
+	attr *
+		^
+		tabindex <= tab_index 0
+		aria-disabled <= aria_disabled false
+		disabled <= disabled_native false
+		data-focus <= data_focus false
+		data-focus-visible <= data_focus_visible false
+	event *
+		^
+		focus?event <=> event_focus?event null
+		blur?event <=> event_blur?event null
+		pointerdown?event <=> event_pointer_down?event null
+		keydown?event <=> event_key_down?event null

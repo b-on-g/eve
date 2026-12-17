@@ -1,0 +1,5 @@
+$eve_menu_link $mol_link
+	- Пункт меню навигации: остаётся ссылкой, а его поверхность и состояния — наши
+	colors? \medium
+	size? \m
+	selected? null

@@ -20,6 +20,7 @@ namespace $.$$ {
 			'enabled',
 			'hovered',
 			'pressed',
+			'selected',
 			'disabled',
 			'loading'
 		] as const

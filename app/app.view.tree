@@ -1,12 +1,19 @@
 $eve_app $eve_page
+	theme_preset? \
+	identity_preset? \mol
 	plugins /
-		<= Theme $mol_theme_auto
+		<= Theme $eve_theme_auto
+			preset? <=> theme_preset? \
 	title \$eve
 	head /
 		<= Title
 		<= Switch
 		<= Tools
 	tools /
+		<= Identity_select $eve_identity_select
+			value? <=> identity_preset? \mol
+		<= Theme_select $eve_theme_select
+			value? <=> theme_preset? \
 		<= Sources $mol_link_source
 			uri \https://github.com/b-on-g/eve
 			style *
@@ -15,6 +22,7 @@ $eve_app $eve_page
 	body /
 		<= Content
 	Deck $mol_deck
+		current? <=> deck_page? \
 		Switch => Switch
 		Content => Content
 		items /

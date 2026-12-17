@@ -1,4 +1,4 @@
-$eve_selection_multiple $eve_surface
+$eve_selection_multiple $eve_collection
 	options *
 	option_ids /string
 	option_value* \
