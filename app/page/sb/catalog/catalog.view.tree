@@ -1,6 +1,8 @@
 $eve_app_page_sb_catalog $mol_book2_catalog
 	- Пустой разворот книги (заглушка) каталогу не нужна: рисуем свои развороты
 	Placeholder null
+	- Имя группы пункта меню; пусто — без заголовка группы
+	menu_group_of* \
 	- Каркас бокового меню — страница eve_page с фоном уровня поверхности
 	Menu $eve_page
 		title <= menu_title
@@ -15,3 +17,6 @@ $eve_app_page_sb_catalog $mol_book2_catalog
 	Menu_link* $eve_menu_link
 		arg <= menu_link_arg*
 		sub <= menu_link_content*
+	- Заголовки групп — мелкий неакцентный текст перед первым пунктом своей группы
+	Menu_group* $eve_app_page_sb_menu_group
+		title <= menu_group_of*

@@ -1,4 +1,4 @@
-$eve_selection_single $eve_collection
+$eve_selection_single $eve_composite
 	options *
 	value? \
 	option_ids /string

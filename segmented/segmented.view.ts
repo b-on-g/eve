@@ -67,6 +67,17 @@ namespace $.$$ {
 			return `calc(${ this.option_ids().indexOf( this.value() ) } * ${ this.plate_width() })`
 		}
 
+		/** DOM id сегмента — для фокус-поиска и `aria-activedescendant`. */
+		@ $mol_mem_key
+		override option_dom_id( id: string ): string {
+			return this.Segment( id ).dom_id()
+		}
+
+		/** Фокус переносится на реальный узел сегмента. */
+		focus_option( id: string ) {
+			;( this.Segment( id ).dom_node() as HTMLElement ).focus()
+		}
+
 	}
 
 }

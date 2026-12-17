@@ -1,7 +1,13 @@
 $eve_radio_group $eve_selection_single
 	name <= group_name \
+	- Нативные radio-инпуты сами ходят стрелками (APG radio group): клавиатуру
+	- composite тут отключаем, иначе стрелка двигает пункт дважды
 	attr *
+		^
 		role \radiogroup
+	event *
+		^
+		keydown? null
 	sub /
 		<= Layout $eve_flex
 			direction \column

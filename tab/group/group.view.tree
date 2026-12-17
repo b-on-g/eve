@@ -1,4 +1,9 @@
 $eve_tab_group $eve_selection_single
+	- Строй вкладок (WAI-ARIA APG tablist): одна таб-остановка на группу
+	- (roving tabindex `option_tab_index*`), стрелки/Home/End/typeahead — ядро
+	- composite; связь язычка с панелью — `option_controls*` (aria-controls).
+	orientation? \horizontal
+	option_controls* \
 	attr *
 		^
 		role \tablist
@@ -10,4 +15,6 @@ $eve_tab_group $eve_selection_single
 				<= Option* $eve_tab
 					label <= option_label*
 					selected <= option_selected*
+					tab_index <= option_tab_index*
+					aria_controls <= option_controls*
 					event_click?event <=> option_click*?event

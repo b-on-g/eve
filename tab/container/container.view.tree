@@ -2,6 +2,8 @@ $eve_tab_container $eve_surface
 	value? \
 	spreads *
 	spread_title* \
+	option_panel_id* \
+	tab_label_id \
 	option_selected* false
 	option_click*?event null
 	content /
@@ -12,5 +14,7 @@ $eve_tab_container $eve_surface
 			option_label* <= spread_title*
 			option_selected* <= option_selected*
 			option_click*?event <=> option_click*?event
-		<= Content $eve_surface
+			option_controls* <= option_panel_id*
+		<= Content $eve_tab_panel
+			label_id <= tab_label_id
 			sub <= content

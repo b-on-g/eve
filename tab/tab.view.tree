@@ -3,9 +3,11 @@ $eve_tab $eve_button
 	variant? \text
 	colors <= tab_colors \primary
 	selected? false
+	aria_controls? \
 	attr *
 		^
 		eve_selected <= selected? false
 		aria-checked <= aria_checked \false
 		role \tab
 		aria-selected <= aria_checked
+		aria-controls <= aria_controls_valid null string

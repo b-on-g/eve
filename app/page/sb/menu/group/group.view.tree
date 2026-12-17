@@ -1,0 +1,3 @@
+$eve_app_page_sb_menu_group $eve_text
+	text_role \caption
+	content <= title \

@@ -21,6 +21,11 @@ namespace $.$$ {
 			return String( this.selected() )
 		}
 
-	}
-}
+		/** APG: tab ↔ tabpanel; пустая связь не выкладывается атрибутом. */
+		aria_controls_valid() {
+			return this.aria_controls() || null
+		}
 
+	}
+
+}

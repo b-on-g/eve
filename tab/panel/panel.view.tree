@@ -1,0 +1,9 @@
+$eve_tab_panel $eve_surface
+	label_id? \
+	content? /
+	attr *
+		^
+		role \tabpanel
+		tabindex 0
+		aria-labelledby <= label_id_valid null string
+	sub <= content /

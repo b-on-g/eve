@@ -19,7 +19,12 @@ namespace $ {
 			'group_name': 'lang',
 			'value': 'a',
 			'options': { a: 'Apple' },
+			'char_of': 'a',
+			'focus_option': 'probe',
+			'nearest_id': [],
+			'typeahead_push': 'a',
 			'option_activatable': 'probe',
+			'option_active': 'probe',
 			'option_aria_disabled': 'probe',
 			'option_disabled': 'probe',
 			'option_dom_id': 'probe',
@@ -27,14 +32,22 @@ namespace $ {
 			'option_label': 'probe',
 			'option_navigable': 'probe',
 			'option_row': 'probe',
+			'option_select': 'probe',
 			'option_selected': 'probe',
+			'option_tab_index': 'probe',
 			'option_typeahead': 'probe',
 			'option_value': 'probe',
 		},
-		// Ключевые слоты реестра (`option_*( id )` — $mol_mem_key требует ключ):
-		// гоняются как диспетчеры пункта с probe-ключом.
+		// Ключевые слоты реестра (`option_*( id )` — $mol_mem_key требует ключ) и
+		// probe-хелперы наследия `$eve_composite`: гоняются как диспетчеры пункта
+		// с probe-ключом.
 		handlers: [
+			'char_of',
+			'focus_option',
+			'nearest_id',
+			'typeahead_push',
 			'option_activatable',
+			'option_active',
 			'option_aria_disabled',
 			'option_disabled',
 			'option_dom_id',
@@ -42,7 +55,9 @@ namespace $ {
 			'option_label',
 			'option_navigable',
 			'option_row',
+			'option_select',
 			'option_selected',
+			'option_tab_index',
 			'option_typeahead',
 			'option_value',
 		],
@@ -89,6 +104,12 @@ namespace $ {
 			$mol_assert_equal( view.option_selected( 'b' ), true )
 			$mol_assert_equal( view.Option( 'b' ).checked(), true )
 			$mol_assert_equal( view.Option( 'a' ).checked(), false )
+		},
+
+		'radio group: composite keyboard stays out of native radios'( $ ) {
+			const view = group_make( $ )
+			const events = view.event() as Record< string, unknown >
+			$mol_assert_equal( events[ 'keydown' ] ?? null, null )
 		},
 
 	} )

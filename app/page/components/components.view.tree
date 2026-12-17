@@ -1,29 +1,30 @@
 $eve_app_page_components $eve_page
 	title \Components
 	Head null
+	spread_group* \
 	body /
 		<= Nav_menu $eve_app_page_sb_catalog
 			param \component
 			menu_filter_enabled true
+			menu_group_of* <= spread_group*
 			spreads *
 				surfaces <= Surfaces $eve_app_page_components_surface
 				text <= Text $eve_app_page_components_text
-				link <= Link $eve_app_page_components_link
-				menu <= Menu $eve_app_page_components_menu
 				flex <= Flex $eve_app_page_components_flex
 				button <= Button $eve_app_page_components_button
-				alert <= Alert $eve_app_page_components_alert
-				avatar <= Avatar $eve_app_page_components_avatar
-				badge <= Badge $eve_app_page_components_badge
-				card <= Card $eve_app_page_components_card
-				chip <= Chip $eve_app_page_components_chip
-				empty <= Empty $eve_app_page_components_empty
-				pagination <= Pagination $eve_app_page_components_pagination
-				slider <= Slider $eve_app_page_components_slider
-				- delimiter for input logical (Надо где-то его придумать) 
-				radio <= Radio $eve_app_page_components_radio
-				input <= Input $eve_app_page_components_input
+				link <= Link $eve_app_page_components_link
 				checkbox <= Checkbox $eve_app_page_components_checkbox
+				radio <= Radio $eve_app_page_components_radio
 				switch <= Switch $eve_app_page_components_switch
 				tab <= Tab $eve_app_page_components_tab
 				segmented <= Segmented $eve_app_page_components_segmented
+				input <= Input $eve_app_page_components_input
+				slider <= Slider $eve_app_page_components_slider
+				card <= Card $eve_app_page_components_card
+				avatar <= Avatar $eve_app_page_components_avatar
+				badge <= Badge $eve_app_page_components_badge
+				chip <= Chip $eve_app_page_components_chip
+				empty <= Empty $eve_app_page_components_empty
+				menu <= Menu $eve_app_page_components_menu
+				pagination <= Pagination $eve_app_page_components_pagination
+				alert <= Alert $eve_app_page_components_alert

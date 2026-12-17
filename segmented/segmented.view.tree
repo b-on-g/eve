@@ -1,4 +1,7 @@
 $eve_segmented $eve_selection_single
+	- Сегментированный контрол как radiogroup (семантика antd Segmented:
+	- один выбранный пункт — radio), выбор следует за фокусом (APG radio),
+	- стрелки/Home/End/typeahead и roving tabindex — ядро composite.
 	substrate_color \low
 	substrate_variant \solid
 	plate_color \lowest
@@ -9,9 +12,14 @@ $eve_segmented $eve_selection_single
 	variant <= substrate_variant \solid
 	colors <= substrate_color \low
 	size? \m
+	orientation? \horizontal
+	focus_select? true
 	plate_width? \
 	plate_inset_start? \
 	plate_border_radius? \
+	attr *
+		^
+		role \radiogroup
 	sub /
 		<= Options_container $eve_flex
 			sub /
@@ -30,4 +38,5 @@ $eve_segmented $eve_selection_single
 						label_text_role <= option_label_text_role \option_text
 						selected <= option_selected*
 						label <= option_label*
+						tab_index <= option_tab_index*
 						event_click?event <=> option_click*?event
