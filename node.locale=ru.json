@@ -1,4 +1,6 @@
 {
+	"$eve_identity_select_hint": "Идентика..",
+	"$eve_theme_select_hint": "Тема..",
 	"$mol_book2_catalog_Spread_close_hint": "Закрыть страницу",
 	"$mol_form_form_invalid": "В форме есть ошибки",
 	"$mol_form_message_done": "Сохранено",

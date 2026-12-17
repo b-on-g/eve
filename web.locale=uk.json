@@ -1,4 +1,6 @@
 {
+	"$eve_identity_select_hint": "Ідентика..",
+	"$eve_theme_select_hint": "Тема..",
 	"$mol_lights_toggle_hint": "Переключити освітлення",
 	"$mol_search_Clear_hint": "Очистити",
 	"$mol_search_hint": "Пошук",

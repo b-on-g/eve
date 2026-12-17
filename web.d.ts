@@ -60,6 +60,10 @@ declare namespace $ {
     type $mol_style_unit_time = 's' | 'ms';
     type $mol_style_unit_any = $mol_style_unit_length | $mol_style_unit_angle | $mol_style_unit_time;
     type $mol_style_unit_str<Quanity extends $mol_style_unit_any = $mol_style_unit_any> = `${number}${Quanity}`;
+    /**
+     * CSS Units
+     * @see https://mol.hyoo.ru/#!section=docs/=xwq9q5_f966fg
+     */
     class $mol_style_unit<Literal extends $mol_style_unit_any> extends $mol_decor<number> {
         readonly literal: Literal;
         constructor(value: number, literal: Literal);
@@ -99,6 +103,10 @@ declare namespace $ {
     type $mol_style_func_name = 'calc' | 'hsla' | 'rgba' | 'var' | 'clamp' | 'scale' | 'cubic-bezier' | 'linear' | 'steps' | $mol_style_func_image | $mol_style_func_filter;
     type $mol_style_func_image = 'url' | 'linear-gradient' | 'radial-gradient' | 'conic-gradient';
     type $mol_style_func_filter = 'blur' | 'brightness' | 'contrast' | 'drop-shadow' | 'grayscale' | 'hue-rotate' | 'invert' | 'opacity' | 'sepia' | 'saturate';
+    /**
+     * CSS Functions
+     * @see https://mol.hyoo.ru/#!section=docs/=xwq9q5_f966fg
+     */
     class $mol_style_func<Name extends $mol_style_func_name, Value = unknown> extends $mol_decor<Value> {
         readonly name: Name;
         constructor(name: Name, value: Value);
@@ -109,9 +117,9 @@ declare namespace $ {
         static calc<Value>(value: Value): $mol_style_func<"calc", Value>;
         static vary<Name extends string, Value extends string>(name: Name, defaultValue?: Value): $mol_style_func<"var", Name | (Name | Value)[]>;
         static url<Href extends string>(href: Href): $mol_style_func<"url", string>;
-        static hsla(hue: number, saturation: number, lightness: number, alpha: number): $mol_style_func<"hsla", (number | `${number}%`)[]>;
+        static hsla(hue: number | $mol_style_func<'var'>, saturation: number, lightness: number, alpha: number): $mol_style_func<"hsla", (number | `${number}%` | $mol_style_func<"var", unknown>)[]>;
         static clamp(min: $mol_style_unit_str<any>, mid: $mol_style_unit_str<any>, max: $mol_style_unit_str<any>): $mol_style_func<"clamp", `${number}${any}`[]>;
-        static rgba(red: number, green: number, blue: number, alpha: number): $mol_style_func<"rgba", number[]>;
+        static rgba(red: number | $mol_style_func<'var'>, green: number | $mol_style_func<'var'>, blue: number | $mol_style_func<'var'>, alpha: number | $mol_style_func<'var'>): $mol_style_func<"rgba", (number | $mol_style_func<"var", unknown>)[]>;
         static scale(zoom: number): $mol_style_func<"scale", number[]>;
         static linear(...breakpoints: Array<number | [number, number | $mol_style_unit_str<'%'>]>): $mol_style_func<"linear", string[]>;
         static cubic_bezier(x1: number, y1: number, x2: number, y2: number): $mol_style_func<"cubic-bezier", number[]>;
@@ -119,7 +127,7 @@ declare namespace $ {
         static blur(value?: $mol_style_unit_str<$mol_style_unit_length>): $mol_style_func<"blur", string>;
         static brightness(value?: number | $mol_style_unit_str<'%'>): $mol_style_func<"brightness", string | number>;
         static contrast(value?: number | $mol_style_unit_str<'%'>): $mol_style_func<"contrast", string | number>;
-        static drop_shadow(color: $mol_style_properties_color, x_offset: $mol_style_unit_str<$mol_style_unit_length>, y_offset: $mol_style_unit_str<$mol_style_unit_length>, blur_radius?: $mol_style_unit_str<$mol_style_unit_length>): $mol_style_func<"drop-shadow", (`${number}%` | `${number}px` | `${number}mm` | `${number}cm` | `${number}Q` | `${number}in` | `${number}pc` | `${number}pt` | `${number}cap` | `${number}ch` | `${number}em` | `${number}rem` | `${number}ex` | `${number}ic` | `${number}lh` | `${number}rlh` | `${number}vh` | `${number}vw` | `${number}vi` | `${number}vb` | `${number}vmin` | `${number}vmax` | $mol_style_properties_color)[]>;
+        static drop_shadow(color: $mol_style_properties_color, x_offset: $mol_style_unit_str<$mol_style_unit_length>, y_offset: $mol_style_unit_str<$mol_style_unit_length>, blur_radius?: $mol_style_unit_str<$mol_style_unit_length>): $mol_style_func<"drop-shadow", readonly [$mol_style_properties_color, `${number}%` | `${number}px` | `${number}mm` | `${number}cm` | `${number}Q` | `${number}in` | `${number}pc` | `${number}pt` | `${number}cap` | `${number}ch` | `${number}em` | `${number}rem` | `${number}ex` | `${number}ic` | `${number}lh` | `${number}rlh` | `${number}vh` | `${number}vw` | `${number}vi` | `${number}vb` | `${number}vmin` | `${number}vmax`, `${number}%` | `${number}px` | `${number}mm` | `${number}cm` | `${number}Q` | `${number}in` | `${number}pc` | `${number}pt` | `${number}cap` | `${number}ch` | `${number}em` | `${number}rem` | `${number}ex` | `${number}ic` | `${number}lh` | `${number}rlh` | `${number}vh` | `${number}vw` | `${number}vi` | `${number}vb` | `${number}vmin` | `${number}vmax`, `${number}%` | `${number}px` | `${number}mm` | `${number}cm` | `${number}Q` | `${number}in` | `${number}pc` | `${number}pt` | `${number}cap` | `${number}ch` | `${number}em` | `${number}rem` | `${number}ex` | `${number}ic` | `${number}lh` | `${number}rlh` | `${number}vh` | `${number}vw` | `${number}vi` | `${number}vb` | `${number}vmin` | `${number}vmax`] | readonly [$mol_style_properties_color, `${number}%` | `${number}px` | `${number}mm` | `${number}cm` | `${number}Q` | `${number}in` | `${number}pc` | `${number}pt` | `${number}cap` | `${number}ch` | `${number}em` | `${number}rem` | `${number}ex` | `${number}ic` | `${number}lh` | `${number}rlh` | `${number}vh` | `${number}vw` | `${number}vi` | `${number}vb` | `${number}vmin` | `${number}vmax`, `${number}%` | `${number}px` | `${number}mm` | `${number}cm` | `${number}Q` | `${number}in` | `${number}pc` | `${number}pt` | `${number}cap` | `${number}ch` | `${number}em` | `${number}rem` | `${number}ex` | `${number}ic` | `${number}lh` | `${number}rlh` | `${number}vh` | `${number}vw` | `${number}vi` | `${number}vb` | `${number}vmin` | `${number}vmax`]>;
         static grayscale(value?: number | $mol_style_unit_str<'%'>): $mol_style_func<"grayscale", string | number>;
         static hue_rotate(value?: 0 | $mol_style_unit_str<$mol_style_unit_angle>): $mol_style_func<"hue-rotate", string | 0>;
         static invert(value?: number | $mol_style_unit_str<'%'>): $mol_style_func<"invert", string | number>;
@@ -130,21 +138,39 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /** Replaces properties of `Base` record by properties from `Over`. */
     type $mol_type_override<Base, Over> = Omit<Base, keyof Over> & Over;
 }
 
 declare namespace $ {
     export type $mol_style_properties = Partial<$mol_type_override<CSSStyleDeclaration, Overrides>>;
     type Common = 'inherit' | 'initial' | 'unset' | 'revert' | 'revert-layer' | 'none' | $mol_style_func<'var'>;
-    export type $mol_style_properties_color = 'aliceblue' | 'antiquewhite' | 'aqua' | 'aquamarine' | 'azure' | 'beige' | 'bisque' | 'black' | 'blanchedalmond' | 'blue' | 'blueviolet' | 'brown' | 'burlywood' | 'cadetblue' | 'chartreuse' | 'chocolate' | 'coral' | 'cornflowerblue' | 'cornsilk' | 'crimson' | 'cyan' | 'darkblue' | 'darkcyan' | 'darkgoldenrod' | 'darkgray' | 'darkgreen' | 'darkgrey' | 'darkkhaki' | 'darkmagenta' | 'darkolivegreen' | 'darkorange' | 'darkorchid' | 'darkred' | 'darksalmon' | 'darkseagreen' | 'darkslateblue' | 'darkslategrey' | 'darkturquoise' | 'darkviolet' | 'deeppink' | 'deepskyblue' | 'dimgray' | 'dimgrey' | 'dodgerblue' | 'firebrick' | 'floralwhite' | 'forestgreen' | 'fuchsia' | 'gainsboro' | 'ghostwhite' | 'gold' | 'goldenrod' | 'gray' | 'green' | 'greenyellow' | 'grey' | 'honeydew' | 'hotpink' | 'indianred' | 'indigo' | 'ivory' | 'khaki' | 'lavender' | 'lavenderblush' | 'lawngreen' | 'lemonchiffon' | 'lightblue' | 'lightcoral' | 'lightcyan' | 'lightgoldenrodyellow' | 'lightgray' | 'lightgreen' | 'lightgrey' | 'lightpink' | 'lightsalmon' | 'lightseagreen' | 'lightskyblue' | 'lightslategray' | 'lightslategrey' | 'lightsteelblue' | 'lightyellow' | 'lime' | 'limegreen' | 'linen' | 'magenta' | 'maroon' | 'mediumaquamarine' | 'mediumblue' | 'mediumorchid' | 'mediumpurple' | 'mediumseagreen' | 'mediumslateblue' | 'mediumspringgreen' | 'mediumturquoise' | 'mediumvioletred' | 'midnightblue' | 'mintcream' | 'mistyrose' | 'moccasin' | 'navajowhite' | 'navy' | 'oldlace' | 'olive' | 'olivedrab' | 'orange' | 'orangered' | 'orchid' | 'palegoldenrod' | 'palegreen' | 'paleturquoise' | 'palevioletred' | 'papayawhip' | 'peachpuff' | 'peru' | 'pink' | 'plum' | 'powderblue' | 'purple' | 'rebeccapurple' | 'red' | 'rosybrown' | 'royalblue' | 'saddlebrown' | 'salmon' | 'sandybrown' | 'seagreen' | 'seashell' | 'sienna' | 'silver' | 'skyblue' | 'slateblue' | 'slategray' | 'slategrey' | 'snow' | 'springgreen' | 'steelblue' | 'tan' | 'teal' | 'thistle' | 'tomato' | 'turquoise' | 'violet' | 'wheat' | 'white' | 'whitesmoke' | 'yellow' | 'yellowgreen' | 'transparent' | 'currentcolor' | $mol_style_func<'hsla' | 'rgba' | 'var'> | `#${string}`;
+    type Portion = `${number}${'%'}` | number;
+    type Space = '' | ' ';
+    type Var = `var(--${string})`;
+    type Calc = `calc(${string})`;
+    type Angle = number | `${number}${'deg' | 'turn'}` | Var | Calc | 'none';
+    export type $mol_style_properties_color = 'aliceblue' | 'antiquewhite' | 'aqua' | 'aquamarine' | 'azure' | 'beige' | 'bisque' | 'black' | 'blanchedalmond' | 'blue' | 'blueviolet' | 'brown' | 'burlywood' | 'cadetblue' | 'chartreuse' | 'chocolate' | 'coral' | 'cornflowerblue' | 'cornsilk' | 'crimson' | 'cyan' | 'darkblue' | 'darkcyan' | 'darkgoldenrod' | 'darkgray' | 'darkgreen' | 'darkgrey' | 'darkkhaki' | 'darkmagenta' | 'darkolivegreen' | 'darkorange' | 'darkorchid' | 'darkred' | 'darksalmon' | 'darkseagreen' | 'darkslateblue' | 'darkslategrey' | 'darkturquoise' | 'darkviolet' | 'deeppink' | 'deepskyblue' | 'dimgray' | 'dimgrey' | 'dodgerblue' | 'firebrick' | 'floralwhite' | 'forestgreen' | 'fuchsia' | 'gainsboro' | 'ghostwhite' | 'gold' | 'goldenrod' | 'gray' | 'green' | 'greenyellow' | 'grey' | 'honeydew' | 'hotpink' | 'indianred' | 'indigo' | 'ivory' | 'khaki' | 'lavender' | 'lavenderblush' | 'lawngreen' | 'lemonchiffon' | 'lightblue' | 'lightcoral' | 'lightcyan' | 'lightgoldenrodyellow' | 'lightgray' | 'lightgreen' | 'lightgrey' | 'lightpink' | 'lightsalmon' | 'lightseagreen' | 'lightskyblue' | 'lightslategray' | 'lightslategrey' | 'lightsteelblue' | 'lightyellow' | 'lime' | 'limegreen' | 'linen' | 'magenta' | 'maroon' | 'mediumaquamarine' | 'mediumblue' | 'mediumorchid' | 'mediumpurple' | 'mediumseagreen' | 'mediumslateblue' | 'mediumspringgreen' | 'mediumturquoise' | 'mediumvioletred' | 'midnightblue' | 'mintcream' | 'mistyrose' | 'moccasin' | 'navajowhite' | 'navy' | 'oldlace' | 'olive' | 'olivedrab' | 'orange' | 'orangered' | 'orchid' | 'palegoldenrod' | 'palegreen' | 'paleturquoise' | 'palevioletred' | 'papayawhip' | 'peachpuff' | 'peru' | 'pink' | 'plum' | 'powderblue' | 'purple' | 'rebeccapurple' | 'red' | 'rosybrown' | 'royalblue' | 'saddlebrown' | 'salmon' | 'sandybrown' | 'seagreen' | 'seashell' | 'sienna' | 'silver' | 'skyblue' | 'slateblue' | 'slategray' | 'slategrey' | 'snow' | 'springgreen' | 'steelblue' | 'tan' | 'teal' | 'thistle' | 'tomato' | 'turquoise' | 'violet' | 'wheat' | 'white' | 'whitesmoke' | 'yellow' | 'yellowgreen' | 'transparent' | 'currentColor' | $mol_style_func<'hsla' | 'rgba' | 'var'> | `#${string}` | `hsl(${Space}${Angle} ${Portion} ${Portion}${'' | `${Space}/${Space}${Portion}`}${Space})`;
     type Length = 0 | `${number}${$mol_style_unit_length}` | $mol_style_func<'calc' | 'var' | 'clamp'>;
     type Size = 'auto' | 'max-content' | 'min-content' | 'fit-content' | Length | Common;
-    type Directions<Value> = Value | readonly [Value, Value] | {
+    type Sides<Value> = {
         top?: Value;
         right?: Value;
         bottom?: Value;
         left?: Value;
+        blockStart?: Value;
+        blockEnd?: Value;
+        inlineStart?: Value;
+        inlineEnd?: Value;
     };
+    type Directions<Value> = Value | readonly [Value, Value] | Sides<Value>;
+    type Edges<Value> = {
+        topLeft?: Value;
+        topRight?: Value;
+        bottomLeft?: Value;
+        bottomRight?: Value;
+    };
+    type Borders<Value> = Value | readonly [Value, Value] | (Sides<Value> & Edges<Value>);
     type Single_animation_composition = 'replace' | 'add' | 'accumulate';
     type Single_animation_direction = 'normal' | 'reverse' | 'alternate' | 'alternate-reverse';
     type Single_animation_fill_mode = 'none' | 'forwards' | 'backwards' | 'both';
@@ -171,46 +197,180 @@ declare namespace $ {
     type Repeat = 'repeat-x' | 'repeat-y' | 'repeat' | 'space' | 'round' | 'no-repeat' | $mol_style_func<'var'>;
     type BG_size = Length | 'auto' | 'contain' | 'cover';
     interface Overrides {
+        /**
+         * Sets the accent color for user-interface controls generated by some elements.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/accent-color
+         */
         accentColor?: $mol_style_properties_color | Common;
         align?: {
+            /**
+             * Distribution of space between and around content items along a flexbox's cross-axis or a grid's block axis.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/align-content
+             */
             content?: 'normal' | Baseline_position | Content_distribution | Content_position | `${Overflow_position} ${Content_position}` | Common;
+            /**
+             * Sets the align-self value on all direct children as a group.
+             * In Flexbox, it controls the alignment of items on the Cross Axis.
+             * In Grid Layout, it controls the alignment of items on the Block Axis within their grid area.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/align-items
+             */
             items?: 'normal' | 'stretch' | Baseline_position | Self_position | `${Overflow_position} ${Self_position}` | Common;
+            /**
+             * Overrides a grid or flex item's align-items value.
+             * In Grid, it aligns the item inside the grid area.
+             * In Flexbox, it aligns the item on the cross axis.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/align-self
+             */
             self?: 'auto' | 'normal' | 'stretch' | Baseline_position | Self_position | `${Overflow_position} ${Self_position}` | Common;
         };
         justify?: {
+            /**
+             * Distribution of space between and around content items along the main-axis of a flex container, and the inline axis of a grid container.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/justify-content
+             */
             content?: 'normal' | Baseline_position | Content_distribution | Content_position | `${Overflow_position} ${Content_position}` | Common;
+            /**
+             * Sets the justify-self value on all direct children as a group.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/justify-items
+             */
             items?: 'normal' | 'stretch' | Baseline_position | Self_position | `${Overflow_position} ${Self_position}` | Common;
+            /**
+             * Way a box is justified inside its alignment container along the appropriate axis.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/justify-self
+             */
             self?: 'auto' | 'normal' | 'stretch' | Baseline_position | Self_position | `${Overflow_position} ${Self_position}` | Common;
         };
+        /**
+         * resets all of an element's properties except unicode-bidi, direction, and CSS Custom Properties.
+         * It can set properties to their initial or inherited values, or to the values specified in another cascade layer or stylesheet origin.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/all
+         */
         all?: Common;
         animation?: {
+            /**
+             * Specifies the composite operation to use when multiple animations affect the same property simultaneously.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/animation-composition
+             */
             composition?: Single_animation_composition | Single_animation_composition[][] | Common;
+            /**
+             * Specifies the amount of time to wait from applying the animation to an element before beginning to perform the animation.
+             * The animation can start later, immediately from its beginning, or immediately and partway through the animation.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/animation-delay
+             */
             delay?: $mol_style_unit_str<$mol_style_unit_time> | $mol_style_unit_str<$mol_style_unit_time>[][] | Common;
+            /**
+             * Sets whether an animation should play forward, backward, or alternate back and forth between playing the sequence forward and backward.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/animation-direction
+             */
             direction?: Single_animation_direction | Single_animation_direction[][] | Common;
+            /**
+             * Sets the length of time that an animation takes to complete one cycle.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/animation-duration
+             */
             duration?: $mol_style_unit_str<$mol_style_unit_time> | $mol_style_unit_str<$mol_style_unit_time>[][] | Common;
+            /**
+             * Sets how a CSS animation applies styles to its target before and after its execution.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/animation-fill-mode
+             */
             fillMode?: Single_animation_fill_mode | Single_animation_fill_mode[][] | Common;
+            /**
+             * Sets the number of times an animation sequence should be played before stopping.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/animation-iteration-count
+             */
             iterationCount?: Single_animation_iteration_count | Single_animation_iteration_count[][] | Common;
+            /**
+             * Specifies the names of one or more keyframes at-rules that describe the animation to apply to an element.
+             * Multiple keyframe at-rules are specified as a comma-separated list of names.
+             * If the specified name does not match any keyframe at-rule, no properties are animated.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/animation-name
+             */
             name?: 'none' | string & {} | ('none' | string & {})[][] | Common;
+            /**
+             * Sets whether an animation is running or paused.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/animation-play-state
+             */
             playState?: Single_animation_play_state | Single_animation_play_state[][] | Common;
+            /**
+             * Sets how an animation progresses through the duration of each cycle.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timing-function
+             */
             timingFunction?: Easing_function | Easing_function[][] | Common;
         };
+        /**
+         * Used to control native appearance of UI controls, that are based on operating system's theme.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/appearance
+         */
         appearance?: 'none' | 'auto' | Compat_auto | Compat_special | Common;
+        /**
+         * Sets a preferred aspect ratio for the box, which will be used in the calculation of auto sizes and some other layout functions.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/aspect-ratio
+         */
         aspectRatio?: 'auto' | number | `${number} / ${number}`;
+        /**
+         * lets you apply graphical effects such as blurring or color shifting to the area behind an element.
+         * Because it applies to everything behind the element, to see the effect you must make the element
+         * or its background at least partially transparent.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter
+         */
         backdropFilter: $mol_style_func<$mol_style_func_filter> | $mol_style_func<'url'> | ($mol_style_func<$mol_style_func_filter> | $mol_style_func<'url'>)[][] | 'none' | Common;
+        /**
+         * Sets whether the back face of an element is visible when turned towards the user.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/backface-visibility
+         */
         backfaceVisibility: 'visible' | 'hidden' | Common;
+        /**
+         * How the browser distributes space between and around content items along the main-axis of a flex container, and the inline axis of a grid container.
+         * @see https://developer.mozilla.org/ru/docs/Web/CSS/justify-content
+         */
         justifyContent?: 'start' | 'end' | 'flex-start' | 'flex-end' | 'left' | 'right' | 'space-between' | 'space-around' | 'space-evenly' | 'normal' | 'stretch' | 'center' | Common;
-        gap?: Length;
+        /** @see https://developer.mozilla.org/en-US/docs/Web/CSS/gap */
+        gap?: Length | readonly [Length, Length] | Common;
+        /**
+         * All background style properties.
+         * @see https://developer.mozilla.org/ru/docs/Web/CSS/background
+         * */
         background?: 'none' | {
+            /**
+             * Sets whether a background image's position is fixed within the viewport, or scrolls with its containing block.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/background-attachment
+             */
             attachment?: 'scroll' | 'fixed' | 'local' | ('scroll' | 'fixed' | 'local')[][] | Common;
+            /**
+             * Sets how an element's background images should blend with each other and with the element's background color.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/background-blend-mode
+             */
             blendMode?: Mix_blend_mode | Mix_blend_mode[][] | Common;
+            /**
+             * Sets whether an element's background extends underneath its border box, padding box, or content box.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/background-clip
+             */
             clip?: Box | Box[][] | Common;
+            /**
+             * Background color.
+             * @see https://developer.mozilla.org/ru/docs/Web/CSS/background-color
+             */
             color?: $mol_style_properties_color | Common;
+            /**
+             * Background images.
+             * @see https://developer.mozilla.org/ru/docs/Web/CSS/background-image
+             */
             image?: readonly (readonly [$mol_style_func<$mol_style_func_image> | string & {}])[] | 'none' | Common;
+            /**
+             * How background images are repeated.
+             * @see https://developer.mozilla.org/ru/docs/Web/CSS/background-repeat
+             */
             repeat?: Repeat | [Repeat, Repeat] | Common;
+            /** @see https://developer.mozilla.org/ru/docs/Web/CSS/background-position */
             position?: 'left' | 'right' | 'top' | 'bottom' | 'center' | Common;
+            /** @see https://developer.mozilla.org/ru/docs/Web/CSS/background-size */
             size?: (BG_size | [BG_size] | [BG_size, BG_size])[];
         };
+        /** @see https://developer.mozilla.org/ru/docs/Web/CSS/box-shadow */
         box?: {
+            /**
+             * Shadow effects around an element's frame.
+             * @see https://developer.mozilla.org/ru/docs/Web/CSS/box-shadow
+             */
             shadow?: readonly ([
                 ...[inset: 'inset'] | [],
                 x: Length,
@@ -227,79 +387,267 @@ declare namespace $ {
                 color: $mol_style_properties_color;
             })[] | 'none' | Common;
         };
+        /** @see https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/rx */
+        rx?: Length | Common;
+        /** @see https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/ry */
+        ry?: Length | Common;
+        /** @see https://developer.mozilla.org/ru/docs/Web/CSS/font */
         font?: {
+            /**
+             * Whether a font should be styled.
+             * @see https://developer.mozilla.org/ru/docs/Web/CSS/font-style
+             */
             style?: 'normal' | 'italic' | Common;
+            /**
+             * Weight (or boldness) of the font.
+             * @see https://developer.mozilla.org/ru/docs/Web/CSS/font-weight
+             */
             weight?: 'normal' | 'bold' | 'lighter' | 'bolder' | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | Common;
+            /**
+             * Size of the font. Changing the font size also updates the sizes of the font size-relative length units.
+             * @see https://developer.mozilla.org/ru/docs/Web/CSS/font-size
+             */
             size?: 'xx-small' | 'x-small' | 'small' | 'medium' | 'large' | 'x-large' | 'xx-large' | 'xxx-large' | 'smaller' | 'larger' | Length | Common;
+            /**
+             * Prioritized list of one or more font family names and/or generic family names.
+             * @see https://developer.mozilla.org/ru/docs/Web/CSS/font-family
+             */
             family?: string & {} | 'serif' | 'sans-serif' | 'monospace' | 'cursive' | 'fantasy' | 'system-ui' | 'ui-serif' | 'ui-sans-serif' | 'ui-monospace' | 'ui-rounded' | 'emoji' | 'math' | 'fangsong' | Common;
         };
+        /**
+         * Foreground color value of text and text decorations, and sets the `currentcolor` value.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/color
+         */
         color?: $mol_style_properties_color | Common;
+        /**
+         * Whether an element is treated as a block or inline element and the layout used for its children, such as flow layout, grid or flex.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/display
+         */
         display?: 'block' | 'inline' | 'run-in' | 'list-item' | 'none' | 'flow' | 'flow-root' | 'table' | 'flex' | 'grid' | 'contents' | 'table-row-group' | 'table-header-group' | 'table-footer-group' | 'table-column-group' | 'table-row' | 'table-cell' | 'table-column' | 'table-caption' | 'inline-block' | 'inline-table' | 'inline-flex' | 'inline-grid' | 'ruby' | 'ruby-base' | 'ruby-text' | 'ruby-base-container' | 'ruby-text-container' | Common;
+        /**
+         * What to do when an element's content is too big to fit in its block formatting context. It is a shorthand for `overflowX` and `overflowY`.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/overflow
+         */
         overflow?: Overflow | {
+            /**
+             * What shows when content overflows a block-level element's left and right edges.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-x
+             */
             x?: Overflow | Common;
+            /**
+             * What shows when content overflows a block-level element's top and bottom edges.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-y
+             */
             y?: Overflow | Common;
+            /**
+             * A way to opt out of the browser's scroll anchoring behavior, which adjusts scroll position to minimize content shifts.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-anchor
+             */
             anchor?: 'auto' | 'none' | Common;
         };
+        /**
+         * Indicate that an element and its contents are, as much as possible, independent of the rest of the document tree. This allows the browser to recalculate layout, style, paint, size, or any combination of them for a limited area of the DOM and not the entire page, leading to obvious performance benefits.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/contain
+         */
         contain?: 'none' | 'strict' | 'content' | ContainRule | readonly ContainRule[] | Common;
+        /**
+         * How white space inside an element is handled.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/white-space
+         */
         whiteSpace?: 'normal' | 'nowrap' | 'break-spaces' | 'pre' | 'pre-wrap' | 'pre-line' | Common;
+        /** @see https://developer.mozilla.org/en-US/docs/Web/CSS/-webkit-overflow-scrolling */
         webkitOverflowScrolling?: 'auto' | 'touch' | Common;
+        /** @see https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-color */
         scrollbar?: {
+            /**
+             * Color of thumb and track of scrollbars.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-color
+             */
             color?: readonly [$mol_style_properties_color, $mol_style_properties_color] | 'auto' | Common;
+            /**
+             * Maximum thickness of scrollbars.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-width
+             */
             width?: 'auto' | 'thin' | 'none' | Common;
         };
+        /** @see https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-behavior */
         scroll?: {
+            /** @see https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-marker-group */
+            marker?: {
+                group?: 'before' | 'after' | Common;
+            };
+            /** @see https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-snap-align */
             snap?: {
+                /**
+                 * How strictly snap points are enforced on the scroll container in case there is one.
+                 * @see https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-snap-type
+                 */
                 type: 'none' | Snap_axis | readonly [Snap_axis, 'mandatory' | 'proximity'] | Common;
+                /**
+                 * Whether the scroll container is allowed to "pass over" possible snap positions.
+                 * @see https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-snap-stop
+                 */
                 stop: 'normal' | 'always' | Common;
+                /**
+                 * The box’s snap position as an alignment of its snap area (as the alignment subject) within its snap container’s snapport (as the alignment container). The two values specify the snapping alignment in the block axis and inline axis, respectively. If only one value is specified, the second value defaults to the same value.
+                 * @see https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-snap-align
+                 */
                 align: Span_align | readonly [Span_align, Span_align] | Common;
             };
+            /**
+             * Offsets for the optimal viewing region of the scrollport: the region used as the target region for placing things in view of the user.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-padding
+             */
             padding?: Directions<Length | 'auto'>;
         };
+        /**
+         * Element's width. By default, it sets the width of the content area, but if `boxSizing` is set to `border-box`, it sets the width of the border area.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/width
+         */
         width?: Size;
+        /**
+         * Minimum width of an element. It prevents the used value of the `width` property from becoming smaller than the value specified for `minWidth`.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/min-width
+         */
         minWidth?: Size;
+        /**
+         * Maximum width of an element. It prevents the used value of the `width` property from becoming larger than the value specified for `maxWidth`.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/max-width
+         */
         maxWidth?: Size;
+        /**
+         * Height of an element. By default, the property defines the height of the content area. If box-sizing is set to border-box, however, it instead determines the height of the border area.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/height
+         */
         height?: Size;
+        /**
+         * Minimum height of an element. It prevents the used value of the `height` property from becoming smaller than the value specified for `minHeight`.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/min-height
+         */
         minHeight?: Size;
+        /**
+         * Maximum height of an element. It prevents the used value of the `height` property from becoming larger than the value specified for `maxHeight`.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/max-height
+         */
         maxHeight?: Size;
+        /**
+         * Margin area on all four sides of an element.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/margin
+         */
         margin?: Directions<Length | 'auto'>;
+        /**
+         * Padding area on all four sides of an element.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/padding
+         */
         padding?: Directions<Length | 'auto'>;
+        /**
+         * How an element is positioned in a document. The `top`, `right`, `bottom`, and `left` properties determine the final location of positioned elements.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/position
+         */
         position?: 'static' | 'relative' | 'absolute' | 'sticky' | 'fixed' | Common;
+        /** @see https://developer.mozilla.org/en-US/docs/Web/CSS/top */
         top?: Length | 'auto' | Common;
+        /** @see https://developer.mozilla.org/en-US/docs/Web/CSS/right */
         right?: Length | 'auto' | Common;
+        /** @see https://developer.mozilla.org/en-US/docs/Web/CSS/bottom */
         bottom?: Length | 'auto' | Common;
+        /** @see https://developer.mozilla.org/en-US/docs/Web/CSS/left */
         left?: Length | 'auto' | Common;
-        border?: Directions<{
+        /** @see https://developer.mozilla.org/en-US/docs/Web/CSS/border */
+        border?: Borders<{
+            /**
+             * Rounds the corners of an element's outer border edge. You can set a single radius to make circular corners, or two radii to make elliptical corners.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/border-radius
+             */
             radius?: Length | [Length, Length];
+            /**
+             * Line style for all four sides of an element's border.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/border-radius
+             */
             style?: 'none' | 'hidden' | 'dotted' | 'dashed' | 'solid' | 'double' | 'groove' | 'ridge' | 'inset' | 'outset' | Common;
+            /**
+             * Color of element's border.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/border-color
+             */
             color?: $mol_style_properties_color | Common;
+            /**
+             * Width of element's border.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/border-width
+             */
             width?: Length | Common;
         }>;
+        /**
+         * How a flex item will grow or shrink to fit the space available in its flex container. It is a shorthand for `flexGrow`, `flexShrink`, and `flexBasis`.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/flex
+         */
         flex?: 'none' | 'auto' | {
+            /**
+             * Growing weight of the flex item. Negative values are considered invalid. Defaults to 1 when omitted.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/flex-grow
+             */
             grow?: number | Common;
+            /**
+             * Shrinking weight of the flex item. Negative values are considered invalid. Defaults to 1 when omitted.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/flex-shrink
+             */
             shrink?: number | Common;
+            /**
+             * Preferred size of the flex item. A value of 0 must have a unit to avoid being interpreted as a flexibility. Defaults to 0 when omitted.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/flex-basis
+             */
             basis?: Size | Common;
+            /**
+             * How flex items are placed in the flex container defining the main axis and the direction (normal or reversed).
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/flex-basis
+             */
             direction?: 'row' | 'row-reverse' | 'column' | 'column-reverse' | Common;
+            /**
+             * Whether flex items are forced onto one line or can wrap onto multiple lines. If wrapping is allowed, it sets the direction that lines are stacked.
+             * @see https://developer.mozilla.org/en-US/docs/Web/CSS/flex-wrap
+             */
             wrap?: 'wrap' | 'nowrap' | 'wrap-reverse' | Common;
         };
+        container?: {
+            name?: string;
+            type?: Container_type | readonly Container_type[];
+        };
+        /**
+         * Z-order of a positioned element and its descendants or flex items. Overlapping elements with a larger z-index cover those with a smaller one.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/z-index
+         */
         zIndex: number | Common;
+        /**
+         * Degree to which content behind an element is hidden, and is the opposite of transparency.
+         * @see https://developer.mozilla.org/en-US/docs/Web/CSS/opacity
+         */
         opacity: number | Common;
     }
+    type Container_type = 'normal' | 'size' | 'inline-size' | 'scroll-state' | 'anchored';
     export {};
 }
 
 declare namespace $ {
+    /** Create record of CSS variables. */
     function $mol_style_prop<Keys extends string[]>(prefix: string, keys: Keys): Record<Keys[number], $mol_style_func<"var", unknown>>;
 }
 
 declare namespace $ {
-    const $mol_theme: Record<"image" | "line" | "text" | "field" | "back" | "hover" | "card" | "current" | "special" | "control" | "shade" | "focus" | "spirit", $mol_style_func<"var", unknown>>;
+    /**
+     * Theme css variables
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_textarea_demo
+     */
+    const $mol_theme: Record<"image" | "line" | "text" | "field" | "card" | "current" | "hue" | "back" | "hover" | "special" | "control" | "shade" | "focus" | "spirit" | "hue_spread", $mol_style_func<"var", unknown>>;
 }
 
 declare namespace $ {
 }
 
 declare namespace $ {
-    let $mol_gap: Record<"text" | "block" | "space" | "blur" | "page" | "round" | "emoji", $mol_style_func<"var", unknown>>;
+    /**
+     * Gap in CSS
+     * @see https://page.hyoo.ru/#!=msdb74_bm7nsq
+     */
+    let $mol_gap: Record<"text" | "page" | "block" | "blur" | "space" | "round" | "emoji", $mol_style_func<"var", unknown>>;
 }
 
 declare namespace $ {
@@ -319,6 +667,11 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /**
+     * Recursive `Partial`.
+     *
+     * 	let props : $mol_type_partial_deep< HTMLElement > = { style : { display : 'block' } }
+     */
     type $mol_type_partial_deep<Val> = Val extends object ? Val extends Function ? Val : {
         [field in keyof Val]?: $mol_type_partial_deep<Val[field]> | undefined;
     } : Val;
@@ -330,6 +683,12 @@ declare namespace $ {
     let $mol_jsx_booked: null | Set<string>;
     let $mol_jsx_document: $mol_jsx.JSX.ElementClass['ownerDocument'];
     const $mol_jsx_frag = "";
+    /**
+     * JSX adapter that makes DOM tree.
+     * Generates global unique ids for every DOM-element by components tree with ids.
+     * Ensures all local ids are unique.
+     * Can reuse an existing nodes by GUIDs when used inside [`mol_jsx_attach`](https://github.com/hyoo-ru/mam_mol/tree/master/jsx/attach).
+     */
     function $mol_jsx<Props extends $mol_jsx.JSX.IntrinsicAttributes, Children extends Array<Node | string>>(Elem: string | ((props: Props, ...children: Children) => Element), props: Props, ...childNodes: Children): Element | DocumentFragment;
     namespace $mol_jsx.JSX {
         interface Element extends HTMLElement {
@@ -344,9 +703,11 @@ declare namespace $ {
         type OrString<Dict> = {
             [key in keyof Dict]: Dict[key] | string;
         };
+        /** Props for html elements */
         type IntrinsicElements = {
             [key in keyof ElementTagNameMap]?: $.$mol_type_partial_deep<OrString<Element & IntrinsicAttributes & ElementTagNameMap[key]>>;
         };
+        /** Additional undeclared props */
         interface IntrinsicAttributes {
             id?: string;
             xmlns?: string;
@@ -361,11 +722,17 @@ declare namespace $ {
 
 declare namespace $ {
     const $mol_ambient_ref: unique symbol;
+    /** @deprecated use $ instead */
     type $mol_ambient_context = $;
     function $mol_ambient(this: $ | void, overrides: Partial<$>): $;
 }
 
 declare namespace $ {
+    /**
+     * Proxy that delegates all to lazy returned target.
+     *
+     * 	$mol_delegate( Array.prototype , ()=> fetch_array() )
+     */
     function $mol_delegate<Value extends object>(proto: Value, target: () => Value): Value;
 }
 
@@ -426,57 +793,130 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /** Generates unique identifier. */
     function $mol_guid(length?: number, exists?: (id: string) => boolean): string;
 }
 
 declare namespace $ {
+    /** Special status statuses. */
     enum $mol_wire_cursor {
+        /** Update required. */
         stale = -1,
+        /** Some of (transitive) pub update required. */
         doubt = -2,
+        /** Actual state but may be dropped. */
         fresh = -3,
+        /** State will never be changed. */
         final = -4
     }
 }
 
 declare namespace $ {
+    /**
+     * Collects subscribers in compact array. 28B
+     */
     class $mol_wire_pub extends Object {
         constructor(id?: string);
         [Symbol.toStringTag]: string;
         data: unknown[];
         static get [Symbol.species](): ArrayConstructor;
+        /**
+         * Index of first subscriber.
+         */
         protected sub_from: number;
+        /**
+         * All current subscribers.
+         */
         get sub_list(): readonly $mol_wire_sub[];
+        /**
+         * Has any subscribers or not.
+         */
         get sub_empty(): boolean;
+        /**
+         * Subscribe subscriber to this publisher events and return position of subscriber that required to unsubscribe.
+         */
         sub_on(sub: $mol_wire_pub, pub_pos: number): number;
+        /**
+         * Unsubscribe subscriber from this publisher events by subscriber position provided by `on(pub)`.
+         */
         sub_off(sub_pos: number): void;
+        /**
+         * Called when last sub was unsubscribed.
+         **/
         reap(): void;
+        /**
+         * Autowire this publisher with current subscriber.
+         **/
         promote(): void;
+        /**
+         * Enforce actualization. Should not throw errors.
+         */
         fresh(): void;
+        /**
+         * Allow to put data to caches in the subtree.
+         */
         complete(): void;
         get incompleted(): boolean;
+        /**
+         * Notify subscribers about self changes.
+         */
         emit(quant?: $mol_wire_cursor): void;
+        /**
+         * Moves peer from one position to another. Doesn't clear data at old position!
+         */
         peer_move(from_pos: number, to_pos: number): void;
+        /**
+         * Updates self position in the peer.
+         */
         peer_repos(peer_pos: number, self_pos: number): void;
     }
 }
 
 declare namespace $ {
+    /** Generic subscriber interface */
     interface $mol_wire_sub extends $mol_wire_pub {
         temp: boolean;
         pub_list: $mol_wire_pub[];
+        /**
+         * Begin auto wire to publishers.
+         * Returns previous auto subscriber that must me transfer to the `end`.
+         */
         track_on(): $mol_wire_sub | null;
+        /**
+         * Returns next auto wired publisher. It can be easely repormoted.
+         * Or promotes next publisher to auto wire its togeter.
+         * Must be used only between `track_on` and `track_off`.
+         */
         track_next(pub?: $mol_wire_pub): $mol_wire_pub | null;
         pub_off(pub_pos: number): void;
+        /**
+         * Unsubscribes from unpromoted publishers.
+         */
         track_cut(sub: $mol_wire_pub | null): void;
+        /**
+         * Ends auto wire to publishers.
+         */
         track_off(sub: $mol_wire_pub | null): void;
+        /**
+         * Receive notification about publisher changes.
+         */
         absorb(quant: $mol_wire_cursor, pos: number): void;
+        /**
+         * Unsubscribes from all publishers.
+         */
         destructor(): void;
     }
 }
 
 declare namespace $ {
     let $mol_wire_auto_sub: $mol_wire_sub | null;
+    /**
+     * When fulfilled, all publishers are promoted to this subscriber on access to its.
+     */
     function $mol_wire_auto(next?: $mol_wire_sub | null): $mol_wire_sub | null;
+    /**
+     * Affection queue. Used to prevent accidental stack overflow on emit.
+     */
     const $mol_wire_affected: ($mol_wire_sub | number)[];
 }
 
@@ -509,6 +949,13 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /**
+     * Publisher that can auto collect other publishers. 32B
+     *
+     * 	P1 P2 P3 P4 S1 S2 S3
+     * 	^           ^
+     * 	pubs_from   subs_from
+     */
     class $mol_wire_pub_sub extends $mol_wire_pub implements $mol_wire_sub {
         protected pub_from: number;
         protected cursor: $mol_wire_cursor;
@@ -525,6 +972,9 @@ declare namespace $ {
         complete_pubs(): void;
         absorb(quant?: $mol_wire_cursor, pos?: number): void;
         [$mol_dev_format_head](): any[];
+        /**
+         * Is subscribed to any publisher or not.
+         */
         get pub_empty(): boolean;
     }
 }
@@ -544,6 +994,13 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /**
+     * Suspendable task with support both sync/async api.
+     *
+     * 	A1 A2 A3 A4 P1 P2 P3 P4 S1 S2 S3
+     * 	^           ^           ^
+     * 	args_from   pubs_from   subs_from
+     **/
     abstract class $mol_wire_fiber<Host, Args extends readonly unknown[], Result> extends $mol_wire_pub_sub {
         readonly task: (this: Host, ...args: Args) => Result;
         readonly host?: Host | undefined;
@@ -570,7 +1027,15 @@ declare namespace $ {
         fresh(): this | undefined;
         refresh(): void;
         abstract put(next: Result | Error | Promise<Result | Error>): Result | Error | Promise<Result | Error>;
+        /**
+         * Synchronous execution. Throws Promise when waits async task (SuspenseAPI provider).
+         * Should be called inside SuspenseAPI consumer (ie fiber).
+         */
         sync(): Awaited<Result>;
+        /**
+         * Asynchronous execution.
+         * It's SuspenseAPI consumer. So SuspenseAPI providers can be called inside.
+         */
         async_raw(): Promise<Result>;
         async(): Promise<Result> & {
             destructor(): void;
@@ -581,6 +1046,7 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /** Returns string key for any value. */
     function $mol_key<Value>(value: Value): string;
 }
 
@@ -598,31 +1064,52 @@ declare namespace $ {
 
 declare namespace $ {
     let $mol_compare_deep_cache: WeakMap<any, WeakMap<any, boolean>>;
+    /**
+     * Deeply compares two values. Returns true if equal.
+     * Define `Symbol.toPrimitive` to customize.
+     */
     function $mol_compare_deep<Value>(left: Value, right: Value): boolean;
 }
 
 declare namespace $ {
+    /** Logger event data */
     type $mol_log3_event<Fields> = {
         [key in string]: unknown;
     } & {
+        /** Time of event creation */
         time?: string;
+        /** Place of event creation */
         place: unknown;
+        /** Short description of event */
         message: string;
     } & Fields;
+    /** Logger function */
     type $mol_log3_logger<Fields, Res = void> = (this: $, event: $mol_log3_event<Fields>) => Res;
+    /** Log begin of some task */
     let $mol_log3_come: $mol_log3_logger<{}>;
+    /** Log end of some task */
     let $mol_log3_done: $mol_log3_logger<{}>;
+    /** Log error */
     let $mol_log3_fail: $mol_log3_logger<{}>;
+    /** Log warning message */
     let $mol_log3_warn: $mol_log3_logger<{
         hint: string;
     }>;
+    /** Log some generic event */
     let $mol_log3_rise: $mol_log3_logger<{}>;
+    /** Log begin of log group, returns func to close group */
     let $mol_log3_area: $mol_log3_logger<{}, () => void>;
+    /** Log begin of collapsed group only when some logged inside, returns func to close group */
     function $mol_log3_area_lazy(this: $, event: $mol_log3_event<{}>): () => void;
     let $mol_log3_stack: (() => void)[];
 }
 
 declare namespace $ {
+    /**
+     * Extracts keys from `Input` which values extends `Upper` and extendable by `Lower`.
+     *
+     * 	type MathConstants = $mol_type_keys_extract< Math , number > // "E" | "PI" ...
+     */
     type $mol_type_keys_extract<Input, Upper, Lower = never> = {
         [Field in keyof Input]: unknown extends Input[Field] ? never : Input[Field] extends never ? never : Input[Field] extends Upper ? [
             Lower
@@ -635,6 +1122,7 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /** One-shot fiber */
     class $mol_wire_task<Host, Args extends readonly unknown[], Result> extends $mol_wire_fiber<Host, Args, Result> {
         static getter<Host, Args extends readonly unknown[], Result>(task: (this: Host, ...args: Args) => Result): (host: Host, args: Args) => $mol_wire_task<Host, Args, Result>;
         get temp(): boolean;
@@ -645,6 +1133,9 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /**
+     * Decorates method to fiber to ensure it is executed only once inside other fiber.
+     */
     function $mol_wire_method<Host extends object, Args extends readonly any[]>(host: Host, field: PropertyKey, descr?: TypedPropertyDescriptor<(...args: Args) => any>): {
         value: (this: Host, ...args: Args) => any;
         enumerable?: boolean;
@@ -656,10 +1147,20 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /**
+     * Returns `Tuple` without first element.
+     *
+     * 	$mol_type_tail<[ 1 , 2 , 3 ]> // [ 2, 3 ]
+     */
     type $mol_type_tail<Tuple extends readonly any[]> = ((...tail: Tuple) => any) extends ((head: any, ...tail: infer Tail) => any) ? Tail : never;
 }
 
 declare namespace $ {
+    /**
+     * Returns last element of `Tuple`.
+     *
+     * 	$mol_type_tail<[ 1 , 2 , 3 ]> // 3
+     */
     type $mol_type_foot<Tuple extends readonly any[]> = Tuple['length'] extends 0 ? never : Tuple[$mol_type_tail<Tuple>['length']];
 }
 
@@ -680,6 +1181,7 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /** Long-living fiber. */
     class $mol_wire_atom<Host, Args extends readonly unknown[], Result> extends $mol_wire_fiber<Host, Args, Result> {
         static solo<Host, Args extends readonly unknown[], Result>(host: Host, task: (this: Host, ...args: Args) => Result): $mol_wire_atom<Host, Args, Result>;
         static plex<Host, Args extends readonly unknown[], Result>(host: Host, task: (this: Host, ...args: Args) => Result, key: Args[0]): $mol_wire_atom<Host, Args, Result>;
@@ -687,6 +1189,9 @@ declare namespace $ {
         static watcher: $mol_after_frame | null;
         static watch(): void;
         watch(): void;
+        /**
+         * Update atom value through another temp fiber.
+         */
         resync(args: Args): Error | Result | Promise<Error | Result>;
         once(): Awaited<Result>;
         channel(): ((next?: $mol_type_foot<Args>) => Awaited<Result>) & {
@@ -698,12 +1203,14 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /** Decorates solo object channel to [mol_wire_atom](../atom/atom.ts). */
     export function $mol_wire_solo<Args extends any[]>(host: object, field: string, descr?: TypedPropertyDescriptor<(...args: Args) => any>): TypedPropertyDescriptor<(...args: First_optional<Args>) => any>;
     type First_optional<Args extends any[]> = Args extends [] ? [] : [Args[0] | undefined, ...$mol_type_tail<Args>];
     export {};
 }
 
 declare namespace $ {
+    /** Reactive memoizing multiplexed property decorator. */
     function $mol_wire_plex<Args extends [any, ...any[]]>(host: object, field: string, descr?: TypedPropertyDescriptor<(...args: Args) => any>): {
         value: (this: typeof host, ...args: Args) => any;
         enumerable?: boolean;
@@ -715,7 +1222,25 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /**
+     * Reactive memoizing solo property decorator from [mol_wire](../wire/README.md)
+     * @example
+     * '@' $mol_mem
+     * name(next?: string) {
+     * 	return next ?? 'default'
+     * }
+     * @see https://mol.hyoo.ru/#!section=docs/=qxmh6t_sinbmb
+     */
     let $mol_mem: typeof $mol_wire_solo;
+    /**
+     * Reactive memoizing multiplexed property decorator [mol_wire](../wire/README.md)
+     * @example
+     * '@' $mol_mem_key
+     * name(id: number, next?: string) {
+     *  return next ?? 'default'
+     * }
+     * @see https://mol.hyoo.ru/#!section=docs/=qxmh6t_sinbmb
+     */
     let $mol_mem_key: typeof $mol_wire_plex;
 }
 
@@ -744,6 +1269,10 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /**
+    * Key names code for hotkey
+    * @see [mol_hotkey](../../hotkey/hotkey.view.ts)
+    */
     enum $mol_keyboard_code {
         backspace = 8,
         tab = 9,
@@ -873,22 +1402,28 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /** Run code without state changes */
     function $mol_wire_probe<Value>(task: () => Value, def?: Value): Value | undefined;
 }
 
 declare namespace $ {
+    /**
+     * Real-time refresh current atom.
+     * Don't use if possible. May reduce performance.
+     */
     function $mol_wire_watch(): void;
 }
 
 declare namespace $ {
+    /**
+     * Returns closure that returns constant value.
+     * @example
+     * const rnd = $mol_const( Math.random() )
+     */
     function $mol_const<Value>(value: Value): {
         (): Value;
         '()': Value;
     };
-}
-
-declare namespace $ {
-    function $mol_wire_solid(): void;
 }
 
 declare namespace $ {
@@ -920,6 +1455,7 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /** Convert a pseudo-synchronous (Suspense API) API to an explicit asynchronous one (for integrating with external systems). */
     export function $mol_wire_async<Host extends object>(obj: Host): ObjectOrFunctionResultPromisify<Host>;
     type FunctionResultPromisify<Some> = Some extends (...args: infer Args) => infer Res ? Res extends PromiseLike<unknown> ? Some : (...args: Args) => Promise<Res> : Some;
     type MethodsResultPromisify<Host extends Object> = {
@@ -940,17 +1476,27 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /**
+     * Picks keys from `Input` which values extends `Upper`.
+     *
+     * 	type MathConstants = $mol_type_pick< Math , number > // { E , PI , ... }
+     */
     type $mol_type_pick<Input, Upper> = Pick<Input, $mol_type_keys_extract<Input, Upper>>;
 }
 
 declare namespace $ {
 }
 
+/** @jsx $mol_jsx */
 declare namespace $ {
     type $mol_view_content = $mol_view | Node | string | number | boolean | null;
     function $mol_view_visible_width(): number;
     function $mol_view_visible_height(): number;
     function $mol_view_state_key(suffix: string): string;
+    /**
+     * The base class for all visual components. It provides the infrastructure for reactive lazy rendering, handling exceptions.
+     * @see https://mol.hyoo.ru/#!section=docs/=vv2nig_s5zr0f
+     */
     class $mol_view extends $mol_object {
         static Root<This extends typeof $mol_view>(this: This, id: number): InstanceType<This>;
         static roots(): $mol_view[];
@@ -1007,8 +1553,11 @@ declare namespace $ {
         };
         plugins(): readonly $mol_view[];
         [$mol_dev_format_head](): any[];
+        /** Deep search view by predicate. */
         view_find(check: (path: $mol_view, text?: string) => boolean, path?: $mol_view[]): Generator<$mol_view[]>;
+        /** Renders path of views to DOM. */
         force_render(path: Set<$mol_view>): void;
+        /** Renders view to DOM and scroll to it. */
         ensure_visible(view: $mol_view, align?: ScrollLogicalPosition): void;
         bring(): void;
         destructor(): void;
@@ -1046,14 +1595,15 @@ declare namespace $ {
 }
 
 declare namespace $ {
-    type $mol_style_pseudo_class = ':active' | ':any' | ':any-link' | ':checked' | ':default' | ':defined' | ':dir(rtl)' | ':dir(ltr)' | ':disabled' | ':empty' | ':enabled' | ':first' | ':first-child' | ':first-of-type' | ':fullscreen' | ':focus' | ':focus-visible' | ':focus-within' | ':hover' | ':indeterminate' | ':in-range' | ':invalid' | ':last-child' | ':last-of-type' | ':left' | ':link' | `:not(${string})` | `:nth-child(${string})` | `:nth-last-child(${string})` | `:nth-of-type(${string})` | `:nth-last-of-type(${string})` | ':only-child' | ':only-of-type' | ':optional' | ':out-of-range' | ':placeholder-shown' | ':read-only' | ':read-write' | ':required' | ':right' | ':root' | ':scope' | ':target' | ':valid' | ':visited';
+    type $mol_style_pseudo_class = ':active' | ':any' | ':any-link' | ':checked' | ':default' | ':defined' | ':dir(rtl)' | ':dir(ltr)' | ':disabled' | ':empty' | ':enabled' | ':first' | ':first-child' | ':first-of-type' | ':fullscreen' | ':focus' | ':focus-visible' | ':focus-within' | ':hover' | ':indeterminate' | ':in-range' | ':invalid' | ':last-child' | ':last-of-type' | ':left' | ':link' | `:not(${string})` | `:nth-child(${string})` | `:nth-last-child(${string})` | `:nth-of-type(${string})` | `:nth-last-of-type(${string})` | ':only-child' | ':only-of-type' | ':optional' | ':out-of-range' | ':placeholder-shown' | ':read-only' | ':read-write' | ':required' | ':right' | ':root' | ':scope' | ':target' | ':target-current' | ':valid' | ':visited';
 }
 
 declare namespace $ {
-    type $mol_style_pseudo_element = '::after' | '::before' | '::cue' | '::first-letter' | '::first-line' | '::selection' | '::slotted' | '::backdrop' | '::placeholder' | '::marker' | '::spelling-error' | '::grammar-error' | '::-webkit-calendar-picker-indicator' | '::-webkit-color-swatch' | '::-webkit-color-swatch-wrapper' | '::-webkit-details-marker' | '::-webkit-file-upload-button' | '::-webkit-image-inner-element' | '::-webkit-inner-spin-button' | '::-webkit-input-placeholder' | '::-webkit-input-speech-button' | '::-webkit-keygen-select' | '::-webkit-media-controls-panel' | '::-webkit-media-controls-timeline-container' | '::-webkit-media-slider-container' | '::-webkit-meter-bar' | '::-webkit-meter-even-less-good-value' | '::-webkit-meter-optimum-value' | '::-webkit-meter-suboptimal-value' | '::-webkit-progress-bar' | '::-webkit-progress-value' | '::-webkit-resizer' | '::-webkit-resizer:window-inactive' | '::-webkit-scrollbar' | '::-webkit-scrollbar-button' | '::-webkit-scrollbar-button:disabled' | '::-webkit-scrollbar-button:double-button:horizontal:end:decrement' | '::-webkit-scrollbar-button:double-button:horizontal:end:increment' | '::-webkit-scrollbar-button:double-button:horizontal:end:increment:corner-present' | '::-webkit-scrollbar-button:double-button:horizontal:start:decrement' | '::-webkit-scrollbar-button:double-button:horizontal:start:increment' | '::-webkit-scrollbar-button:double-button:vertical:end:decrement' | '::-webkit-scrollbar-button:double-button:vertical:end:increment' | '::-webkit-scrollbar-button:double-button:vertical:end:increment:corner-present' | '::-webkit-scrollbar-button:double-button:vertical:start:decrement' | '::-webkit-scrollbar-button:double-button:vertical:start:increment' | '::-webkit-scrollbar-button:end' | '::-webkit-scrollbar-button:end:decrement' | '::-webkit-scrollbar-button:end:increment' | '::-webkit-scrollbar-button:horizontal' | '::-webkit-scrollbar-button:horizontal:decrement' | '::-webkit-scrollbar-button:horizontal:decrement:active' | '::-webkit-scrollbar-button:horizontal:decrement:hover' | '::-webkit-scrollbar-button:horizontal:decrement:window-inactive' | '::-webkit-scrollbar-button:horizontal:end' | '::-webkit-scrollbar-button:horizontal:end:decrement' | '::-webkit-scrollbar-button:horizontal:end:increment' | '::-webkit-scrollbar-button:horizontal:end:increment:corner-present' | '::-webkit-scrollbar-button:horizontal:increment' | '::-webkit-scrollbar-button:horizontal:increment:active' | '::-webkit-scrollbar-button:horizontal:increment:hover' | '::-webkit-scrollbar-button:horizontal:increment:window-inactive' | '::-webkit-scrollbar-button:horizontal:start' | '::-webkit-scrollbar-button:horizontal:start:decrement' | '::-webkit-scrollbar-button:horizontal:start:increment' | '::-webkit-scrollbar-button:start' | '::-webkit-scrollbar-button:start:decrement' | '::-webkit-scrollbar-button:start:increment' | '::-webkit-scrollbar-button:vertical' | '::-webkit-scrollbar-button:vertical:decrement' | '::-webkit-scrollbar-button:vertical:decrement:active' | '::-webkit-scrollbar-button:vertical:decrement:hover' | '::-webkit-scrollbar-button:vertical:decrement:window-inactive' | '::-webkit-scrollbar-button:vertical:end' | '::-webkit-scrollbar-button:vertical:end:decrement' | '::-webkit-scrollbar-button:vertical:end:increment' | '::-webkit-scrollbar-button:vertical:end:increment:corner-present' | '::-webkit-scrollbar-button:vertical:increment' | '::-webkit-scrollbar-button:vertical:increment:active' | '::-webkit-scrollbar-button:vertical:increment:hover' | '::-webkit-scrollbar-button:vertical:increment:window-inactive' | '::-webkit-scrollbar-button:vertical:start' | '::-webkit-scrollbar-button:vertical:start:decrement' | '::-webkit-scrollbar-button:vertical:start:increment' | '::-webkit-scrollbar-corner' | '::-webkit-scrollbar-corner:window-inactive' | '::-webkit-scrollbar-thumb' | '::-webkit-scrollbar-thumb:horizontal' | '::-webkit-scrollbar-thumb:horizontal:active' | '::-webkit-scrollbar-thumb:horizontal:hover' | '::-webkit-scrollbar-thumb:horizontal:window-inactive' | '::-webkit-scrollbar-thumb:vertical' | '::-webkit-scrollbar-thumb:vertical:active' | '::-webkit-scrollbar-thumb:vertical:hover' | '::-webkit-scrollbar-thumb:vertical:window-inactive' | '::-webkit-scrollbar-track' | '::-webkit-scrollbar-track-piece' | '::-webkit-scrollbar-track-piece:disabled' | '::-webkit-scrollbar-track-piece:end' | '::-webkit-scrollbar-track-piece:horizontal:decrement' | '::-webkit-scrollbar-track-piece:horizontal:decrement:active' | '::-webkit-scrollbar-track-piece:horizontal:decrement:hover' | '::-webkit-scrollbar-track-piece:horizontal:end' | '::-webkit-scrollbar-track-piece:horizontal:end:corner-present' | '::-webkit-scrollbar-track-piece:horizontal:end:double-button' | '::-webkit-scrollbar-track-piece:horizontal:end:no-button' | '::-webkit-scrollbar-track-piece:horizontal:end:no-button:corner-present' | '::-webkit-scrollbar-track-piece:horizontal:end:single-button' | '::-webkit-scrollbar-track-piece:horizontal:increment' | '::-webkit-scrollbar-track-piece:horizontal:increment:active' | '::-webkit-scrollbar-track-piece:horizontal:increment:hover' | '::-webkit-scrollbar-track-piece:horizontal:start' | '::-webkit-scrollbar-track-piece:horizontal:start:double-button' | '::-webkit-scrollbar-track-piece:horizontal:start:no-button' | '::-webkit-scrollbar-track-piece:horizontal:start:single-button' | '::-webkit-scrollbar-track-piece:start' | '::-webkit-scrollbar-track-piece:vertical:decrement' | '::-webkit-scrollbar-track-piece:vertical:decrement:active' | '::-webkit-scrollbar-track-piece:vertical:decrement:hover' | '::-webkit-scrollbar-track-piece:vertical:end' | '::-webkit-scrollbar-track-piece:vertical:end:corner-present' | '::-webkit-scrollbar-track-piece:vertical:end:double-button' | '::-webkit-scrollbar-track-piece:vertical:end:no-button' | '::-webkit-scrollbar-track-piece:vertical:end:no-button:corner-present' | '::-webkit-scrollbar-track-piece:vertical:end:single-button' | '::-webkit-scrollbar-track-piece:vertical:increment' | '::-webkit-scrollbar-track-piece:vertical:increment:active' | '::-webkit-scrollbar-track-piece:vertical:increment:hover' | '::-webkit-scrollbar-track-piece:vertical:start' | '::-webkit-scrollbar-track-piece:vertical:start:double-button' | '::-webkit-scrollbar-track-piece:vertical:start:no-button' | '::-webkit-scrollbar-track-piece:vertical:start:single-button' | '::-webkit-scrollbar-track:disabled' | '::-webkit-scrollbar-track:horizontal' | '::-webkit-scrollbar-track:horizontal:disabled' | '::-webkit-scrollbar-track:horizontal:disabled:corner-present' | '::-webkit-scrollbar-track:vertical:disabled' | '::-webkit-scrollbar-track:vertical:disabled:corner-present' | '::-webkit-scrollbar:horizontal' | '::-webkit-scrollbar:horizontal:corner-present' | '::-webkit-scrollbar:horizontal:window-inactive' | '::-webkit-scrollbar:vertical' | '::-webkit-scrollbar:vertical:corner-present' | '::-webkit-scrollbar:vertical:window-inactive' | '::-webkit-search-cancel-button' | '::-webkit-search-decoration' | '::-webkit-search-results-button' | '::-webkit-search-results-decoration' | '::-webkit-slider-container' | '::-webkit-slider-runnable-track' | '::-webkit-slider-thumb' | '::-webkit-slider-thumb:disabled' | '::-webkit-slider-thumb:hover' | '::-webkit-textfield-decoration-container' | '::-webkit-validation-bubble' | '::-webkit-validation-bubble-arrow' | '::-webkit-validation-bubble-arrow-clipper' | '::-webkit-validation-bubble-heading' | '::-webkit-validation-bubble-message' | '::-webkit-validation-bubble-text-block';
+    type $mol_style_pseudo_element = '::after' | '::before' | '::cue' | '::first-letter' | '::first-line' | '::selection' | '::slotted' | '::backdrop' | '::placeholder' | '::marker' | '::spelling-error' | '::grammar-error' | '::scroll-marker' | '::scroll-marker-group' | '::-webkit-calendar-picker-indicator' | '::-webkit-color-swatch' | '::-webkit-color-swatch-wrapper' | '::-webkit-details-marker' | '::-webkit-file-upload-button' | '::-webkit-image-inner-element' | '::-webkit-inner-spin-button' | '::-webkit-input-placeholder' | '::-webkit-input-speech-button' | '::-webkit-keygen-select' | '::-webkit-media-controls-panel' | '::-webkit-media-controls-timeline-container' | '::-webkit-media-slider-container' | '::-webkit-meter-bar' | '::-webkit-meter-even-less-good-value' | '::-webkit-meter-optimum-value' | '::-webkit-meter-suboptimal-value' | '::-webkit-progress-bar' | '::-webkit-progress-value' | '::-webkit-resizer' | '::-webkit-resizer:window-inactive' | '::-webkit-scrollbar' | '::-webkit-scrollbar-button' | '::-webkit-scrollbar-button:disabled' | '::-webkit-scrollbar-button:double-button:horizontal:end:decrement' | '::-webkit-scrollbar-button:double-button:horizontal:end:increment' | '::-webkit-scrollbar-button:double-button:horizontal:end:increment:corner-present' | '::-webkit-scrollbar-button:double-button:horizontal:start:decrement' | '::-webkit-scrollbar-button:double-button:horizontal:start:increment' | '::-webkit-scrollbar-button:double-button:vertical:end:decrement' | '::-webkit-scrollbar-button:double-button:vertical:end:increment' | '::-webkit-scrollbar-button:double-button:vertical:end:increment:corner-present' | '::-webkit-scrollbar-button:double-button:vertical:start:decrement' | '::-webkit-scrollbar-button:double-button:vertical:start:increment' | '::-webkit-scrollbar-button:end' | '::-webkit-scrollbar-button:end:decrement' | '::-webkit-scrollbar-button:end:increment' | '::-webkit-scrollbar-button:horizontal' | '::-webkit-scrollbar-button:horizontal:decrement' | '::-webkit-scrollbar-button:horizontal:decrement:active' | '::-webkit-scrollbar-button:horizontal:decrement:hover' | '::-webkit-scrollbar-button:horizontal:decrement:window-inactive' | '::-webkit-scrollbar-button:horizontal:end' | '::-webkit-scrollbar-button:horizontal:end:decrement' | '::-webkit-scrollbar-button:horizontal:end:increment' | '::-webkit-scrollbar-button:horizontal:end:increment:corner-present' | '::-webkit-scrollbar-button:horizontal:increment' | '::-webkit-scrollbar-button:horizontal:increment:active' | '::-webkit-scrollbar-button:horizontal:increment:hover' | '::-webkit-scrollbar-button:horizontal:increment:window-inactive' | '::-webkit-scrollbar-button:horizontal:start' | '::-webkit-scrollbar-button:horizontal:start:decrement' | '::-webkit-scrollbar-button:horizontal:start:increment' | '::-webkit-scrollbar-button:start' | '::-webkit-scrollbar-button:start:decrement' | '::-webkit-scrollbar-button:start:increment' | '::-webkit-scrollbar-button:vertical' | '::-webkit-scrollbar-button:vertical:decrement' | '::-webkit-scrollbar-button:vertical:decrement:active' | '::-webkit-scrollbar-button:vertical:decrement:hover' | '::-webkit-scrollbar-button:vertical:decrement:window-inactive' | '::-webkit-scrollbar-button:vertical:end' | '::-webkit-scrollbar-button:vertical:end:decrement' | '::-webkit-scrollbar-button:vertical:end:increment' | '::-webkit-scrollbar-button:vertical:end:increment:corner-present' | '::-webkit-scrollbar-button:vertical:increment' | '::-webkit-scrollbar-button:vertical:increment:active' | '::-webkit-scrollbar-button:vertical:increment:hover' | '::-webkit-scrollbar-button:vertical:increment:window-inactive' | '::-webkit-scrollbar-button:vertical:start' | '::-webkit-scrollbar-button:vertical:start:decrement' | '::-webkit-scrollbar-button:vertical:start:increment' | '::-webkit-scrollbar-corner' | '::-webkit-scrollbar-corner:window-inactive' | '::-webkit-scrollbar-thumb' | '::-webkit-scrollbar-thumb:horizontal' | '::-webkit-scrollbar-thumb:horizontal:active' | '::-webkit-scrollbar-thumb:horizontal:hover' | '::-webkit-scrollbar-thumb:horizontal:window-inactive' | '::-webkit-scrollbar-thumb:vertical' | '::-webkit-scrollbar-thumb:vertical:active' | '::-webkit-scrollbar-thumb:vertical:hover' | '::-webkit-scrollbar-thumb:vertical:window-inactive' | '::-webkit-scrollbar-track' | '::-webkit-scrollbar-track-piece' | '::-webkit-scrollbar-track-piece:disabled' | '::-webkit-scrollbar-track-piece:end' | '::-webkit-scrollbar-track-piece:horizontal:decrement' | '::-webkit-scrollbar-track-piece:horizontal:decrement:active' | '::-webkit-scrollbar-track-piece:horizontal:decrement:hover' | '::-webkit-scrollbar-track-piece:horizontal:end' | '::-webkit-scrollbar-track-piece:horizontal:end:corner-present' | '::-webkit-scrollbar-track-piece:horizontal:end:double-button' | '::-webkit-scrollbar-track-piece:horizontal:end:no-button' | '::-webkit-scrollbar-track-piece:horizontal:end:no-button:corner-present' | '::-webkit-scrollbar-track-piece:horizontal:end:single-button' | '::-webkit-scrollbar-track-piece:horizontal:increment' | '::-webkit-scrollbar-track-piece:horizontal:increment:active' | '::-webkit-scrollbar-track-piece:horizontal:increment:hover' | '::-webkit-scrollbar-track-piece:horizontal:start' | '::-webkit-scrollbar-track-piece:horizontal:start:double-button' | '::-webkit-scrollbar-track-piece:horizontal:start:no-button' | '::-webkit-scrollbar-track-piece:horizontal:start:single-button' | '::-webkit-scrollbar-track-piece:start' | '::-webkit-scrollbar-track-piece:vertical:decrement' | '::-webkit-scrollbar-track-piece:vertical:decrement:active' | '::-webkit-scrollbar-track-piece:vertical:decrement:hover' | '::-webkit-scrollbar-track-piece:vertical:end' | '::-webkit-scrollbar-track-piece:vertical:end:corner-present' | '::-webkit-scrollbar-track-piece:vertical:end:double-button' | '::-webkit-scrollbar-track-piece:vertical:end:no-button' | '::-webkit-scrollbar-track-piece:vertical:end:no-button:corner-present' | '::-webkit-scrollbar-track-piece:vertical:end:single-button' | '::-webkit-scrollbar-track-piece:vertical:increment' | '::-webkit-scrollbar-track-piece:vertical:increment:active' | '::-webkit-scrollbar-track-piece:vertical:increment:hover' | '::-webkit-scrollbar-track-piece:vertical:start' | '::-webkit-scrollbar-track-piece:vertical:start:double-button' | '::-webkit-scrollbar-track-piece:vertical:start:no-button' | '::-webkit-scrollbar-track-piece:vertical:start:single-button' | '::-webkit-scrollbar-track:disabled' | '::-webkit-scrollbar-track:horizontal' | '::-webkit-scrollbar-track:horizontal:disabled' | '::-webkit-scrollbar-track:horizontal:disabled:corner-present' | '::-webkit-scrollbar-track:vertical:disabled' | '::-webkit-scrollbar-track:vertical:disabled:corner-present' | '::-webkit-scrollbar:horizontal' | '::-webkit-scrollbar:horizontal:corner-present' | '::-webkit-scrollbar:horizontal:window-inactive' | '::-webkit-scrollbar:vertical' | '::-webkit-scrollbar:vertical:corner-present' | '::-webkit-scrollbar:vertical:window-inactive' | '::-webkit-search-cancel-button' | '::-webkit-search-decoration' | '::-webkit-search-results-button' | '::-webkit-search-results-decoration' | '::-webkit-slider-container' | '::-webkit-slider-runnable-track' | '::-webkit-slider-thumb' | '::-webkit-slider-thumb:disabled' | '::-webkit-slider-thumb:hover' | '::-webkit-textfield-decoration-container' | '::-webkit-validation-bubble' | '::-webkit-validation-bubble-arrow' | '::-webkit-validation-bubble-arrow-clipper' | '::-webkit-validation-bubble-heading' | '::-webkit-validation-bubble-message' | '::-webkit-validation-bubble-text-block';
 }
 
 declare namespace $ {
+    /** Returns error type, that don't match to normal value. */
     type $mol_type_error<Message, Info = {}> = Message & {
         $mol_type_error: Info;
     };
@@ -1072,9 +1622,11 @@ declare namespace $ {
     export type $mol_style_guard<View extends $mol_view, Config> = {
         [key in Keys<View>]?: unknown;
     } & $mol_style_properties & {
-        [key in keyof Config]: key extends keyof $mol_style_properties ? $mol_style_properties[key] : key extends '>' | $mol_style_pseudo_class | $mol_style_pseudo_element ? $mol_style_guard<View, Config[key]> : key extends '@' ? Attrs<View, Config[key]> : key extends '@media' ? Medias<View, Config[key]> : key extends '@starting-style' ? $mol_style_guard<View, Config[key]> : key extends `[${string}]` ? {
+        [key in keyof Config]: key extends keyof $mol_style_properties ? $mol_style_properties[key] : key extends '>' | $mol_style_pseudo_class | $mol_style_pseudo_element ? $mol_style_guard<View, Config[key]> : key extends '@' ? Attrs<View, Config[key]> : key extends ('@media' | '@container' | '@supports') ? Medias<View, Config[key]> : key extends '@starting-style' ? $mol_style_guard<View, Config[key]> : key extends `[${string}]` ? {
             [val in keyof Config[key]]: $mol_style_guard<View, Config[key][val]>;
-        } : key extends `--${string}` ? any : key extends keyof $ ? $mol_style_guard<InstanceType<Extract<$[key], typeof $mol_view>>, Config[key]> : key extends keyof View ? View[key] extends (id?: any) => infer Sub ? Sub extends $mol_view ? $mol_style_guard<Sub, Config[key]> : $mol_type_error<'Property returns non $mol_view', {
+        } : key extends `--${string}` ? any : key extends keyof $ ? $mol_style_guard<InstanceType<Extract<$[key], typeof $mol_view>>, Config[key]> : key extends keyof View ? View[key] extends (id?: any) => infer Sub ? Sub extends $mol_view ? key extends Capitalize<Extract<key, string>> ? $mol_style_guard<Sub, Config[key]> : $mol_type_error<'Only components whose names start with an uppercase letter can be styled', {
+            Use: Capitalize<Extract<key, string>>;
+        }> : $mol_type_error<'Property returns non $mol_view', {
             Returns: Sub;
         }> : $mol_type_error<'Field is not a Property'> : key extends `$${string}` ? $mol_type_error<'Unknown View Class'> : $mol_type_error<'Unknown CSS Property'>;
     };
@@ -1086,6 +1638,11 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /**
+     * CSS in TS.
+     * Statically typed CSS style sheets. Following samples show which CSS code are generated from TS code.
+     * @see https://mol.hyoo.ru/#!section=docs/=xwq9q5_f966fg
+     */
     function $mol_style_define<Component extends $mol_view, Config extends $mol_style_guard<Component, Config>>(Component: new () => Component, config: Config): HTMLStyleElement | null;
 }
 
@@ -1108,6 +1665,10 @@ declare namespace $ {
 
 //# sourceMappingURL=scroll.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Scrolling pane.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_scroll_demo
+     */
     class $mol_scroll extends $.$mol_scroll {
         scroll_top(next?: number, cache?: 'cache'): number;
         scroll_left(next?: number, cache?: 'cache'): number;
@@ -1121,10 +1682,14 @@ declare namespace $.$$ {
 }
 
 declare namespace $ {
+    /**
+     * Fails if `Actual` type is not subtype of `Expected`.
+     */
     type $mol_type_enforce<Actual extends Expected, Expected> = Actual;
 }
 
 declare namespace $ {
+    /** Plugin is component without its own DOM element, but instead uses the owner DOM element */
     class $mol_plugin extends $mol_view {
         dom_node_external(next?: Element): Element;
         render(): void;
@@ -1218,87 +1783,164 @@ declare namespace $.$$ {
 }
 
 declare namespace $ {
-    class $mol_state_time extends $mol_object {
-        static task(precision: number, reset?: null): $mol_after_timeout | $mol_after_frame;
-        static now(precision: number): number;
-    }
+    /**
+     * Цветовая математика палитры Eve.
+     *
+     * Все цвета живут в OKLCH и только при выводе в CSS приводятся к охвату sRGB.
+     * Хрома никогда не задаётся руками: она берётся как доля от максимально
+     * возможной для данного тона и светлоты, поэтому цвета остаются насыщенными
+     * и перцептивно равномерными во всём круге тонов.
+     */
+    type $eve_palette_oklch = {
+        /** Светлота 0..1 */
+        l: number;
+        /** Хрома */
+        c: number;
+        /** Тон в градусах OKLCH */
+        h: number;
+    };
+    type $eve_palette_rgb = {
+        r: number;
+        g: number;
+        b: number;
+        a: number;
+    };
+    /** Белые чернила для контента поверх цветных заливок */
+    const $eve_palette_ink_light: $eve_palette_oklch;
+    /** Почти чёрные чернила для контента поверх светлых заливок */
+    const $eve_palette_ink_dark: $eve_palette_oklch;
+    /** Нейтральный серый токен состояния disabled */
+    const $eve_palette_neutral: $eve_palette_oklch;
+    function $eve_palette_round(val: number, digits?: number): number;
+    /** OKLCH -> sRGB (каналы 0..1, альфа 1) */
+    function $eve_palette_oklch_rgb(col: $eve_palette_oklch): $eve_palette_rgb;
+    /** sRGB (0..1) -> OKLCH */
+    function $eve_palette_rgb_oklch(col: $eve_palette_rgb): $eve_palette_oklch;
+    /** Цвет помещается в охват sRGB */
+    function $eve_palette_in_gamut(col: $eve_palette_rgb): boolean;
+    /**
+     * Приведение к охвату sRGB снижением хромы: тон и светлота сохраняются,
+     * поэтому ряд тонов остаётся ровным и ничего не «выгорает» в серый.
+     */
+    function $eve_palette_clip(col: $eve_palette_oklch): $eve_palette_oklch;
+    /** Максимальная хрома для заданных светлоты и тона внутри охвата sRGB */
+    function $eve_palette_chroma_max(col: $eve_palette_oklch): number;
+    /**
+     * Тон палитры: светлота + доля от максимально возможной хромы.
+     * sat = 1 даёт самый насыщенный доступный цвет, sat = 0.3 приглушённый.
+     */
+    function $eve_palette_tone(h: number, l: number, sat: number): $eve_palette_oklch;
+    /** Нормализация тона в диапазон 0..360 */
+    function $eve_palette_hue_norm(h: number): number;
+    /** Запись цвета в CSS: oklch(L% C Hdeg) или с альфой */
+    function $eve_palette_css(col: $eve_palette_oklch, alpha?: number): string;
+    /** Наложение цвета с альфой поверх подложки (как это делает браузер) */
+    function $eve_palette_over(fore: $eve_palette_rgb, back: $eve_palette_rgb): $eve_palette_rgb;
+    /** Относительная светимость WCAG */
+    function $eve_palette_luma(col: $eve_palette_rgb): number;
+    /** Контраст WCAG: 1..21 */
+    function $eve_palette_contrast(a: $eve_palette_rgb, b: $eve_palette_rgb): number;
+    /**
+     * Выбор чернил для контента поверх заливки: берутся белые или почти чёрные
+     * в зависимости от того, что даёт больший контраст.
+     */
+    function $eve_palette_readable_on(bg: $eve_palette_rgb): $eve_palette_oklch;
+    function $eve_palette_rgb_css(col: $eve_palette_rgb): string;
+    /** Порядок ступеней растяжки */
+    const $eve_palette_step_names: readonly ["050", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"];
+    type $eve_palette_step = typeof $eve_palette_step_names[number];
+    /** Шкала растяжки: имя ступени -> светлота */
+    const $eve_palette_steps: Record<$eve_palette_step, number>;
+    /**
+     * Полная растяжка тона: светлота идёт по шагам шкалы, а хрома следует
+     * куполообразной кривой с пиком в середине, как у естественных палитр.
+     */
+    function $eve_palette_ramp(h: number, sat: number, peak_l?: number): Record<$eve_palette_step, $eve_palette_oklch>;
+    /**
+     * Генератор токенов темы Eve.
+     *
+     * Все значения токенов поверхностей считаются математикой палитры,
+     * а не перечисляются руками. Грамматика имён токенов живёт здесь же,
+     * поэтому генератор и потребители не могут разойтись.
+     */
+    const $eve_palette_colors: readonly ["primary", "secondary", "tertiary", "danger", "warning", "success", "info", "lowest", "low", "medium", "high", "highest"];
+    type $eve_palette_color = typeof $eve_palette_colors[number];
+    const $eve_palette_levels: readonly ["lowest", "low", "medium", "high", "highest"];
+    type $eve_palette_level = typeof $eve_palette_levels[number];
+    const $eve_palette_variants: readonly ["solid", "outline", "soft", "ghost", "text"];
+    type $eve_palette_variant = typeof $eve_palette_variants[number];
+    const $eve_palette_parts: readonly ["bg", "text", "border"];
+    type $eve_palette_part = typeof $eve_palette_parts[number];
+    const $eve_palette_states: readonly ["enabled", "hovered", "pressed", "selected", "disabled", "loading"];
+    type $eve_palette_state = typeof $eve_palette_states[number];
+    type $eve_palette_mode = 'dark' | 'light';
+    type $eve_palette_theme = {
+        /** Служебное имя темы */
+        readonly name: string;
+        /** Подпись темы для интерфейса */
+        readonly title: string;
+        /** Значения атрибута mol_theme, под которыми применяется тема */
+        readonly names: readonly string[];
+        /** Тема наследуется корнем страницы */
+        readonly root?: boolean;
+        readonly mode: $eve_palette_mode;
+        /** Тон основного цвета в градусах OKLCH */
+        readonly hue: number;
+        /** Шаг тонов между основным, вторичным и третичным */
+        readonly spread: number;
+        /** Общий множитель насыщенности: 1 — максимально доступная хрома */
+        readonly sat: number;
+        /** Тон нейтралей: фон, уровни, серые */
+        readonly neutral_hue: number;
+        /** Насыщенность нейтралей как доля от доступной хромы */
+        readonly neutral_sat: number;
+        /** Светлота фона страницы */
+        readonly back_l: number;
+        /**
+         * Радиус как отношение высоты: radius = height / radius_ratio.
+         * Часть spatial system вместе с height/padding — у каждого свой.
+         * 4 — классическая округлость мол (по умолчанию).
+         */
+        readonly radius_ratio?: number;
+    };
+    /** --eve_surface_{color}_{variant}_{part}_{state} */
+    function $eve_palette_token(color: string, variant: string, part: string, state?: string): string;
+    function $eve_palette_token_hue(color: string): string;
+    function $eve_palette_token_size(size: string, property: string): string;
+    function $eve_palette_token_radius(size: string): string;
+    function $eve_palette_token_border(size?: string): string;
+    function $eve_palette_token_property(property: string): string;
+    /** Классическая тема мол: прохладный сине-серый фон, синие контролы */
+    const $eve_palette_theme_dark: $eve_palette_theme;
+    const $eve_palette_theme_light: $eve_palette_theme;
+    /** Vercel Geist: почти чистые нейтрали, холодный акцент */
+    const $eve_palette_theme_geist_dark: $eve_palette_theme;
+    const $eve_palette_theme_geist_light: $eve_palette_theme;
+    /** Gruvbox: тёплые приглушённые цвета ретро-терминала */
+    const $eve_palette_theme_gruvbox_dark: $eve_palette_theme;
+    const $eve_palette_theme_gruvbox_light: $eve_palette_theme;
+    /** Wildberries (Default): фиолетовый бренд #a73afd (H 304.6) + оранжевый secondary #ff8533 (H 50.1), нейтраль MO #18181b/#242429 */
+    const $eve_palette_theme_wb_dark: $eve_palette_theme;
+    /** Wildberries (Default): фиолетовый бренд #a73afd (H 304.6) + оранжевый secondary #ff8533 (H 50.1), нейтраль MO #ffffff/#f6f6f9 */
+    const $eve_palette_theme_wb_light: $eve_palette_theme;
+    /** VK: синий акцент, нейтральный фон */
+    const $eve_palette_theme_vk_dark: $eve_palette_theme;
+    const $eve_palette_theme_vk_light: $eve_palette_theme;
+    /** Все пресеты в порядке применения: корневая тема первой */
+    const $eve_palette_theme_presets: readonly $eve_palette_theme[];
+    type $eve_palette_theme_name = typeof $eve_palette_theme_presets[number]['name'];
+    /**
+     * Все токены темы. Значения вычисляются по небольшому числу формул:
+     * заливки, отмывки и чернила выводятся из тонов палитры и правил
+     * прозрачности, поэтому настройка одного параметра перекрашивает всё.
+     */
+    function $eve_palette_theme_vars(theme: $eve_palette_theme): Record<string, string>;
+    /** Текст CSS со всеми темами. Корневая тема идёт первой и работает по умолчанию */
+    function $eve_palette_theme_css(themes?: readonly $eve_palette_theme[]): string;
 }
 
-declare namespace $ {
-
-	export class $mol_svg extends $mol_view {
-		dom_name( ): string
-		dom_name_space( ): string
-		font_size( ): number
-		font_family( ): string
-		style_size( ): Record<string, any>
-	}
-	
-}
-
-//# sourceMappingURL=svg.view.tree.d.ts.map
 declare namespace $.$$ {
-    class $mol_svg extends $.$mol_svg {
-        computed_style(): Record<string, any>;
-        font_size(): number;
-        font_family(): any;
-    }
-}
-
-declare namespace $ {
-}
-
-declare namespace $ {
-
-	export class $mol_svg_root extends $mol_svg {
-		view_box( ): string
-		aspect( ): string
-		dom_name( ): string
-		attr( ): ({ 
-			'viewBox': ReturnType< $mol_svg_root['view_box'] >,
-			'preserveAspectRatio': ReturnType< $mol_svg_root['aspect'] >,
-		})  & ReturnType< $mol_svg['attr'] >
-	}
-	
-}
-
-//# sourceMappingURL=root.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $mol_svg_path extends $mol_svg {
-		geometry( ): string
-		dom_name( ): string
-		attr( ): ({ 
-			'd': ReturnType< $mol_svg_path['geometry'] >,
-		})  & ReturnType< $mol_svg['attr'] >
-	}
-	
-}
-
-//# sourceMappingURL=path.view.tree.d.ts.map
-declare namespace $ {
-}
-
-declare namespace $ {
-
-	type $mol_svg_path__geometry_mol_icon_1 = $mol_type_enforce<
-		ReturnType< $mol_icon['path'] >
-		,
-		ReturnType< $mol_svg_path['geometry'] >
-	>
-	export class $mol_icon extends $mol_svg_root {
-		path( ): string
-		Path( ): $mol_svg_path
-		view_box( ): string
-		minimal_width( ): number
-		minimal_height( ): number
-		sub( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=icon.view.tree.d.ts.map
-declare namespace $ {
+    const $eve_selection_attr = "[eve_selected]";
 }
 
 declare namespace $ {
@@ -1322,30 +1964,106 @@ declare namespace $.$$ {
     type $eve_surface_state_modifiers = typeof $eve_surface.STATE_MODIFIERS[number];
     type $eve_surface_variant = typeof $eve_surface.VARIANTS[number];
     class $eve_surface extends $.$eve_surface {
-        static readonly STATE_MODIFIERS: readonly ["enabled", "hovered", "pressed", "disabled", "loading"];
+        /**
+         * Foundations: basic state modifiers
+         */
+        static readonly STATE_MODIFIERS: readonly ["enabled", "hovered", "pressed", "selected", "disabled", "loading"];
+        /**
+         * Foundations: brand colors
+         */
         static readonly COLORS_BRAND: readonly ["primary", "secondary", "tertiary", "danger", "warning", "success", "info"];
+        /**
+         * Foundations: surface levels
+         */
         static readonly COLORS_SURFACE_LEVELS: readonly ["lowest", "low", "medium", "high", "highest"];
+        /**
+         * Foundations: all colors
+         */
         static readonly COLORS: readonly ["primary", "secondary", "tertiary", "danger", "warning", "success", "info", "lowest", "low", "medium", "high", "highest"];
+        /**
+         * Foundations: sizes presets
+         */
         static readonly SIZES: readonly ["xs", "s", "m", "l", "xl"];
+        /**
+         * Foundations: appearances palette
+         */
         static readonly VARIANTS: readonly ["solid", "outline", "soft", "ghost", "text"];
         attr(): Record<string, any>;
         state(next?: $eve_surface_state_modifiers): $eve_surface_state_modifiers | undefined;
         colors(next?: $eve_surface_color): $eve_surface_color | undefined;
         variant(next?: $eve_surface_variant): $eve_surface_variant;
+        /**
+         * Whether the surface is interactive. If true, the surface will be visually clickable and will have a hover & pressed states.
+         */
         interactive(next?: boolean): boolean | undefined;
         size(next?: $eve_surface_size): $eve_surface_size | undefined;
     }
 }
 
 declare namespace $.$$ {
+    /**
+     * Generate token name for any design system component
+     * @param component - Component namespace (e.g., 'surface', 'button')
+     * @param color - Color name (e.g., 'primary', 'danger')
+     * @param variant - Variant name (e.g., 'solid', 'outline')
+     * @param part - Part name (e.g., 'bg', 'text', 'border')
+     * @param modifier - State modifier (e.g., 'enabled', 'hovered', 'pressed', 'disabled')
+     * @returns Token name string
+     */
     function get_token(component: string, color: string, variant: string, part: string, modifier?: string): string;
+    /**
+     * Generate surface token name (shorthand for getToken with component='surface')
+     * @param color - Color name (e.g., 'primary', 'danger')
+     * @param variant - Variant name (e.g., 'solid', 'outline')
+     * @param part - Part name (e.g., 'bg', 'text')
+     * @param modifier - State modifier (default: 'enabled')
+     * @returns Surface token name string
+     */
     function $eve_surface_get_token_surface(color: string, variant: string, part: string, modifier?: string): string;
+    /**
+     * Generate surface level token name with variant support
+     * Now supports all variants: solid, soft, outline, ghost
+     * @param level - Level name (e.g., 'lowest', 'low', 'medium')
+     * @param variant - Variant name (default: 'solid')
+     * @param part - Part name (default: 'bg')
+     * @param modifier - State modifier (default: 'enabled')
+     * @returns Surface level token name string
+     */
     function $eve_surface_get_token_surface_level(level: $eve_surface_color, variant?: $eve_surface_variant, part?: string, modifier?: string): string;
+    /**
+     * Generate var(...) wrapped surface level token
+     * @param level - Level name (e.g., 'lowest', 'low', 'medium')
+     * @param variant - Variant name (default: 'solid')
+     * @param part - Part name (default: 'bg')
+     * @param modifier - State modifier (default: 'enabled')
+     * @returns var(...) wrapped token
+     */
     function $eve_surface_get_token_surface_level_var(level: $eve_surface_color, variant?: $eve_surface_variant, part?: string, modifier?: string): any;
+    /**
+     * Generate size token name
+     * @param size - Size name (e.g., 'xs', 's', 'm', 'l', 'xl')
+     * @param property - Property name (e.g., 'height', 'padding', 'font')
+     */
     function get_token_size(size: $eve_surface_size, property: string): string;
+    /**
+     * Generate radius token name
+     * @param size - Size name (e.g., 'xs', 'sm', 'md')
+     */
     function get_token_radius(size: $eve_surface_size): string;
+    /**
+     * Generate border-width token name for specific size
+     * Falls back to generic border_width if size not provided
+     * @param size - Size name (e.g., 'xs', 'sm', 'md')
+     */
     function get_token_border(size?: $eve_surface_size): string;
+    /**
+     * Generate generic surface token (for border, transition, etc.)
+     * @param property - Property name (e.g., 'border_width', 'transition_duration')
+     */
     function get_token_surface_property(property: string): string;
+    /**
+     * Wrap token in CSS var() with optional fallback
+     */
     function var_token(token: string, fallback?: string): string;
 }
 
@@ -1361,10 +2079,21 @@ declare namespace $.$$ {
 }
 
 declare namespace $ {
+    class $mol_media extends $mol_object2 {
+        static match(query: string, next?: boolean): boolean;
+    }
+}
+
+declare namespace $ {
+    /**
+     * Decorates method to fiber to ensure it is executed only once inside other fiber from [mol_wire](../wire/README.md)
+     * @see https://mol.hyoo.ru/#!section=docs/=1fcpsq_1wh0h2
+     */
     let $mol_action: typeof $mol_wire_method;
 }
 
 declare namespace $ {
+    /** State of arguments like `#foo=bar/xxx` or `?foo=bar&xxx` */
     class $mol_state_arg extends $mol_object {
         prefix: string;
         static href(next?: string): string;
@@ -1398,9 +2127,33 @@ declare namespace $ {
 }
 
 declare namespace $ {
-    class $mol_media extends $mol_object2 {
-        static match(query: string, next?: boolean): boolean;
+    class $mol_storage extends $mol_object2 {
+        /** Is storage a long term. */
+        static persisted(next?: boolean): boolean;
+        /** Total storage quota in bytes. */
+        static total(): number;
+        /** Total storage usage in bytes. */
+        static used(): number;
+        /** Minimum available free space in bytes. */
+        static free(): number;
+        /** Fulfillness of storage. */
+        static portion(): number;
+        /**
+         * Fulfillness logarithmic level.
+         * `0` - empty
+         * `1` - half free
+         * `2` - quart free
+         * `Infinity` - fulfilled
+         */
+        static level(): number;
     }
+}
+
+declare namespace $ {
+    /**
+     * Disable reaping of current subscriber
+     */
+    function $mol_wire_solid(): void;
 }
 
 declare namespace $ {
@@ -1412,6 +2165,10 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /**
+     * Convert asynchronous (promise-based) API to synchronous by wrapping function and method calls in a fiber.
+     * @see https://mol.hyoo.ru/#!section=docs/=1fcpsq_1wh0h2
+     */
     export function $mol_wire_sync<Host extends object>(obj: Host): ObjectOrFunctionResultAwaited<Host>;
     type FunctionResultAwaited<Some> = Some extends (...args: infer Args) => infer Res ? (...args: Args) => Awaited<Res> : Some;
     type ConstructorResultAwaited<Some> = Some extends new (...args: infer Args) => infer Res ? new (...args: Args) => Res : {};
@@ -1428,10 +2185,14 @@ declare namespace $ {
 }
 
 declare namespace $ {
-    class $mol_storage extends $mol_object2 {
+    class $mol_storage_web extends $mol_storage {
         static native(): StorageManager;
         static persisted(next?: boolean, cache?: 'cache'): boolean;
-        static estimate(): StorageEstimate;
+        static estimate(next?: null): StorageEstimate;
+        static total(): number;
+        static used(): number;
+        static free(): number;
+        static portion(): number;
         static dir(): FileSystemDirectoryHandle;
     }
 }
@@ -1455,6 +2216,10 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /**
+     * Switcher between light/dark themes (usually for `mol_theme_auto` plugin).
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_lights_demo
+     */
     function $mol_lights(this: $, next?: boolean): boolean;
 }
 
@@ -1473,82 +2238,199 @@ declare namespace $ {
 
 //# sourceMappingURL=auto.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * The [plugin](../../plugin/readme.md) which defines theme based on [mol_lights](../../lights/readme.md).
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_lights_demo
+     */
     class $mol_theme_auto extends $.$mol_theme_auto {
         theme(): string;
     }
 }
 
 declare namespace $ {
+    /** Семантические текстовые роли. Бюджет контракта: не расширять без нужды ≥2 брендов. */
+    const $eve_identity_text_roles: readonly ["heading", "subheading", "body", "caption", "button_label", "link_text", "field_label", "field_hint", "field_error", "input_text", "chip_label", "badge_text", "tab_label", "menu_item", "option_text"];
+    type $eve_identity_text_role = typeof $eve_identity_text_roles[number];
+    /** Текстовый стиль в рамках одного бренда. Имя стиля — ключ словаря text_styles. */
+    type $eve_identity_text_style = {
+        /** Размер шрифта в rem-долях (0.875 = 14px при базе 16) */
+        readonly size: number;
+        /** Множитель высоты строки */
+        readonly line: number;
+        /** Насыщенность (100..900) */
+        readonly weight: number;
+        /** Гарнитура бренда (css font stack); пустое — наследуется */
+        readonly font?: string;
+    };
+    /** Рецептура поверхности: материал $eve_surface в словаре палитры. */
+    type $eve_identity_surface = {
+        readonly color: $eve_palette_color;
+        readonly variant: $eve_palette_variant;
+    };
+    /**
+     * Привязка части компонента: поверхность (ключ реестра бренда ИЛИ
+     * инлайн-рецептура) и, опционально, текстовая роль поверхности.
+     */
+    type $eve_identity_part<Surfaces extends Record<string, $eve_identity_surface> = Record<string, $eve_identity_surface>> = {
+        readonly surface: keyof Surfaces | $eve_identity_surface;
+        readonly text?: $eve_identity_text_role | null;
+    };
+    /**
+     * Компонентные слоты: агрегаты, у которых есть собственное «мнение»
+     * о том, как выглядят их части. У брендов без таких агрегатов —
+     * переопределение одного слота целиком (строго все части).
+     */
+    const $eve_identity_component_parts: {
+        readonly segmented: readonly ["substrate", "option", "plate"];
+    };
+    type $eve_identity_component_name = keyof typeof $eve_identity_component_parts;
+    type $eve_identity_part_name<Comp extends $eve_identity_component_name> = typeof $eve_identity_component_parts[Comp][number];
+    /**
+     * Мнение unstyled-ядра по умолчанию (на языке контракта палитры).
+     * Бренд без собственных агрегатов наследует его как есть,
+     * бренд с агрегатами перекрывает целиком в components.
+     */
+    const $eve_identity_part_defaults: Record<$eve_identity_component_name, Record<string, $eve_identity_part>>;
+    /** Пак бренда: свободный тип для реестра (детали — в $eve_identity_define). */
+    type $eve_identity_pack = {
+        readonly name: string;
+        readonly title: string;
+        /** Имена пресетов тем ($eve_palette_theme.name), разрешённые этой идентикой */
+        readonly themes: readonly string[];
+        /** Тема, на которую садится сессия при переключении на эту идентику */
+        readonly theme_default: string;
+        readonly text_styles: Record<string, $eve_identity_text_style>;
+        readonly text_roles: Record<$eve_identity_text_role, string | null>;
+        readonly surfaces: Record<string, $eve_identity_surface>;
+        readonly components?: Partial<Record<$eve_identity_component_name, Record<string, $eve_identity_part>>>;
+    };
+    /**
+     * Единственный способ описать бренд-пак. Типы гарантируют:
+     * 1) text_roles покрывает КАЖДУЮ роль контракта (Record) — роль либо
+     *    указывает на СУЩЕСТВУЮЩИЙ стиль из text_styles этого пака, либо null
+     *    («бренд этой ролью не пользуется; использующий её компонент упадёт»);
+     * 2) surface в привязках — либо СУЩЕСТВУЮЩИЙ ключ реестра поверхностей
+     *    бренда, либо инлайн-рецептура из словаря палитры;
+     * 3) переопределение компонента — строго ВСЕ его части разом
+     *    (нельзя перекрыть plate и забыть option, как и «нет таких наборов» —
+     *    тогда components вообще не передаётся и действует мнение ядра).
+     */
+    function $eve_identity_define<Styles extends Record<string, $eve_identity_text_style>, Surfaces extends Record<string, $eve_identity_surface>>(pack: {
+        readonly name: string;
+        readonly title: string;
+        readonly themes: readonly string[];
+        readonly theme_default: string;
+        readonly text_styles: Styles;
+        readonly text_roles: Record<$eve_identity_text_role, keyof Styles | null>;
+        readonly surfaces: Surfaces;
+        readonly components?: {
+            readonly [Comp in $eve_identity_component_name]?: Record<$eve_identity_part_name<Comp>, $eve_identity_part<Surfaces>>;
+        };
+    }): $eve_identity_pack;
+    class $eve_identity_failure extends Error {
+        name: string;
+    }
+    /**
+     * Идентика по умолчанию (точка входа приложения или тестовый харнес):
+     * сессия стартует в ней, пока её явно не закрепила другая.
+     */
+    function $eve_identity_default(pack: $eve_identity_pack): void;
+    /** Имя идентики сессии (без закрепления) — для селекторов и отладки. */
+    function $eve_identity_session_name(): string | null;
+    /** Захват идентики сессией (явная активация при старте приложения). */
+    function $eve_identity_ensure(pack: $eve_identity_pack): void;
+    /** Активная идентика сессии. Первый вызов закрепляет её. */
+    function $eve_identity_active(): $eve_identity_pack;
+    /** Снятие закрепления (тесты, пересборка сессии). */
+    function $eve_identity_reset(): void;
+    /** Роль → имя стиля бренда. Роль не покрыта паком — падение. */
+    function $eve_identity_text_style(role: $eve_identity_text_role): {
+        readonly name: string;
+        readonly style: $eve_identity_text_style;
+    };
+    /**
+     * Прямое имя стиля (escape hatch для демо витрины) — строго в рамках
+     * активной идентики: чужое или несуществующее имя — падение.
+     */
+    function $eve_identity_text_style_by_name(name: string): $eve_identity_text_style;
+    /** Имена тем, разрешённых активной идентикой. */
+    function $eve_identity_theme_names(): readonly string[];
+    /** Тема строго своей идентики; чужая тема — падение. */
+    function $eve_identity_theme_assert(name: string): void;
+    /** Рецептура поверхности: ключ реестра бренда или инлайн-рецептура. */
+    function $eve_identity_surface_of(ref: string | $eve_identity_surface): $eve_identity_surface;
+    /**
+     * Привязка части компонента: override идентики поверх мнения ядра.
+     * Неполный override отсекается типами при описании пака.
+     */
+    function $eve_identity_part(component: $eve_identity_component_name, part: string): {
+        readonly surface: $eve_identity_surface;
+        readonly text: $eve_identity_text_role | null;
+    };
+    /**
+     * Профиль используемых ролей (составляется из фактического потребления
+     * компонентами): роль из профиля обязана быть покрыта паком не-null.
+     * Вызывается в тестах паков и при старте витрины.
+     */
+    function $eve_identity_check_roles(pack: $eve_identity_pack, roles: readonly $eve_identity_text_role[]): void;
+    /** Роли, которые использует витрина/сток Eve (профиль использования). */
+    const $eve_identity_book_roles: readonly $eve_identity_text_role[];
+    function $eve_identity_text_styles_css(styles: Record<string, $eve_identity_text_style>): string;
+}
 
-	export class $mol_link extends $mol_view {
-		uri_toggle( ): string
-		hint( ): string
-		hint_safe( ): ReturnType< $mol_link['hint'] >
-		target( ): string
-		file_name( ): string
-		current( ): boolean
-		relation( ): string
-		event_click( next?: any ): any
-		click( next?: ReturnType< $mol_link['event_click'] > ): ReturnType< $mol_link['event_click'] >
-		uri( ): string
-		dom_name( ): string
-		uri_off( ): string
-		uri_native( ): any
-		external( ): boolean
-		attr( ): ({ 
-			'href': ReturnType< $mol_link['uri_toggle'] >,
-			'title': ReturnType< $mol_link['hint_safe'] >,
-			'target': ReturnType< $mol_link['target'] >,
-			'download': ReturnType< $mol_link['file_name'] >,
-			'mol_link_current': ReturnType< $mol_link['current'] >,
-			'rel': ReturnType< $mol_link['relation'] >,
-		})  & ReturnType< $mol_view['attr'] >
-		sub( ): readonly($mol_view_content)[]
-		arg( ): Record<string, any>
-		event( ): ({ 
-			click( next?: ReturnType< $mol_link['click'] > ): ReturnType< $mol_link['click'] >,
-		})  & ReturnType< $mol_view['event'] >
+declare namespace $ {
+    /**
+     * Идентика $mol: классическая шкала eve bodyXs..heading3xl.
+     * Набор стилей = той, что был в стоке до идентик; роли сводятся
+     * many-to-one. Агрегатов у «немодного» $mol нет — components не
+     * переопределены, действует мнение unstyled-ядра (segmented и т.п.).
+     */
+    const $eve_identity_mol: $eve_identity_pack;
+}
+
+declare namespace $ {
+
+	export class $eve_theme_auto extends $mol_theme_auto {
+		preset( next?: string ): string
 	}
 	
 }
 
-//# sourceMappingURL=link.view.tree.d.ts.map
+//# sourceMappingURL=auto.view.tree.d.ts.map
 declare namespace $.$$ {
-    class $mol_link extends $.$mol_link {
-        uri_toggle(): string;
-        uri(): string;
-        uri_off(): string;
-        uri_native(): URL;
-        current(): boolean;
-        file_name(): string;
-        minimal_height(): number;
-        external(): boolean;
-        target(): '_self' | '_blank' | '_top' | '_parent' | string;
-        hint_safe(): string;
+    /**
+     * Атрибут темы интерфейса: выбранный пресет из палитры,
+     * иначе тема подбирается по освещению экрана.
+     * Строго: пресет обязан принадлежать активной идентике.
+     */
+    class $eve_theme_auto extends $.$eve_theme_auto {
+        theme(): string;
     }
 }
 
 declare namespace $ {
-}
 
-declare namespace $ {
-
-	export class $mol_icon_script extends $mol_icon {
-		path( ): string
+	export class $mol_ghost extends $mol_view {
+		Sub( ): $mol_view
 	}
 	
 }
 
-//# sourceMappingURL=script.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $mol_icon_script_text extends $mol_icon {
-		path( ): string
-	}
-	
+//# sourceMappingURL=ghost.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Mixin view logic to DOM node of another component.
+     */
+    class $mol_ghost extends $.$mol_ghost {
+        dom_node_external(next?: Element): Element;
+        dom_node_actual(): Element;
+        dom_tree(): Element;
+        title(): string;
+        minimal_width(): number;
+        minimal_height(): number;
+    }
 }
 
-//# sourceMappingURL=text.view.tree.d.ts.map
 declare namespace $ {
     class $mol_lock extends $mol_object {
         protected promise: null | Promise<void>;
@@ -1570,6 +2452,7 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /** Temporary buffer. Recursive usage isn't supported. */
     function $mol_charset_buffer(size: number): Uint8Array<ArrayBuffer>;
 }
 
@@ -1600,7 +2483,8 @@ declare namespace $ {
 }
 
 declare namespace $ {
-    class $mol_file_base extends $mol_object {
+    type Change_type = 'change' | 'rename' | 'unknown';
+    export class $mol_file_base extends $mol_object {
         static absolute<This extends typeof $mol_file_base>(this: This, path: string): InstanceType<This>;
         static relative<This extends typeof $mol_file_base>(this: This, path: string): InstanceType<This>;
         static base: string;
@@ -1609,18 +2493,24 @@ declare namespace $ {
         exists_cut(): boolean;
         protected root(): boolean;
         protected stat(next?: $mol_file_stat | null, virt?: 'virt'): $mol_file_stat | null;
-        protected static changed: Set<$mol_file_base>;
-        protected static frame: null | $mol_after_timeout;
-        protected static changed_add(type: 'change' | 'rename', path: string): void;
+        protected static changed: Map<$mol_file_base, Change_type>;
+        protected static frame: null | undefined | $mol_after_timeout;
+        protected static watching: boolean;
+        protected static changed_add(type: Change_type, path: string): void;
+        /**
+         * Должно быть больше, чем время между событиями от вотчера при записи внешним процессом.
+         * Иначе запуск ресетов паралельно с изменением может привести к неконсистентности.
+         */
         static watch_debounce(): number;
         static flush(): void;
-        protected static watching: boolean;
         protected static lock: $mol_lock;
         protected static watch_off(path: string): void;
         static unwatched<Result>(side_effect: () => Result, affected_dir: string): Result;
-        reset(): void;
+        created(): Date | null;
         modified(): Date | null;
-        version(): string;
+        version(reset?: null): string;
+        protected version_make(time?: number | bigint): string;
+        reset(): void;
         protected info(path: string): null | $mol_file_stat;
         protected ensure(): void;
         protected drop(): void;
@@ -1636,15 +2526,10 @@ declare namespace $ {
             start?: number;
         }): WritableStream<Uint8Array<ArrayBuffer>>;
         buffer(next?: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer>;
-        stat_make(size: number): {
-            readonly type: "file";
-            readonly size: number;
-            readonly atime: Date;
-            readonly mtime: Date;
-            readonly ctime: Date;
-        };
+        stat_make(size: number, now?: number): $mol_file_stat;
         clone(to: string): this | null;
-        watcher(): {
+        watcher(reset?: null): null | {
+            created: number | bigint;
             destructor(): void;
         };
         exists(next?: boolean): boolean;
@@ -1653,24 +2538,24 @@ declare namespace $ {
         ext(): string;
         text(next?: string, virt?: 'virt'): string;
         text_int(next?: string, virt?: 'virt'): string;
-        sub(reset?: null): this[];
+        sub(): this[];
         resolve(path: string): this;
         relate(base?: $mol_file_base): string;
         find(include?: RegExp, exclude?: RegExp): this[];
-        size(): number;
+        size(): number | bigint;
         toJSON(): string;
         open(...modes: readonly $mol_file_transaction_mode[]): $mol_file_transaction;
     }
+    export {};
 }
 
 declare namespace $ {
     type $mol_file_type = 'file' | 'dir' | 'link';
     interface $mol_file_stat {
         type: $mol_file_type;
-        size: number;
-        atime: Date;
-        mtime: Date;
-        ctime: Date;
+        size: number | bigint;
+        modified: number | bigint;
+        created: number | bigint;
     }
     class $mol_file extends $mol_file_base {
     }
@@ -1818,6 +2703,7 @@ declare namespace $ {
         protected drop(): void;
         protected copy(to: string): void;
         protected kids(): this[];
+        protected webdav_stat_make(prop_stat: ChildNode): $mol_file_stat;
         readable(opts: {
             start?: number;
             end?: number;
@@ -1838,9 +2724,15 @@ declare namespace $ {
     interface $mol_locale_dict {
         [key: string]: string;
     }
+    /**
+     * Localisation in $mol framework
+     * @see https://mol.hyoo.ru/#!section=docs/=s5aqnb_odub8l
+     */
     class $mol_locale extends $mol_object {
         static lang_default(): string;
         static lang(next?: string): string;
+        static langs_rtl(): string[];
+        static direction(): "ltr" | "rtl";
         static source(lang: string): any;
         static texts(lang: string, next?: $mol_locale_dict): $mol_locale_dict;
         static text(key: string): string;
@@ -1850,17 +2742,143 @@ declare namespace $ {
 
 declare namespace $ {
 
-	export class $mol_link_source extends $mol_link {
-		Icon( ): $mol_icon_script_text
-		hint( ): string
-		sub( ): readonly(any)[]
+	export class $mol_follower extends $mol_ghost {
+		transform( ): string
+		Anchor( ): $mol_view
+		align( ): readonly(number)[]
+		offset( ): readonly(number)[]
+		style( ): ({ 
+			'transform': ReturnType< $mol_follower['transform'] >,
+		})  & ReturnType< $mol_ghost['style'] >
 	}
 	
 }
 
-//# sourceMappingURL=source.view.tree.d.ts.map
+//# sourceMappingURL=follower.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Marker on top of another component with tracking of its position.
+     */
+    class $mol_follower extends $.$mol_follower {
+        pos(): {
+            left: number;
+            top: number;
+        } | null;
+        locale(): typeof $mol_locale;
+        transform(): string;
+    }
+}
+
 declare namespace $ {
+}
+
+declare namespace $ {
+    /**
+     * Z-index values for layers
+     * https://page.hyoo.ru/#!=xthcpx_wqmiba
+     */
     let $mol_layer: Record<"float" | "hover" | "focus" | "speck" | "popup", $mol_style_func<"var", unknown>>;
+}
+
+declare namespace $ {
+}
+
+declare namespace $ {
+
+	type $mol_pop_bubble__visible_mol_pop_1 = $mol_type_enforce<
+		ReturnType< $mol_pop['anchor_visible'] >
+		,
+		ReturnType< $mol_pop_bubble['visible'] >
+	>
+	type $mol_pop_bubble__content_mol_pop_2 = $mol_type_enforce<
+		ReturnType< $mol_pop['bubble_content'] >
+		,
+		ReturnType< $mol_pop_bubble['content'] >
+	>
+	type $mol_pop_bubble__height_max_mol_pop_3 = $mol_type_enforce<
+		ReturnType< $mol_pop['height_max'] >
+		,
+		ReturnType< $mol_pop_bubble['height_max'] >
+	>
+	type $mol_follower__offset_mol_pop_4 = $mol_type_enforce<
+		ReturnType< $mol_pop['bubble_offset'] >
+		,
+		ReturnType< $mol_follower['offset'] >
+	>
+	type $mol_follower__align_mol_pop_5 = $mol_type_enforce<
+		ReturnType< $mol_pop['bubble_align'] >
+		,
+		ReturnType< $mol_follower['align'] >
+	>
+	type $mol_follower__Anchor_mol_pop_6 = $mol_type_enforce<
+		ReturnType< $mol_pop['Anchor'] >
+		,
+		ReturnType< $mol_follower['Anchor'] >
+	>
+	type $mol_follower__Sub_mol_pop_7 = $mol_type_enforce<
+		ReturnType< $mol_pop['Bubble'] >
+		,
+		ReturnType< $mol_follower['Sub'] >
+	>
+	export class $mol_pop extends $mol_view {
+		align( ): string
+		bubble( ): any
+		Anchor( ): any
+		bubble_offset( ): readonly(number)[]
+		bubble_align( ): readonly(number)[]
+		anchor_visible( ): boolean
+		bubble_content( ): readonly($mol_view_content)[]
+		height_max( ): number
+		Bubble( ): $mol_pop_bubble
+		Follower( ): $mol_follower
+		showed( next?: boolean ): boolean
+		align_vert( ): string
+		align_hor( ): string
+		direction( ): string
+		align_enriched( ): ReturnType< $mol_pop['align'] >
+		prefer( ): string
+		auto( ): readonly(any)[]
+		sub( ): readonly(any)[]
+		sub_visible( ): readonly(any)[]
+	}
+	
+	export class $mol_pop_bubble extends $mol_view {
+		content( ): readonly($mol_view_content)[]
+		height_max( ): number
+		visible( ): boolean
+		sub( ): ReturnType< $mol_pop_bubble['content'] >
+		style( ): ({ 
+			'maxHeight': ReturnType< $mol_pop_bubble['height_max'] >,
+		})  & ReturnType< $mol_view['style'] >
+		attr( ): ({ 
+			'mol_pop_bubble_visible': ReturnType< $mol_pop_bubble['visible'] >,
+			'tabindex': number,
+			'popover': string,
+		})  & ReturnType< $mol_view['attr'] >
+	}
+	
+}
+
+//# sourceMappingURL=pop.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * `Bubble` that can be shown anchored to `Anchor` element.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_pop_demo
+     */
+    class $mol_pop extends $.$mol_pop {
+        showed(next?: boolean): boolean;
+        anchor_visible(): boolean;
+        sub_visible(): any[];
+        height_max(): number;
+        align(): string;
+        align_vert(): "top" | "bottom" | "suspense";
+        align_hor(): "left" | "right" | "suspense";
+        direction(): "ltr" | "rtl";
+        align_enriched(): string;
+        bubble_offset(): number[];
+        bubble_align(): number[];
+        bubble(): void;
+    }
 }
 
 declare namespace $ {
@@ -1921,6 +2939,10 @@ declare namespace $ {
 
 //# sourceMappingURL=button.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Simple button.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_button_demo
+     */
     class $mol_button extends $.$mol_button {
         disabled(): boolean;
         event_activate(next: Event): void;
@@ -1960,11 +2982,27 @@ declare namespace $ {
 
 //# sourceMappingURL=minor.view.tree.d.ts.map
 declare namespace $ {
+    class $mol_dom_transfer extends $mol_object {
+        readonly native: DataTransfer;
+        static wrap(native: DataTransfer): $mol_dom_transfer;
+        constructor(native: DataTransfer);
+        get(type: string): string;
+        files(): {
+            [x: number]: File;
+            readonly length: number;
+            item: (index: number) => File | null;
+            [Symbol.iterator]: () => ArrayIterator<File>;
+        };
+    }
+}
+
+declare namespace $ {
     class $mol_dom_event<EventType extends Event> extends $mol_object {
         readonly native: EventType;
+        static wrap<EventType extends Event>(event: EventType): $mol_dom_event<EventType>;
         constructor(native: EventType);
         prevented(next?: boolean): boolean;
-        static wrap<EventType extends Event>(event: EventType): $mol_dom_event<EventType>;
+        transfer(): $mol_dom_transfer | null;
     }
 }
 
@@ -1998,6 +3036,10 @@ declare namespace $ {
 
 //# sourceMappingURL=check.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Checkbox UI component. See Variants for more concrete implementations.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_check_box_demo
+     */
     class $mol_check extends $.$mol_check {
         click(next?: Event): void;
         sub(): readonly $mol_view_content[];
@@ -2007,96 +3049,66 @@ declare namespace $.$$ {
 }
 
 declare namespace $ {
-}
 
-declare namespace $ {
-
-	export class $mol_check_icon extends $mol_check {
-	}
-	
-}
-
-//# sourceMappingURL=icon.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $mol_icon_brightness_4 extends $mol_icon {
-		path( ): string
-	}
-	
-}
-
-//# sourceMappingURL=4.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $mol_lights_toggle extends $mol_check_icon {
-		Lights_icon( ): $mol_icon_brightness_4
-		lights( next?: boolean ): boolean
-		Icon( ): ReturnType< $mol_lights_toggle['Lights_icon'] >
+	type $mol_check__minimal_width_mol_pick_1 = $mol_type_enforce<
+		number
+		,
+		ReturnType< $mol_check['minimal_width'] >
+	>
+	type $mol_check__minimal_height_mol_pick_2 = $mol_type_enforce<
+		number
+		,
+		ReturnType< $mol_check['minimal_height'] >
+	>
+	type $mol_check__enabled_mol_pick_3 = $mol_type_enforce<
+		ReturnType< $mol_pick['trigger_enabled'] >
+		,
+		ReturnType< $mol_check['enabled'] >
+	>
+	type $mol_check__checked_mol_pick_4 = $mol_type_enforce<
+		ReturnType< $mol_pick['showed'] >
+		,
+		ReturnType< $mol_check['checked'] >
+	>
+	type $mol_check__clicks_mol_pick_5 = $mol_type_enforce<
+		ReturnType< $mol_pick['clicks'] >
+		,
+		ReturnType< $mol_check['clicks'] >
+	>
+	type $mol_check__sub_mol_pick_6 = $mol_type_enforce<
+		ReturnType< $mol_pick['trigger_content'] >
+		,
+		ReturnType< $mol_check['sub'] >
+	>
+	type $mol_check__hint_mol_pick_7 = $mol_type_enforce<
+		ReturnType< $mol_pick['hint'] >
+		,
+		ReturnType< $mol_check['hint'] >
+	>
+	export class $mol_pick extends $mol_pop {
+		keydown( next?: any ): any
+		trigger_enabled( ): boolean
+		clicks( next?: any ): any
+		trigger_content( ): readonly($mol_view_content)[]
 		hint( ): string
-		checked( next?: ReturnType< $mol_lights_toggle['lights'] > ): ReturnType< $mol_lights_toggle['lights'] >
+		Trigger( ): $mol_check
+		event( ): ({ 
+			keydown( next?: ReturnType< $mol_pick['keydown'] > ): ReturnType< $mol_pick['keydown'] >,
+		})  & ReturnType< $mol_pop['event'] >
+		Anchor( ): ReturnType< $mol_pick['Trigger'] >
 	}
 	
 }
 
-//# sourceMappingURL=toggle.view.tree.d.ts.map
+//# sourceMappingURL=pick.view.tree.d.ts.map
 declare namespace $.$$ {
-    class $mol_lights_toggle extends $.$mol_lights_toggle {
-        lights(next?: boolean): boolean;
-    }
-}
-
-declare namespace $ {
-    function $mol_support_css_overflow_anchor(this: $): boolean;
-}
-
-declare namespace $ {
-
-	type $mol_view__style_mol_list_1 = $mol_type_enforce<
-		({ 
-			'paddingTop': ReturnType< $mol_list['gap_before'] >,
-		}) 
-		,
-		ReturnType< $mol_view['style'] >
-	>
-	type $mol_view__style_mol_list_2 = $mol_type_enforce<
-		({ 
-			'paddingTop': ReturnType< $mol_list['gap_after'] >,
-		}) 
-		,
-		ReturnType< $mol_view['style'] >
-	>
-	export class $mol_list extends $mol_view {
-		gap_before( ): number
-		Gap_before( ): $mol_view
-		Empty( ): $mol_view
-		gap_after( ): number
-		Gap_after( ): $mol_view
-		rows( ): readonly($mol_view)[]
-		render_visible_only( ): boolean
-		render_over( ): number
-		sub( ): ReturnType< $mol_list['rows'] >
-		item_height_min( id: any): number
-		item_width_min( id: any): number
-		view_window_shift( next?: number ): number
-		view_window( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=list.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $mol_list extends $.$mol_list {
-        sub(): readonly $mol_view[];
-        render_visible_only(): boolean;
-        view_window(next?: [number, number]): [number, number];
-        item_height_min(index: number): number;
-        row_width_min(index: number): number;
-        gap_before(): number;
-        gap_after(): number;
-        sub_visible(): $mol_view[];
-        minimal_height(): number;
-        minimal_width(): number;
-        force_render(path: Set<$mol_view>): void;
+    /**
+     * Pop-up display and hide by mouse click, also hide by unfocus.
+     * Based on [mol_pop](https://mol.hyoo.ru/#!section=demos/demo=mol_pop_demo) component.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_pick_demo
+     */
+    class $mol_pick extends $.$mol_pick {
+        keydown(event: KeyboardEvent): void;
     }
 }
 
@@ -2130,32 +3142,44 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /**
+     * Return `unknown` when `A` and `B` are the same type. `never` otherwise.
+     *
+     * 	$mol_type_equals< unknown , any > & number // true
+     * 	$mol_type_equals< never , never > & number // false
+     */
+    type $mol_type_equals<A, B> = (<X>() => X extends A ? 1 : 2) extends (<X>() => X extends B ? 1 : 2) ? true : false;
 }
 
 declare namespace $ {
-
-	export class $mol_stack extends $mol_view {
-	}
-	
-}
-
-//# sourceMappingURL=stack.view.tree.d.ts.map
-declare namespace $ {
-    type $mol_type_equals<A, B> = (<X>() => X extends A ? 1 : 2) extends (<X>() => X extends B ? 1 : 2) ? unknown : never;
-}
-
-declare namespace $ {
-    type $mol_type_merge<Intersection> = Intersection extends (...a: any[]) => any ? Intersection : Intersection extends new (...a: any[]) => any ? Intersection : Intersection extends object ? $mol_type_merge_object<Intersection> extends Intersection ? unknown extends $mol_type_equals<{
+    /**
+     * Reqursive converts intersection of records to record of intersections
+     *
+     * 	// { a : { x : 1 , y : 2 } }
+     * 	$mol_type_merge< { a : { x : 1 } }&{ a : { y : 2 } } >
+     */
+    type $mol_type_merge<Intersection> = Intersection extends (...a: any[]) => any ? Intersection : Intersection extends new (...a: any[]) => any ? Intersection : Intersection extends object ? $mol_type_merge_object<Intersection> extends Intersection ? true extends $mol_type_equals<{
         [Key in keyof Intersection]: Intersection[Key];
     }, Intersection> ? Intersection : {
         [Key in keyof Intersection]: $mol_type_merge<Intersection[Key]>;
     } : Intersection : Intersection;
+    /**
+     * Flat converts intersection of records to record of intersections
+     *
+     * 	// { a: 1, b: 2 }
+     * 	$mol_type_merge< { a: 1 } & { b: 2 } >
+     */
     type $mol_type_merge_object<Intersection> = {
         [Key in keyof Intersection]: Intersection[Key];
     };
 }
 
 declare namespace $ {
+    /**
+     * Converts union of types to intersection of same types
+     *
+     * 	$mol_type_intersect< number | string > // number & string
+     */
     type $mol_type_intersect<Union> = (Union extends any ? (_: Union) => void : never) extends ((_: infer Intersection) => void) ? Intersection : never;
 }
 
@@ -2188,15 +3212,19 @@ declare namespace $ {
             readonly [k in key]: Source[key] extends string ? Source[key] : string;
         }> & $mol_regexp_groups<Source[key]>>;
     }[keyof Source]>> : never;
+    /** Type safe reguar expression builder */
     export class $mol_regexp<Groups extends Record<string, string>> extends RegExp {
         readonly groups: (Extract<keyof Groups, string>)[];
+        /** Prefer to use $mol_regexp.from */
         constructor(source: string, flags?: string, groups?: (Extract<keyof Groups, string>)[]);
         [Symbol.matchAll](str: string): RegExpStringIterator<RegExpExecArray & $mol_type_override<RegExpExecArray, {
             groups?: {
                 [key in keyof Groups]: string;
             };
         }>>;
+        /** Parses input and returns found capture groups or null */
         [Symbol.match](str: string): null | RegExpMatchArray;
+        /** Splits string by regexp edges */
         [Symbol.split](str: string): string[];
         test(str: string): boolean;
         exec(str: string): RegExpExecArray & $mol_type_override<RegExpExecArray, {
@@ -2206,6 +3234,7 @@ declare namespace $ {
         }> | null;
         generate(params: Groups_to_params<Groups>): string | null;
         get native(): RegExp;
+        /** Makes regexp that greedy repeats this pattern with delimiter */
         static separated<Chunk extends $mol_regexp_source, Sep extends $mol_regexp_source>(chunk: Chunk, sep: Sep): $mol_regexp<[$mol_regexp<[[Chunk], Sep] extends infer T ? T extends [[Chunk], Sep] ? T extends $mol_regexp_source[] ? $mol_type_merge<$mol_type_intersect<{ [key in Extract<keyof T, number>]: $mol_regexp_groups<T[key]>; }[Extract<keyof T, number>]>> : T extends RegExp ? Record<string, string> extends NonNullable<NonNullable<ReturnType<T["exec"]>>["groups"]> ? {} : NonNullable<NonNullable<ReturnType<T["exec"]>>["groups"]> : T extends {
             readonly [x: string]: $mol_regexp_source;
         } ? $mol_type_merge<$mol_type_intersect<{ [key_1 in keyof T]: $mol_type_merge<Omit<{ readonly [k in Extract<keyof T, string>]: string; }, key_1> & { readonly [k_1 in key_1]: T[key_1] extends string ? T[key_1] : string; } & $mol_regexp_groups<T[key_1]>>; }[keyof T]>> : never : never : never>, Chunk] extends infer T_1 ? T_1 extends [$mol_regexp<[[Chunk], Sep] extends infer T_2 ? T_2 extends [[Chunk], Sep] ? T_2 extends $mol_regexp_source[] ? $mol_type_merge<$mol_type_intersect<{ [key_4 in Extract<keyof T_2, number>]: $mol_regexp_groups<T_2[key_4]>; }[Extract<keyof T_2, number>]>> : T_2 extends RegExp ? Record<string, string> extends NonNullable<NonNullable<ReturnType<T_2["exec"]>>["groups"]> ? {} : NonNullable<NonNullable<ReturnType<T_2["exec"]>>["groups"]> : T_2 extends {
@@ -2213,14 +3242,23 @@ declare namespace $ {
         } ? $mol_type_merge<$mol_type_intersect<{ [key_5 in keyof T_2]: $mol_type_merge<Omit<{ readonly [k in Extract<keyof T_2, string>]: string; }, key_5> & { readonly [k_1 in key_5]: T_2[key_5] extends string ? T_2[key_5] : string; } & $mol_regexp_groups<T_2[key_5]>>; }[keyof T_2]>> : never : never : never>, Chunk] ? T_1 extends $mol_regexp_source[] ? $mol_type_merge<$mol_type_intersect<{ [key_2 in Extract<keyof T_1, number>]: $mol_regexp_groups<T_1[key_2]>; }[Extract<keyof T_1, number>]>> : T_1 extends RegExp ? Record<string, string> extends NonNullable<NonNullable<ReturnType<T_1["exec"]>>["groups"]> ? {} : NonNullable<NonNullable<ReturnType<T_1["exec"]>>["groups"]> : T_1 extends {
             readonly [x: string]: $mol_regexp_source;
         } ? $mol_type_merge<$mol_type_intersect<{ [key_3 in keyof T_1]: $mol_type_merge<Omit<{ readonly [k in Extract<keyof T_1, string>]: string; }, key_3> & { readonly [k_1 in key_3]: T_1[key_3] extends string ? T_1[key_3] : string; } & $mol_regexp_groups<T_1[key_3]>>; }[keyof T_1]>> : never : never : never>;
+        /** Makes regexp that non-greedy repeats this pattern from min to max count */
         static repeat<Source extends $mol_regexp_source>(source: Source, min?: number, max?: number): $mol_regexp<$mol_regexp_groups<Source>>;
+        /** Makes regexp that greedy repeats this pattern from min to max count */
         static repeat_greedy<Source extends $mol_regexp_source>(source: Source, min?: number, max?: number): $mol_regexp<$mol_regexp_groups<Source>>;
+        /** Makes regexp that match any of options */
         static vary<Sources extends readonly $mol_regexp_source[]>(sources: Sources, flags?: string): $mol_regexp<$mol_regexp_groups<Sources[number]>>;
+        /** Makes regexp that allow absent of this pattern */
         static optional<Source extends $mol_regexp_source>(source: Source): $mol_regexp<$mol_regexp_groups<Source>>;
+        /** Makes regexp that look ahead for pattern */
         static force_after(source: $mol_regexp_source): $mol_regexp<Record<string, string>>;
+        /** Makes regexp that look ahead for pattern */
         static forbid_after(source: $mol_regexp_source): $mol_regexp<Record<string, string>>;
+        /** Converts some js values to regexp */
         static from<Source extends $mol_regexp_source>(source: Source, { ignoreCase, multiline }?: Partial<Pick<RegExp, 'ignoreCase' | 'multiline'>>): $mol_regexp<$mol_regexp_groups<Source>>;
+        /** Makes regexp which includes only unicode category */
         static unicode_only(...category: $mol_unicode_category): $mol_regexp<Record<string, string>>;
+        /** Makes regexp which excludes unicode category */
         static unicode_except(...category: $mol_unicode_category): $mol_regexp<Record<string, string>>;
         static char_range(from: number, to: number): $mol_regexp<{}>;
         static char_only(...allowed: readonly [$mol_regexp_source, ...$mol_regexp_source[]]): $mol_regexp<{}>;
@@ -2274,6 +3312,10 @@ declare namespace $ {
 
 //# sourceMappingURL=dimmer.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Output text with dimmed mismatched substrings.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_dimmer_demo
+     */
     class $mol_dimmer extends $.$mol_dimmer {
         parts(): any[];
         strings(): string[];
@@ -2285,6 +3327,876 @@ declare namespace $.$$ {
 declare namespace $ {
 }
 
+declare namespace $ {
+
+	export class $mol_nav extends $mol_plugin {
+		event_key( next?: any ): any
+		cycle( next?: boolean ): boolean
+		mod_ctrl( ): boolean
+		mod_shift( ): boolean
+		mod_alt( ): boolean
+		keys_x( next?: readonly(any)[] ): readonly(any)[]
+		keys_y( next?: readonly(any)[] ): readonly(any)[]
+		current_x( next?: any ): any
+		current_y( next?: any ): any
+		event_up( next?: any ): any
+		event_down( next?: any ): any
+		event_left( next?: any ): any
+		event_right( next?: any ): any
+		event( ): ({ 
+			keydown( next?: ReturnType< $mol_nav['event_key'] > ): ReturnType< $mol_nav['event_key'] >,
+		})  & ReturnType< $mol_plugin['event'] >
+	}
+	
+}
+
+//# sourceMappingURL=nav.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Plugin which can navigate in list of items
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_nav_demo
+     */
+    class $mol_nav extends $.$mol_nav {
+        event_key(event?: KeyboardEvent): undefined;
+        event_up(event?: KeyboardEvent): undefined;
+        event_down(event?: KeyboardEvent): undefined;
+        event_left(event?: KeyboardEvent): undefined;
+        event_right(event?: KeyboardEvent): undefined;
+        index_y(): number | null;
+        index_x(): number | null;
+    }
+}
+
+declare namespace $ {
+    function $mol_support_css_overflow_anchor(this: $): boolean;
+}
+
+declare namespace $ {
+
+	type $mol_view__style_mol_list_1 = $mol_type_enforce<
+		({ 
+			'paddingTop': ReturnType< $mol_list['gap_before'] >,
+		}) 
+		,
+		ReturnType< $mol_view['style'] >
+	>
+	type $mol_view__style_mol_list_2 = $mol_type_enforce<
+		({ 
+			'paddingTop': ReturnType< $mol_list['gap_after'] >,
+		}) 
+		,
+		ReturnType< $mol_view['style'] >
+	>
+	export class $mol_list extends $mol_view {
+		gap_before( ): number
+		Gap_before( ): $mol_view
+		Empty( ): $mol_view
+		gap_after( ): number
+		Gap_after( ): $mol_view
+		rows( ): readonly($mol_view)[]
+		render_visible_only( ): boolean
+		render_over( ): number
+		sub( ): ReturnType< $mol_list['rows'] >
+		item_height_min( id: any): number
+		item_width_min( id: any): number
+		view_window_shift( next?: number ): number
+		view_window( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=list.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * The list of rows with lazy/virtual rendering support based on `minimal_height` of rows.
+     * `mol_list` should contain only components that inherits `mol_view`. You should not place raw strings or numbers in list.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_list_demo
+     */
+    class $mol_list extends $.$mol_list {
+        sub(): readonly $mol_view[];
+        render_visible_only(): boolean;
+        _view_window_last: number[];
+        view_window(next?: [number, number]): [number, number];
+        item_height_min(index: number): number;
+        row_width_min(index: number): number;
+        gap_before(): number;
+        gap_after(): number;
+        sub_visible(): $mol_view[];
+        minimal_height(): number;
+        minimal_width(): number;
+        force_render(path: Set<$mol_view>): void;
+    }
+}
+
+declare namespace $ {
+}
+
+declare namespace $ {
+
+	export class $mol_hotkey2 extends $mol_plugin {
+		keydown( next?: any ): any
+		event( ): ({ 
+			keydown( next?: ReturnType< $mol_hotkey2['keydown'] > ): ReturnType< $mol_hotkey2['keydown'] >,
+		})  & ReturnType< $mol_plugin['event'] >
+		action( ): Record<string, any>
+	}
+	
+}
+
+//# sourceMappingURL=hotkey2.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Plugin which adds handlers for keyboard keys.
+     * @see [mol_keyboard_code](../keyboard/code/code.ts)
+     */
+    class $mol_hotkey2 extends $.$mol_hotkey2 {
+        keydown(event?: KeyboardEvent): void;
+    }
+}
+
+declare namespace $ {
+
+	export class $mol_hotkey extends $mol_hotkey2 {
+		key( ): Record<string, any>
+		mod_ctrl( ): boolean
+		mod_alt( ): boolean
+		mod_shift( ): boolean
+	}
+	
+}
+
+//# sourceMappingURL=hotkey.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Plugin which adds handlers for keyboard keys.
+     * @deprecated Use $mol_hotkey2
+     * @see [mol_keyboard_code](../keyboard/code/code.ts)
+     */
+    class $mol_hotkey extends $.$mol_hotkey {
+        action(): {
+            [k: string]: any;
+        };
+    }
+}
+
+declare namespace $ {
+
+	type $mol_hotkey__mod_ctrl_mol_string_1 = $mol_type_enforce<
+		ReturnType< $mol_string['submit_with_ctrl'] >
+		,
+		ReturnType< $mol_hotkey['mod_ctrl'] >
+	>
+	type $mol_hotkey__key_mol_string_2 = $mol_type_enforce<
+		({ 
+			enter( next?: ReturnType< $mol_string['submit'] > ): ReturnType< $mol_string['submit'] >,
+		}) 
+		,
+		ReturnType< $mol_hotkey['key'] >
+	>
+	export class $mol_string extends $mol_view {
+		selection_watcher( ): any
+		error_report( ): any
+		disabled( ): boolean
+		value( next?: string ): string
+		value_changed( next?: ReturnType< $mol_string['value'] > ): ReturnType< $mol_string['value'] >
+		hint( ): string
+		hint_visible( ): ReturnType< $mol_string['hint'] >
+		spellcheck( ): boolean
+		autocomplete_native( ): string
+		selection_end( ): number
+		selection_start( ): number
+		keyboard( ): string
+		enter( ): string
+		length_max( ): number
+		type( next?: string ): string
+		event_change( next?: any ): any
+		submit_with_ctrl( ): boolean
+		submit( next?: any ): any
+		Submit( ): $mol_hotkey
+		dom_name( ): string
+		enabled( ): boolean
+		minimal_height( ): number
+		autocomplete( ): boolean
+		selection( next?: readonly(number)[] ): readonly(number)[]
+		auto( ): readonly(any)[]
+		field( ): ({ 
+			'disabled': ReturnType< $mol_string['disabled'] >,
+			'value': ReturnType< $mol_string['value_changed'] >,
+			'placeholder': ReturnType< $mol_string['hint_visible'] >,
+			'spellcheck': ReturnType< $mol_string['spellcheck'] >,
+			'autocomplete': ReturnType< $mol_string['autocomplete_native'] >,
+			'selectionEnd': ReturnType< $mol_string['selection_end'] >,
+			'selectionStart': ReturnType< $mol_string['selection_start'] >,
+			'inputMode': ReturnType< $mol_string['keyboard'] >,
+			'enterkeyhint': ReturnType< $mol_string['enter'] >,
+		})  & ReturnType< $mol_view['field'] >
+		attr( ): ({ 
+			'maxlength': ReturnType< $mol_string['length_max'] >,
+			'type': ReturnType< $mol_string['type'] >,
+		})  & ReturnType< $mol_view['attr'] >
+		event( ): ({ 
+			input( next?: ReturnType< $mol_string['event_change'] > ): ReturnType< $mol_string['event_change'] >,
+		})  & ReturnType< $mol_view['event'] >
+		plugins( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=string.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * An input field for entering single line text.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_string_demo
+     */
+    class $mol_string extends $.$mol_string {
+        event_change(next?: Event): void;
+        value_changed(next?: string): string;
+        error_report(): void;
+        hint_visible(): string;
+        disabled(): boolean;
+        autocomplete_native(): "on" | "off";
+        selection_watcher(): $mol_dom_listener;
+        selection_change(event: Event): void;
+        selection_start(): number;
+        selection_end(): number;
+    }
+}
+
+declare namespace $ {
+}
+
+declare namespace $ {
+    /** State of time moment */
+    class $mol_state_time extends $mol_object {
+        static task(precision: number, reset?: null): $mol_after_timeout | $mol_after_frame;
+        static now(precision: number): number;
+    }
+}
+
+declare namespace $ {
+
+	export class $mol_svg extends $mol_view {
+		dom_name( ): string
+		dom_name_space( ): string
+		font_size( ): number
+		font_family( ): string
+		style_size( ): Record<string, any>
+	}
+	
+}
+
+//# sourceMappingURL=svg.view.tree.d.ts.map
+declare namespace $.$$ {
+    /** Base SVG component to display SVG images or icons. */
+    class $mol_svg extends $.$mol_svg {
+        computed_style(): Record<string, any>;
+        font_size(): number;
+        font_family(): any;
+    }
+}
+
+declare namespace $ {
+}
+
+declare namespace $ {
+
+	export class $mol_svg_root extends $mol_svg {
+		view_box( ): string
+		aspect( ): string
+		dom_name( ): string
+		attr( ): ({ 
+			'viewBox': ReturnType< $mol_svg_root['view_box'] >,
+			'preserveAspectRatio': ReturnType< $mol_svg_root['aspect'] >,
+		})  & ReturnType< $mol_svg['attr'] >
+	}
+	
+}
+
+//# sourceMappingURL=root.view.tree.d.ts.map
+declare namespace $ {
+
+	export class $mol_svg_path extends $mol_svg {
+		geometry( ): string
+		dom_name( ): string
+		attr( ): ({ 
+			'd': ReturnType< $mol_svg_path['geometry'] >,
+		})  & ReturnType< $mol_svg['attr'] >
+	}
+	
+}
+
+//# sourceMappingURL=path.view.tree.d.ts.map
+declare namespace $ {
+}
+
+declare namespace $ {
+
+	type $mol_svg_path__geometry_mol_icon_1 = $mol_type_enforce<
+		ReturnType< $mol_icon['path'] >
+		,
+		ReturnType< $mol_svg_path['geometry'] >
+	>
+	export class $mol_icon extends $mol_svg_root {
+		path( ): string
+		Path( ): $mol_svg_path
+		view_box( ): string
+		minimal_width( ): number
+		minimal_height( ): number
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=icon.view.tree.d.ts.map
+declare namespace $ {
+
+	export class $mol_icon_close extends $mol_icon {
+		path( ): string
+	}
+	
+}
+
+//# sourceMappingURL=close.view.tree.d.ts.map
+declare namespace $ {
+
+	type $mol_hotkey__key_mol_search_1 = $mol_type_enforce<
+		({ 
+			escape( next?: ReturnType< $mol_search['clear'] > ): ReturnType< $mol_search['clear'] >,
+		}) 
+		,
+		ReturnType< $mol_hotkey['key'] >
+	>
+	type $mol_nav__keys_y_mol_search_2 = $mol_type_enforce<
+		ReturnType< $mol_search['nav_components'] >
+		,
+		ReturnType< $mol_nav['keys_y'] >
+	>
+	type $mol_nav__current_y_mol_search_3 = $mol_type_enforce<
+		ReturnType< $mol_search['nav_focused'] >
+		,
+		ReturnType< $mol_nav['current_y'] >
+	>
+	type $mol_string__value_mol_search_4 = $mol_type_enforce<
+		ReturnType< $mol_search['query'] >
+		,
+		ReturnType< $mol_string['value'] >
+	>
+	type $mol_string__hint_mol_search_5 = $mol_type_enforce<
+		ReturnType< $mol_search['hint'] >
+		,
+		ReturnType< $mol_string['hint'] >
+	>
+	type $mol_string__submit_mol_search_6 = $mol_type_enforce<
+		ReturnType< $mol_search['submit'] >
+		,
+		ReturnType< $mol_string['submit'] >
+	>
+	type $mol_string__enabled_mol_search_7 = $mol_type_enforce<
+		ReturnType< $mol_search['enabled'] >
+		,
+		ReturnType< $mol_string['enabled'] >
+	>
+	type $mol_string__keyboard_mol_search_8 = $mol_type_enforce<
+		ReturnType< $mol_search['keyboard'] >
+		,
+		ReturnType< $mol_string['keyboard'] >
+	>
+	type $mol_string__enter_mol_search_9 = $mol_type_enforce<
+		ReturnType< $mol_search['enter'] >
+		,
+		ReturnType< $mol_string['enter'] >
+	>
+	type $mol_button_minor__hint_mol_search_10 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $mol_button_minor['hint'] >
+	>
+	type $mol_button_minor__enabled_mol_search_11 = $mol_type_enforce<
+		ReturnType< $mol_search['enabled'] >
+		,
+		ReturnType< $mol_button_minor['enabled'] >
+	>
+	type $mol_button_minor__click_mol_search_12 = $mol_type_enforce<
+		ReturnType< $mol_search['clear'] >
+		,
+		ReturnType< $mol_button_minor['click'] >
+	>
+	type $mol_button_minor__sub_mol_search_13 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $mol_button_minor['sub'] >
+	>
+	type $mol_list__rows_mol_search_14 = $mol_type_enforce<
+		ReturnType< $mol_search['menu_items'] >
+		,
+		ReturnType< $mol_list['rows'] >
+	>
+	type $mol_scroll__sub_mol_search_15 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $mol_scroll['sub'] >
+	>
+	type $mol_dimmer__haystack_mol_search_16 = $mol_type_enforce<
+		ReturnType< $mol_search['suggest_label'] >
+		,
+		ReturnType< $mol_dimmer['haystack'] >
+	>
+	type $mol_dimmer__needle_mol_search_17 = $mol_type_enforce<
+		ReturnType< $mol_search['query'] >
+		,
+		ReturnType< $mol_dimmer['needle'] >
+	>
+	type $mol_search_plugins__18 = $mol_type_enforce<
+		ReturnType< $mol_pop['plugins'] >[number]
+		,
+		$mol_plugin
+	>
+	type $mol_view__sub_mol_search_19 = $mol_type_enforce<
+		ReturnType< $mol_search['anchor_content'] >
+		,
+		ReturnType< $mol_view['sub'] >
+	>
+	type $mol_button_minor__click_mol_search_20 = $mol_type_enforce<
+		ReturnType< $mol_search['suggest_select'] >
+		,
+		ReturnType< $mol_button_minor['click'] >
+	>
+	type $mol_button_minor__sub_mol_search_21 = $mol_type_enforce<
+		ReturnType< $mol_search['suggest_content'] >
+		,
+		ReturnType< $mol_button_minor['sub'] >
+	>
+	export class $mol_search extends $mol_pop {
+		clear( next?: any ): any
+		Hotkey( ): $mol_hotkey
+		nav_components( ): readonly($mol_view)[]
+		nav_focused( next?: any ): any
+		Nav( ): $mol_nav
+		suggests_showed( next?: boolean ): boolean
+		query( next?: string ): string
+		hint( ): string
+		submit( next?: any ): any
+		enabled( ): boolean
+		keyboard( ): string
+		enter( ): string
+		bring( ): ReturnType< ReturnType< $mol_search['Query'] >['bring'] >
+		Query( ): $mol_string
+		Clear_icon( ): $mol_icon_close
+		Clear( ): $mol_button_minor
+		anchor_content( ): readonly(any)[]
+		menu_items( ): readonly($mol_view)[]
+		Menu( ): $mol_list
+		Bubble_pane( ): $mol_scroll
+		suggest_select( id: any, next?: any ): any
+		suggest_label( id: any): string
+		Suggest_label( id: any): $mol_dimmer
+		suggest_content( id: any): readonly($mol_view_content)[]
+		suggests( ): readonly(string)[]
+		plugins( ): readonly($mol_plugin)[]
+		showed( next?: ReturnType< $mol_search['suggests_showed'] > ): ReturnType< $mol_search['suggests_showed'] >
+		align_hor( ): string
+		Anchor( ): $mol_view
+		bubble_content( ): readonly($mol_view_content)[]
+		Suggest( id: any): $mol_button_minor
+	}
+	
+}
+
+//# sourceMappingURL=search.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Search input with suggest and clear button.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_search_demo
+     */
+    class $mol_search extends $.$mol_search {
+        anchor_content(): ($mol_button_minor | $.$mol_string)[];
+        suggests_showed(next?: boolean): boolean;
+        suggest_selected(next?: string): void;
+        nav_components(): ($mol_button_minor | $.$mol_string)[];
+        nav_focused(component?: $mol_view): $mol_view | $.$mol_string | null;
+        suggest_label(key: string): string;
+        menu_items(): $mol_button_minor[];
+        suggest_select(id: string, event?: MouseEvent): void;
+        clear(event?: Event): void;
+    }
+}
+
+declare namespace $ {
+}
+
+declare namespace $ {
+
+	export class $mol_icon_dots_vertical extends $mol_icon {
+		path( ): string
+	}
+	
+}
+
+//# sourceMappingURL=vertical.view.tree.d.ts.map
+declare namespace $ {
+    function $mol_match_text<Variant>(query: string, values: (variant: Variant) => readonly string[]): (variant: Variant) => boolean;
+}
+
+declare namespace $ {
+
+	type $mol_dimmer__haystack_mol_select_1 = $mol_type_enforce<
+		ReturnType< $mol_select['option_label'] >
+		,
+		ReturnType< $mol_dimmer['haystack'] >
+	>
+	type $mol_dimmer__needle_mol_select_2 = $mol_type_enforce<
+		ReturnType< $mol_select['filter_pattern'] >
+		,
+		ReturnType< $mol_dimmer['needle'] >
+	>
+	type $mol_nav__keys_y_mol_select_3 = $mol_type_enforce<
+		ReturnType< $mol_select['nav_components'] >
+		,
+		ReturnType< $mol_nav['keys_y'] >
+	>
+	type $mol_nav__current_y_mol_select_4 = $mol_type_enforce<
+		ReturnType< $mol_select['option_focused'] >
+		,
+		ReturnType< $mol_nav['current_y'] >
+	>
+	type $mol_nav__cycle_mol_select_5 = $mol_type_enforce<
+		ReturnType< $mol_select['nav_cycle'] >
+		,
+		ReturnType< $mol_nav['cycle'] >
+	>
+	type $mol_list__rows_mol_select_6 = $mol_type_enforce<
+		ReturnType< $mol_select['menu_content'] >
+		,
+		ReturnType< $mol_list['rows'] >
+	>
+	type $mol_scroll__sub_mol_select_7 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $mol_scroll['sub'] >
+	>
+	type $mol_button_minor__enabled_mol_select_8 = $mol_type_enforce<
+		ReturnType< $mol_select['enabled'] >
+		,
+		ReturnType< $mol_button_minor['enabled'] >
+	>
+	type $mol_button_minor__event_click_mol_select_9 = $mol_type_enforce<
+		ReturnType< $mol_select['event_select'] >
+		,
+		ReturnType< $mol_button_minor['event_click'] >
+	>
+	type $mol_button_minor__hint_mol_select_10 = $mol_type_enforce<
+		ReturnType< $mol_select['option_hint'] >
+		,
+		ReturnType< $mol_button_minor['hint'] >
+	>
+	type $mol_button_minor__sub_mol_select_11 = $mol_type_enforce<
+		ReturnType< $mol_select['option_content'] >
+		,
+		ReturnType< $mol_button_minor['sub'] >
+	>
+	type $mol_view__sub_mol_select_12 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $mol_view['sub'] >
+	>
+	type $mol_search__query_mol_select_13 = $mol_type_enforce<
+		ReturnType< $mol_select['filter_pattern'] >
+		,
+		ReturnType< $mol_search['query'] >
+	>
+	type $mol_search__hint_mol_select_14 = $mol_type_enforce<
+		ReturnType< $mol_select['filter_hint'] >
+		,
+		ReturnType< $mol_search['hint'] >
+	>
+	type $mol_search__submit_mol_select_15 = $mol_type_enforce<
+		ReturnType< $mol_select['submit'] >
+		,
+		ReturnType< $mol_search['submit'] >
+	>
+	type $mol_search__enabled_mol_select_16 = $mol_type_enforce<
+		ReturnType< $mol_select['enabled'] >
+		,
+		ReturnType< $mol_search['enabled'] >
+	>
+	export class $mol_select extends $mol_pick {
+		enabled( ): boolean
+		event_select( id: any, next?: any ): any
+		option_hint( id: any): any
+		option_label( id: any): string
+		filter_pattern( next?: string ): string
+		Option_label( id: any): $mol_dimmer
+		option_content( id: any): readonly(any)[]
+		no_options_message( ): string
+		nav_components( ): readonly($mol_view)[]
+		option_focused( next?: any ): any
+		nav_cycle( next?: boolean ): boolean
+		Nav( ): $mol_nav
+		menu_content( ): readonly($mol_view)[]
+		Menu( ): $mol_list
+		Bubble_pane( ): $mol_scroll
+		filter_hint( ): string
+		submit( next?: any ): any
+		dictionary( next?: Record<string, any> ): Record<string, any>
+		options( ): readonly(string)[]
+		value( next?: string ): string
+		option_label_default( ): string
+		Option_row( id: any): $mol_button_minor
+		No_options( ): $mol_view
+		plugins( ): readonly(any)[]
+		hint( ): string
+		bubble_content( ): readonly(any)[]
+		Filter( ): $mol_search
+		Trigger_icon( ): $mol_icon_dots_vertical
+		trigger_enabled( ): ReturnType< $mol_select['enabled'] >
+	}
+	
+}
+
+//# sourceMappingURL=select.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Allow user to select value from various options and displays current value.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_select_demo_colors
+     */
+    class $mol_select extends $.$mol_select {
+        filter_pattern(next?: string): string;
+        open(): void;
+        options(): readonly string[];
+        options_filtered(): readonly string[];
+        option_label(id: string): any;
+        option_hint(id: string): string;
+        option_rows(): $mol_button_minor[];
+        option_focused(component?: $mol_view): $mol_view | $.$mol_search | null;
+        event_select(id: string, event?: MouseEvent): void;
+        nav_components(): ($mol_button_minor | $.$mol_search)[];
+        trigger_content(): readonly $mol_view_content[];
+        menu_content(): $mol_view[];
+    }
+}
+
+declare namespace $ {
+}
+
+declare namespace $ {
+    /**
+     * Идентика Vercel Geist: контрастная шкала дисплей/хединг + мелкие
+     * label-стили, гарнитура Geist. Имена стилей локальны бренду (ge_*),
+     * роли маппятся в собственные ступени Geist.
+     */
+    const $eve_identity_geist: $eve_identity_pack;
+}
+
+declare namespace $ {
+    /**
+     * Идентика Wildberries: осознанно МЕНЬШЕ стилей, чем в других паках.
+     * Роли схлопываются many-to-one (subheading → тот же wb_title, что и
+     * heading; hint/error/caption/badge → общий wb_caption) — это законный
+     * режим контракта: иерархия бренда «сплющивается», но ничего не падает.
+     * У сегментированных контролей WB свой агрегат — переопределяем
+     * компонент целиком, через свой ключ реестра поверхностей.
+     */
+    const $eve_identity_wildberries: $eve_identity_pack;
+}
+
+declare namespace $ {
+
+	export class $eve_identity_select extends $mol_select {
+		hint( ): string
+	}
+	
+}
+
+//# sourceMappingURL=select.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Переключатель идентики бренда для витрины.
+     *
+     * Строго (правило «сторибук живёт в одной идентике»): выбор идентики
+     * закрепляет её за сессией; повторное переключение в живой сессии —
+     * падение с подсказкой. Полное переключение бренда — новая сессия
+     * (пребилд/перезагрузка с `?identity=...`), см. identity/readme.md.
+     */
+    class $eve_identity_select extends $.$eve_identity_select {
+        packs(): $eve_identity_pack[];
+        options(): string[];
+        option_label(id: string): string;
+        value(next?: string): string;
+    }
+}
+
+declare namespace $ {
+
+	export class $eve_theme_select extends $mol_select {
+		hint( ): string
+	}
+	
+}
+
+//# sourceMappingURL=select.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Выпадающий список пресетов тем интерфейса — строго в рамках активной
+     * идентики: темы другой идентики в список не попадают, а выбор чужой
+     * темы (программно, через канал значения) — падение: смешение брендов
+     * в одной сессии запрещено.
+     */
+    class $eve_theme_select extends $.$eve_theme_select {
+        options(): string[];
+        option_label(id: string): string;
+        value(next?: string): string;
+    }
+}
+
+declare namespace $ {
+    function $mol_dom_safe_uri(uri: string): string;
+    function $mol_dom_safe_attr(val: string): string;
+    let $mol_dom_safe_rules: Record<string, Record<string, (val: string) => string>>;
+    function $mol_dom_safe(this: $, nodes: ChildNode[]): ChildNode[];
+}
+
+declare namespace $ {
+
+	export class $mol_link extends $mol_view {
+		uri_toggle( ): string
+		uri_unsafe( ): ReturnType< $mol_link['uri_toggle'] >
+		hint( ): string
+		hint_safe( ): ReturnType< $mol_link['hint'] >
+		target( ): string
+		file_name( ): string
+		current( ): boolean
+		relation( ): string
+		event_click( next?: any ): any
+		click( next?: ReturnType< $mol_link['event_click'] > ): ReturnType< $mol_link['event_click'] >
+		uri( ): string
+		dom_name( ): string
+		uri_off( ): string
+		uri_native( ): any
+		external( ): boolean
+		attr( ): ({ 
+			'href': ReturnType< $mol_link['uri_unsafe'] >,
+			'title': ReturnType< $mol_link['hint_safe'] >,
+			'target': ReturnType< $mol_link['target'] >,
+			'download': ReturnType< $mol_link['file_name'] >,
+			'mol_link_current': ReturnType< $mol_link['current'] >,
+			'rel': ReturnType< $mol_link['relation'] >,
+		})  & ReturnType< $mol_view['attr'] >
+		sub( ): readonly($mol_view_content)[]
+		arg( ): Record<string, any>
+		event( ): ({ 
+			click( next?: ReturnType< $mol_link['click'] > ): ReturnType< $mol_link['click'] >,
+		})  & ReturnType< $mol_view['event'] >
+	}
+	
+}
+
+//# sourceMappingURL=link.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Dynamic hyperlink. It can add, change or remove parameters. A link that leads to the current page has [mol_link_current] attribute set to true.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_link_demo
+     */
+    class $mol_link extends $.$mol_link {
+        uri_toggle(): string;
+        uri(): string;
+        uri_off(): string;
+        uri_native(): URL;
+        current(): boolean;
+        file_name(): string;
+        minimal_height(): number;
+        external(): boolean;
+        target(): '_self' | '_blank' | '_top' | '_parent' | string;
+        hint_safe(): string;
+        uri_unsafe(): string;
+    }
+}
+
+declare namespace $ {
+}
+
+declare namespace $ {
+
+	export class $mol_icon_script extends $mol_icon {
+		path( ): string
+	}
+	
+}
+
+//# sourceMappingURL=script.view.tree.d.ts.map
+declare namespace $ {
+
+	export class $mol_icon_script_text extends $mol_icon {
+		path( ): string
+	}
+	
+}
+
+//# sourceMappingURL=text.view.tree.d.ts.map
+declare namespace $ {
+
+	export class $mol_link_source extends $mol_link {
+		Icon( ): $mol_icon_script_text
+		hint( ): string
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=source.view.tree.d.ts.map
+declare namespace $ {
+}
+
+declare namespace $ {
+
+	export class $mol_check_icon extends $mol_check {
+	}
+	
+}
+
+//# sourceMappingURL=icon.view.tree.d.ts.map
+declare namespace $ {
+
+	export class $mol_icon_brightness_4 extends $mol_icon {
+		path( ): string
+	}
+	
+}
+
+//# sourceMappingURL=4.view.tree.d.ts.map
+declare namespace $ {
+
+	export class $mol_lights_toggle extends $mol_check_icon {
+		Lights_icon( ): $mol_icon_brightness_4
+		lights( next?: boolean ): boolean
+		Icon( ): ReturnType< $mol_lights_toggle['Lights_icon'] >
+		hint( ): string
+		checked( next?: ReturnType< $mol_lights_toggle['lights'] > ): ReturnType< $mol_lights_toggle['lights'] >
+	}
+	
+}
+
+//# sourceMappingURL=toggle.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Toggle for Switcher between light/dark themes (usually for `mol_theme_auto` plugin).
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_lights_demo
+     */
+    class $mol_lights_toggle extends $.$mol_lights_toggle {
+        lights(next?: boolean): boolean;
+    }
+}
+
+declare namespace $ {
+}
+
+declare namespace $ {
+
+	export class $mol_stack extends $mol_view {
+	}
+	
+}
+
+//# sourceMappingURL=stack.view.tree.d.ts.map
 declare namespace $ {
 
 	export class $mol_text_code_token extends $mol_dimmer {
@@ -2311,6 +4223,7 @@ declare namespace $.$$ {
 }
 
 declare namespace $ {
+    /** Creates lexer by dictionary of lexems. Lexem that started first wins. Then lexem that declared earlier wins. Use regexp capture to take parts of token. */
     class $mol_syntax2<Lexems extends {
         [name: string]: RegExp;
     } = {}> {
@@ -2543,6 +4456,10 @@ declare namespace $ {
 
 //# sourceMappingURL=copy.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Button copy text() value to clipboard
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_button_demo
+     */
     class $mol_button_copy extends $.$mol_button_copy {
         data(): {
             [k: string]: Blob;
@@ -2639,6 +4556,10 @@ declare namespace $ {
 
 //# sourceMappingURL=code.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Code visualizer.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_text_code_demo
+     */
     class $mol_text_code extends $.$mol_text_code {
         render_visible_only(): boolean;
         text_lines(): readonly string[];
@@ -2717,6 +4638,10 @@ declare namespace $ {
 
 //# sourceMappingURL=expand.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Expander for trees, lists, etc
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_check_expand_demo
+     */
     class $mol_check_expand extends $.$mol_check_expand {
         level_style(): string;
         expandable(): boolean;
@@ -3069,6 +4994,9 @@ declare namespace $ {
 
 //# sourceMappingURL=frame.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_frame_demo
+     */
     class $mol_frame extends $.$mol_frame {
         window(): any;
         allow(): string;
@@ -3290,6 +5218,10 @@ declare namespace $ {
 
 //# sourceMappingURL=expander.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Component which expands any content on title click.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_expander_demo
+     */
     class $mol_expander extends $.$mol_expander {
         rows(): $mol_view[];
         expandable(): boolean;
@@ -3306,23 +5238,23 @@ declare namespace $ {
 		,
 		ReturnType< $mol_text['text'] >
 	>
-	type $mol_text__text_mol_text_2 = $mol_type_enforce<
-		ReturnType< $mol_text['spoiler_content'] >
+	type $mol_text__highlight_mol_text_2 = $mol_type_enforce<
+		ReturnType< $mol_text['highlight'] >
 		,
-		ReturnType< $mol_text['text'] >
+		ReturnType< $mol_text['highlight'] >
 	>
-	type $mol_paragraph__sub_mol_text_3 = $mol_type_enforce<
-		ReturnType< $mol_text['block_content'] >
-		,
-		ReturnType< $mol_paragraph['sub'] >
-	>
-	type $mol_text__uri_resolve_mol_text_4 = $mol_type_enforce<
+	type $mol_text__uri_resolve_mol_text_3 = $mol_type_enforce<
 		ReturnType< $mol_text['uri_resolve'] >
 		,
 		ReturnType< $mol_text['uri_resolve'] >
+	>
+	type $mol_text__code_sidebar_showed_mol_text_4 = $mol_type_enforce<
+		ReturnType< $mol_text['code_sidebar_showed'] >
+		,
+		ReturnType< $mol_text['code_sidebar_showed'] >
 	>
 	type $mol_text__text_mol_text_5 = $mol_type_enforce<
-		ReturnType< $mol_text['quote_text'] >
+		ReturnType< $mol_text['spoiler_content'] >
 		,
 		ReturnType< $mol_text['text'] >
 	>
@@ -3331,237 +5263,287 @@ declare namespace $ {
 		,
 		ReturnType< $mol_text['highlight'] >
 	>
-	type $mol_text__auto_scroll_mol_text_7 = $mol_type_enforce<
+	type $mol_text__uri_resolve_mol_text_7 = $mol_type_enforce<
+		ReturnType< $mol_text['uri_resolve'] >
+		,
+		ReturnType< $mol_text['uri_resolve'] >
+	>
+	type $mol_text__code_sidebar_showed_mol_text_8 = $mol_type_enforce<
+		ReturnType< $mol_text['code_sidebar_showed'] >
+		,
+		ReturnType< $mol_text['code_sidebar_showed'] >
+	>
+	type $mol_paragraph__sub_mol_text_9 = $mol_type_enforce<
+		ReturnType< $mol_text['block_content'] >
+		,
+		ReturnType< $mol_paragraph['sub'] >
+	>
+	type $mol_text__text_mol_text_10 = $mol_type_enforce<
+		ReturnType< $mol_text['quote_text'] >
+		,
+		ReturnType< $mol_text['text'] >
+	>
+	type $mol_text__auto_scroll_mol_text_11 = $mol_type_enforce<
 		any
 		,
 		ReturnType< $mol_text['auto_scroll'] >
 	>
-	type $mol_text_list__uri_resolve_mol_text_8 = $mol_type_enforce<
+	type $mol_text__highlight_mol_text_12 = $mol_type_enforce<
+		ReturnType< $mol_text['highlight'] >
+		,
+		ReturnType< $mol_text['highlight'] >
+	>
+	type $mol_text__uri_resolve_mol_text_13 = $mol_type_enforce<
 		ReturnType< $mol_text['uri_resolve'] >
 		,
-		ReturnType< $mol_text_list['uri_resolve'] >
+		ReturnType< $mol_text['uri_resolve'] >
 	>
-	type $mol_text_list__type_mol_text_9 = $mol_type_enforce<
+	type $mol_text__code_sidebar_showed_mol_text_14 = $mol_type_enforce<
+		ReturnType< $mol_text['code_sidebar_showed'] >
+		,
+		ReturnType< $mol_text['code_sidebar_showed'] >
+	>
+	type $mol_text_list__type_mol_text_15 = $mol_type_enforce<
 		ReturnType< $mol_text['list_type'] >
 		,
 		ReturnType< $mol_text_list['type'] >
 	>
-	type $mol_text_list__text_mol_text_10 = $mol_type_enforce<
+	type $mol_text_list__text_mol_text_16 = $mol_type_enforce<
 		ReturnType< $mol_text['list_text'] >
 		,
 		ReturnType< $mol_text_list['text'] >
 	>
-	type $mol_text_list__highlight_mol_text_11 = $mol_type_enforce<
+	type $mol_text_list__highlight_mol_text_17 = $mol_type_enforce<
 		ReturnType< $mol_text['highlight'] >
 		,
 		ReturnType< $mol_text_list['highlight'] >
 	>
-	type $mol_text_header__minimal_height_mol_text_12 = $mol_type_enforce<
+	type $mol_text_list__uri_resolve_mol_text_18 = $mol_type_enforce<
+		ReturnType< $mol_text['uri_resolve'] >
+		,
+		ReturnType< $mol_text_list['uri_resolve'] >
+	>
+	type $mol_text_list__code_sidebar_showed_mol_text_19 = $mol_type_enforce<
+		ReturnType< $mol_text['code_sidebar_showed'] >
+		,
+		ReturnType< $mol_text_list['code_sidebar_showed'] >
+	>
+	type $mol_text_header__minimal_height_mol_text_20 = $mol_type_enforce<
 		number
 		,
 		ReturnType< $mol_text_header['minimal_height'] >
 	>
-	type $mol_text_header__level_mol_text_13 = $mol_type_enforce<
+	type $mol_text_header__level_mol_text_21 = $mol_type_enforce<
 		ReturnType< $mol_text['header_level'] >
 		,
 		ReturnType< $mol_text_header['level'] >
 	>
-	type $mol_text_header__content_mol_text_14 = $mol_type_enforce<
+	type $mol_text_header__content_mol_text_22 = $mol_type_enforce<
 		ReturnType< $mol_text['block_content'] >
 		,
 		ReturnType< $mol_text_header['content'] >
 	>
-	type $mol_text_header__arg_mol_text_15 = $mol_type_enforce<
+	type $mol_text_header__arg_mol_text_23 = $mol_type_enforce<
 		ReturnType< $mol_text['header_arg'] >
 		,
 		ReturnType< $mol_text_header['arg'] >
 	>
-	type $mol_text_code__text_mol_text_16 = $mol_type_enforce<
+	type $mol_text_code__text_mol_text_24 = $mol_type_enforce<
 		ReturnType< $mol_text['pre_text'] >
 		,
 		ReturnType< $mol_text_code['text'] >
 	>
-	type $mol_text_code__row_themes_mol_text_17 = $mol_type_enforce<
+	type $mol_text_code__row_themes_mol_text_25 = $mol_type_enforce<
 		ReturnType< $mol_text['pre_themes'] >
 		,
 		ReturnType< $mol_text_code['row_themes'] >
 	>
-	type $mol_text_code__highlight_mol_text_18 = $mol_type_enforce<
+	type $mol_text_code__highlight_mol_text_26 = $mol_type_enforce<
 		ReturnType< $mol_text['highlight'] >
 		,
 		ReturnType< $mol_text_code['highlight'] >
 	>
-	type $mol_text_code__uri_resolve_mol_text_19 = $mol_type_enforce<
+	type $mol_text_code__uri_resolve_mol_text_27 = $mol_type_enforce<
 		ReturnType< $mol_text['uri_resolve'] >
 		,
 		ReturnType< $mol_text_code['uri_resolve'] >
 	>
-	type $mol_text_code__sidebar_showed_mol_text_20 = $mol_type_enforce<
-		ReturnType< $mol_text['pre_sidebar_showed'] >
+	type $mol_text_code__sidebar_showed_mol_text_28 = $mol_type_enforce<
+		ReturnType< $mol_text['code_sidebar_showed'] >
 		,
 		ReturnType< $mol_text_code['sidebar_showed'] >
 	>
-	type $mol_view__dom_name_mol_text_21 = $mol_type_enforce<
+	type $mol_view__dom_name_mol_text_29 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $mol_view['dom_name'] >
 	>
-	type $mol_grid__head_cells_mol_text_22 = $mol_type_enforce<
+	type $mol_grid__head_cells_mol_text_30 = $mol_type_enforce<
 		ReturnType< $mol_text['table_head_cells'] >
 		,
 		ReturnType< $mol_grid['head_cells'] >
 	>
-	type $mol_grid__rows_mol_text_23 = $mol_type_enforce<
+	type $mol_grid__rows_mol_text_31 = $mol_type_enforce<
 		ReturnType< $mol_text['table_rows'] >
 		,
 		ReturnType< $mol_grid['rows'] >
 	>
-	type $mol_grid_row__cells_mol_text_24 = $mol_type_enforce<
+	type $mol_grid_row__cells_mol_text_32 = $mol_type_enforce<
 		ReturnType< $mol_text['table_cells'] >
 		,
 		ReturnType< $mol_grid_row['cells'] >
 	>
-	type $mol_text__auto_scroll_mol_text_25 = $mol_type_enforce<
+	type $mol_text__auto_scroll_mol_text_33 = $mol_type_enforce<
 		any
 		,
 		ReturnType< $mol_text['auto_scroll'] >
 	>
-	type $mol_text__highlight_mol_text_26 = $mol_type_enforce<
-		ReturnType< $mol_text['highlight'] >
-		,
-		ReturnType< $mol_text['highlight'] >
-	>
-	type $mol_text__uri_resolve_mol_text_27 = $mol_type_enforce<
-		ReturnType< $mol_text['uri_resolve'] >
-		,
-		ReturnType< $mol_text['uri_resolve'] >
-	>
-	type $mol_text__text_mol_text_28 = $mol_type_enforce<
+	type $mol_text__text_mol_text_34 = $mol_type_enforce<
 		ReturnType< $mol_text['table_cell_text'] >
 		,
 		ReturnType< $mol_text['text'] >
 	>
-	type $mol_grid__rows_mol_text_29 = $mol_type_enforce<
+	type $mol_text__highlight_mol_text_35 = $mol_type_enforce<
+		ReturnType< $mol_text['highlight'] >
+		,
+		ReturnType< $mol_text['highlight'] >
+	>
+	type $mol_text__uri_resolve_mol_text_36 = $mol_type_enforce<
+		ReturnType< $mol_text['uri_resolve'] >
+		,
+		ReturnType< $mol_text['uri_resolve'] >
+	>
+	type $mol_text__code_sidebar_showed_mol_text_37 = $mol_type_enforce<
+		ReturnType< $mol_text['code_sidebar_showed'] >
+		,
+		ReturnType< $mol_text['code_sidebar_showed'] >
+	>
+	type $mol_grid__rows_mol_text_38 = $mol_type_enforce<
 		ReturnType< $mol_text['grid_rows'] >
 		,
 		ReturnType< $mol_grid['rows'] >
 	>
-	type $mol_grid_row__cells_mol_text_30 = $mol_type_enforce<
+	type $mol_grid_row__cells_mol_text_39 = $mol_type_enforce<
 		ReturnType< $mol_text['grid_cells'] >
 		,
 		ReturnType< $mol_grid_row['cells'] >
 	>
-	type $mol_text__auto_scroll_mol_text_31 = $mol_type_enforce<
+	type $mol_text__auto_scroll_mol_text_40 = $mol_type_enforce<
 		any
 		,
 		ReturnType< $mol_text['auto_scroll'] >
 	>
-	type $mol_text__highlight_mol_text_32 = $mol_type_enforce<
-		ReturnType< $mol_text['highlight'] >
-		,
-		ReturnType< $mol_text['highlight'] >
-	>
-	type $mol_text__uri_resolve_mol_text_33 = $mol_type_enforce<
-		ReturnType< $mol_text['uri_resolve'] >
-		,
-		ReturnType< $mol_text['uri_resolve'] >
-	>
-	type $mol_text__text_mol_text_34 = $mol_type_enforce<
+	type $mol_text__text_mol_text_41 = $mol_type_enforce<
 		ReturnType< $mol_text['grid_cell_text'] >
 		,
 		ReturnType< $mol_text['text'] >
 	>
-	type $mol_dimmer__dom_name_mol_text_35 = $mol_type_enforce<
+	type $mol_text__highlight_mol_text_42 = $mol_type_enforce<
+		ReturnType< $mol_text['highlight'] >
+		,
+		ReturnType< $mol_text['highlight'] >
+	>
+	type $mol_text__uri_resolve_mol_text_43 = $mol_type_enforce<
+		ReturnType< $mol_text['uri_resolve'] >
+		,
+		ReturnType< $mol_text['uri_resolve'] >
+	>
+	type $mol_text__code_sidebar_showed_mol_text_44 = $mol_type_enforce<
+		ReturnType< $mol_text['code_sidebar_showed'] >
+		,
+		ReturnType< $mol_text['code_sidebar_showed'] >
+	>
+	type $mol_dimmer__dom_name_mol_text_45 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $mol_dimmer['dom_name'] >
 	>
-	type $mol_dimmer__needle_mol_text_36 = $mol_type_enforce<
+	type $mol_dimmer__needle_mol_text_46 = $mol_type_enforce<
 		ReturnType< $mol_text['highlight'] >
 		,
 		ReturnType< $mol_dimmer['needle'] >
 	>
-	type $mol_dimmer__haystack_mol_text_37 = $mol_type_enforce<
+	type $mol_dimmer__haystack_mol_text_47 = $mol_type_enforce<
 		ReturnType< $mol_text['line_text'] >
 		,
 		ReturnType< $mol_dimmer['haystack'] >
 	>
-	type $mol_text_span__dom_name_mol_text_38 = $mol_type_enforce<
+	type $mol_text_span__dom_name_mol_text_48 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $mol_text_span['dom_name'] >
 	>
-	type $mol_text_span__type_mol_text_39 = $mol_type_enforce<
+	type $mol_text_span__type_mol_text_49 = $mol_type_enforce<
 		ReturnType< $mol_text['line_type'] >
 		,
 		ReturnType< $mol_text_span['type'] >
 	>
-	type $mol_text_span__sub_mol_text_40 = $mol_type_enforce<
+	type $mol_text_span__sub_mol_text_50 = $mol_type_enforce<
 		ReturnType< $mol_text['line_content'] >
 		,
 		ReturnType< $mol_text_span['sub'] >
 	>
-	type $mol_text_code_line__numb_showed_mol_text_41 = $mol_type_enforce<
+	type $mol_text_code_line__numb_showed_mol_text_51 = $mol_type_enforce<
 		boolean
 		,
 		ReturnType< $mol_text_code_line['numb_showed'] >
 	>
-	type $mol_text_code_line__highlight_mol_text_42 = $mol_type_enforce<
+	type $mol_text_code_line__highlight_mol_text_52 = $mol_type_enforce<
 		ReturnType< $mol_text['highlight'] >
 		,
 		ReturnType< $mol_text_code_line['highlight'] >
 	>
-	type $mol_text_code_line__text_mol_text_43 = $mol_type_enforce<
+	type $mol_text_code_line__text_mol_text_53 = $mol_type_enforce<
 		ReturnType< $mol_text['line_text'] >
 		,
 		ReturnType< $mol_text_code_line['text'] >
 	>
-	type $mol_text_code_line__uri_resolve_mol_text_44 = $mol_type_enforce<
+	type $mol_text_code_line__uri_resolve_mol_text_54 = $mol_type_enforce<
 		ReturnType< $mol_text['uri_resolve'] >
 		,
 		ReturnType< $mol_text_code_line['uri_resolve'] >
 	>
-	type $mol_text_code_line__syntax_mol_text_45 = $mol_type_enforce<
+	type $mol_text_code_line__syntax_mol_text_55 = $mol_type_enforce<
 		ReturnType< $mol_text['code_syntax'] >
 		,
 		ReturnType< $mol_text_code_line['syntax'] >
 	>
-	type $mol_link_iconed__uri_mol_text_46 = $mol_type_enforce<
+	type $mol_link_iconed__uri_mol_text_56 = $mol_type_enforce<
 		ReturnType< $mol_text['link_uri'] >
 		,
 		ReturnType< $mol_link_iconed['uri'] >
 	>
-	type $mol_link_iconed__content_mol_text_47 = $mol_type_enforce<
+	type $mol_link_iconed__content_mol_text_57 = $mol_type_enforce<
 		ReturnType< $mol_text['line_content'] >
 		,
 		ReturnType< $mol_link_iconed['content'] >
 	>
-	type $mol_link_iconed__uri_mol_text_48 = $mol_type_enforce<
+	type $mol_link_iconed__uri_mol_text_58 = $mol_type_enforce<
 		ReturnType< $mol_text['link_uri'] >
 		,
 		ReturnType< $mol_link_iconed['uri'] >
 	>
-	type $mol_link_iconed__content_mol_text_49 = $mol_type_enforce<
+	type $mol_link_iconed__content_mol_text_59 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $mol_link_iconed['content'] >
 	>
-	type $mol_embed_any__uri_mol_text_50 = $mol_type_enforce<
+	type $mol_embed_any__uri_mol_text_60 = $mol_type_enforce<
 		ReturnType< $mol_text['link_uri'] >
 		,
 		ReturnType< $mol_embed_any['uri'] >
 	>
-	type $mol_embed_any__title_mol_text_51 = $mol_type_enforce<
+	type $mol_embed_any__title_mol_text_61 = $mol_type_enforce<
 		ReturnType< $mol_text['line_text'] >
 		,
 		ReturnType< $mol_embed_any['title'] >
 	>
-	type $mol_expander__label_mol_text_52 = $mol_type_enforce<
+	type $mol_expander__label_mol_text_62 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $mol_expander['label'] >
 	>
-	type $mol_expander__content_mol_text_53 = $mol_type_enforce<
+	type $mol_expander__content_mol_text_63 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $mol_expander['content'] >
@@ -3569,17 +5551,16 @@ declare namespace $ {
 	export class $mol_text extends $mol_list {
 		auto_scroll( ): any
 		block_content( id: any): readonly(any)[]
-		uri_resolve( id: any): string
 		quote_text( id: any): string
 		highlight( ): string
+		uri_resolve( id: any): string
+		code_sidebar_showed( ): boolean
 		list_type( id: any): string
 		list_text( id: any): string
 		header_level( id: any): number
 		header_arg( id: any): Record<string, any>
 		pre_text( id: any): string
 		pre_themes( id: any): readonly(string)[]
-		code_sidebar_showed( ): boolean
-		pre_sidebar_showed( ): ReturnType< $mol_text['code_sidebar_showed'] >
 		table_head_cells( id: any): readonly(any)[]
 		table_rows( id: any): readonly(any)[]
 		table_cells( id: any): readonly(any)[]
@@ -3660,6 +5641,10 @@ declare namespace $ {
 
 //# sourceMappingURL=text.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Markdown visualizer.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_text_demo
+     */
     class $mol_text extends $.$mol_text {
         flow_tokens(): Readonly<{
             name: string;
@@ -3795,12 +5780,13 @@ declare namespace $ {
 		ReturnType< $mol_text['text'] >
 	>
 	export class $eve_text extends $eve_surface {
-		content( ): string
+		content( next?: string ): string
 		Body( ): $mol_text
-		variant( ): string
+		variant( next?: string ): string
 		colors( next?: string ): string
 		interactive( next?: any ): any
-		text_variant( ): string
+		text_role( next?: string ): string
+		text_variant( next?: any ): any
 		text_align( ): string
 		font_weight_override( next?: any ): any
 		variable_font( ): boolean
@@ -3812,22 +5798,46 @@ declare namespace $ {
 
 //# sourceMappingURL=text.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Семантический текст (роли типографики идентики).
+     *
+     * Компоненты просят РОЛЬ (`text_role`), а не стиль конкретного бренда:
+     * активная идентика резолвит роль в свой текстовый стиль строго
+     * (нет роли у бренда — падение, без молчаливых фолбэков).
+     * `text_variant` — escape hatch для демо витрины: прямое имя стиля,
+     * но строго существующего в рамках активной идентики.
+     *
+     * Colors / interactive: `$eve_surface` (`text`).
+     * `variable_font`: same trade-off as MO `Typography` + `TypographyProvider` — `font-variation-settings: "wght"` vs `font-weight` (Safari).
+     */
     class $eve_text extends $.$eve_text {
-        static readonly TEXT_VARIANTS: readonly ["headingXs", "headingSm", "headingMd", "headingLg", "headingXl", "heading2xl", "heading3xl", "bodyXs", "bodySm", "bodyMd", "bodyLg"];
         static readonly TEXT_ALIGNS: readonly ["start", "center", "end", "justify"];
         static readonly FONT_WEIGHT_OVERRIDES: readonly ["regular", "medium", "semibold", "bold"];
+        /** Non-exclusive; combine e.g. `underline` + `strikethrough`. */
         static readonly MODIFIERS: readonly ["uppercase", "strikethrough", "underline"];
-        text_variant(next?: typeof $eve_text.TEXT_VARIANTS[number]): "headingXs" | "headingSm" | "headingMd" | "headingLg" | "headingXl" | "heading2xl" | "heading3xl" | "bodyXs" | "bodySm" | "bodyMd" | "bodyLg";
+        /** Роль типографики: что у текста СЕМАНТИЧЕСКИ, независимо от бренда. */
+        text_role(next?: $eve_identity_text_role): "heading" | "subheading" | "body" | "caption" | "button_label" | "link_text" | "field_label" | "field_hint" | "field_error" | "input_text" | "chip_label" | "badge_text" | "tab_label" | "menu_item" | "option_text";
+        /**
+         * Имя текстового стиля активной идентики: явное (escape hatch,
+         * проверяется строго) либо резолв роли.
+         */
+        text_variant(next?: string | null): string;
         text_align(next?: typeof $eve_text.TEXT_ALIGNS[number]): "center" | "end" | "start" | "justify";
         font_weight_override(next?: typeof $eve_text.FONT_WEIGHT_OVERRIDES[number] | null): "medium" | "bold" | "regular" | "semibold" | null;
+        /**
+         * Variable font axis `wght` via `font-variation-settings` instead of `font-weight` (MO Typography / Safari).
+         */
         variable_font(next?: boolean): boolean;
+        /** Only `MODIFIERS` tokens; order preserved for stable `eve_text_modifiers` attr. `modifiers()` comes from the view tree — do not `@$mol_mem` it or it overrides `$eve_link` etc. */
         modifiers_normalized(): readonly (typeof $eve_text.MODIFIERS[number])[];
-        content(): string;
+        /** Контент текста: канал-курсор (пишется тестами/биндингами). */
+        content(next?: string): string;
         attr(): {
             eve_text_modifiers?: string | undefined;
             eve_text_variable?: boolean | undefined;
             eve_text_font_weight?: "medium" | "bold" | "regular" | "semibold" | undefined;
-            eve_text_variant: "headingXs" | "headingSm" | "headingMd" | "headingLg" | "headingXl" | "heading2xl" | "heading3xl" | "bodyXs" | "bodySm" | "bodyMd" | "bodyLg";
+            eve_text_role: "heading" | "subheading" | "body" | "caption" | "button_label" | "link_text" | "field_label" | "field_hint" | "field_error" | "input_text" | "chip_label" | "badge_text" | "tab_label" | "menu_item" | "option_text";
+            eve_text_variant: string;
             eve_text_align: "center" | "end" | "start" | "justify";
         };
     }
@@ -3839,11 +5849,11 @@ declare namespace $.$$ {
 declare namespace $ {
 
 	export class $eve_flex extends $eve_surface {
-		direction( ): string
-		justify_content( ): string
-		align_items( ): string
-		wrap( ): string
-		gap( ): any
+		direction( next?: string ): string
+		justify_content( next?: string ): string
+		align_items( next?: string ): string
+		wrap( next?: string ): string
+		gap( next?: any ): any
 	}
 	
 }
@@ -3854,6 +5864,9 @@ declare namespace $.$$ {
     type $eve_flex_wrap = 'wrap' | 'nowrap' | 'wrap-reverse';
     type $eve_flex_justify_content = typeof $eve_flex.JUSTIFY_CONTENTS[number];
     type $eve_flex_align_items = typeof $eve_flex.ALIGN_ITEMS[number];
+    /**
+     * Well-known basic flex component.
+     */
     class $eve_flex extends $.$eve_flex {
         static readonly DIRECTIONS: readonly ["row", "row-reverse", "column", "column-reverse"];
         static readonly JUSTIFY_CONTENTS: readonly ["flex-start", "flex-end", "center", "space-between", "space-around", "space-evenly"];
@@ -3882,10 +5895,10 @@ declare namespace $.$$ {
 declare namespace $ {
 
 	export class $eve_link extends $eve_text {
-		variant( ): string
-		colors( ): string
+		variant( next?: string ): string
+		colors( next?: string ): string
 		interactive( ): boolean
-		text_variant( ): string
+		text_role( ): string
 		modifiers( ): readonly(any)[]
 	}
 	
@@ -3893,16 +5906,17 @@ declare namespace $ {
 
 //# sourceMappingURL=link.view.tree.d.ts.map
 declare namespace $.$$ {
+    /** Standalone link text: `$eve_text` + `interactive` + `underline` modifier. */
     class $eve_link extends $.$eve_link {
     }
 }
 
 declare namespace $ {
 
-	type $eve_text__text_variant_eve_app_page_libraries_1 = $mol_type_enforce<
+	type $eve_text__text_role_eve_app_page_libraries_1 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
 	type $eve_text__content_eve_app_page_libraries_2 = $mol_type_enforce<
 		ReturnType< $eve_app_page_libraries['how_to_title'] >
@@ -4040,116 +6054,16 @@ declare namespace $ {
 
 //# sourceMappingURL=book2.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Root component for adaptivity to various screen sizes. Implements booklet UX.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_book2_demo
+     */
     class $mol_book2 extends $.$mol_book2 {
         pages_deep(): $mol_view[];
         title(): string;
         menu_title(): string;
         sub(): $mol_view[];
         bring(): void;
-    }
-}
-
-declare namespace $ {
-}
-
-declare namespace $ {
-
-	export class $mol_hotkey extends $mol_plugin {
-		keydown( next?: any ): any
-		event( ): ({ 
-			keydown( next?: ReturnType< $mol_hotkey['keydown'] > ): ReturnType< $mol_hotkey['keydown'] >,
-		})  & ReturnType< $mol_plugin['event'] >
-		key( ): Record<string, any>
-		mod_ctrl( ): boolean
-		mod_alt( ): boolean
-		mod_shift( ): boolean
-	}
-	
-}
-
-//# sourceMappingURL=hotkey.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $mol_hotkey extends $.$mol_hotkey {
-        key(): { [key in keyof typeof $mol_keyboard_code]?: (event: KeyboardEvent) => void; };
-        keydown(event?: KeyboardEvent): void;
-    }
-}
-
-declare namespace $ {
-
-	type $mol_hotkey__mod_ctrl_mol_string_1 = $mol_type_enforce<
-		ReturnType< $mol_string['submit_with_ctrl'] >
-		,
-		ReturnType< $mol_hotkey['mod_ctrl'] >
-	>
-	type $mol_hotkey__key_mol_string_2 = $mol_type_enforce<
-		({ 
-			enter( next?: ReturnType< $mol_string['submit'] > ): ReturnType< $mol_string['submit'] >,
-		}) 
-		,
-		ReturnType< $mol_hotkey['key'] >
-	>
-	export class $mol_string extends $mol_view {
-		selection_watcher( ): any
-		error_report( ): any
-		disabled( ): boolean
-		value( next?: string ): string
-		value_changed( next?: ReturnType< $mol_string['value'] > ): ReturnType< $mol_string['value'] >
-		hint( ): string
-		hint_visible( ): ReturnType< $mol_string['hint'] >
-		spellcheck( ): boolean
-		autocomplete_native( ): string
-		selection_end( ): number
-		selection_start( ): number
-		keyboard( ): string
-		enter( ): string
-		length_max( ): number
-		type( next?: string ): string
-		event_change( next?: any ): any
-		submit_with_ctrl( ): boolean
-		submit( next?: any ): any
-		Submit( ): $mol_hotkey
-		dom_name( ): string
-		enabled( ): boolean
-		minimal_height( ): number
-		autocomplete( ): boolean
-		selection( next?: readonly(number)[] ): readonly(number)[]
-		auto( ): readonly(any)[]
-		field( ): ({ 
-			'disabled': ReturnType< $mol_string['disabled'] >,
-			'value': ReturnType< $mol_string['value_changed'] >,
-			'placeholder': ReturnType< $mol_string['hint_visible'] >,
-			'spellcheck': ReturnType< $mol_string['spellcheck'] >,
-			'autocomplete': ReturnType< $mol_string['autocomplete_native'] >,
-			'selectionEnd': ReturnType< $mol_string['selection_end'] >,
-			'selectionStart': ReturnType< $mol_string['selection_start'] >,
-			'inputMode': ReturnType< $mol_string['keyboard'] >,
-			'enterkeyhint': ReturnType< $mol_string['enter'] >,
-		})  & ReturnType< $mol_view['field'] >
-		attr( ): ({ 
-			'maxlength': ReturnType< $mol_string['length_max'] >,
-			'type': ReturnType< $mol_string['type'] >,
-		})  & ReturnType< $mol_view['attr'] >
-		event( ): ({ 
-			input( next?: ReturnType< $mol_string['event_change'] > ): ReturnType< $mol_string['event_change'] >,
-		})  & ReturnType< $mol_view['event'] >
-		plugins( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=string.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $mol_string extends $.$mol_string {
-        event_change(next?: Event): void;
-        error_report(): void;
-        hint_visible(): string;
-        disabled(): boolean;
-        autocomplete_native(): "on" | "off";
-        selection_watcher(): $mol_dom_listener;
-        selection_change(event: Event): void;
-        selection_start(): number;
-        selection_end(): number;
     }
 }
 
@@ -4273,6 +6187,10 @@ declare namespace $ {
 
 //# sourceMappingURL=textarea.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * An input field for entering multiline text.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_textarea_demo
+     */
     class $mol_textarea extends $.$mol_textarea {
         indent_inc(): void;
         indent_dec(): void;
@@ -4306,6 +6224,7 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /** Position in any resource. */
     class $mol_span extends $mol_object2 {
         readonly uri: string;
         readonly source: string;
@@ -4313,9 +6232,13 @@ declare namespace $ {
         readonly col: number;
         readonly length: number;
         constructor(uri: string, source: string, row: number, col: number, length: number);
+        /** Span for begin of unknown resource */
         static unknown: $mol_span;
+        /** Makes new span for begin of resource. */
         static begin(uri: string, source?: string): $mol_span;
+        /** Makes new span for end of resource. */
         static end(uri: string, source: string): $mol_span;
+        /** Makes new span for entire resource. */
         static entire(uri: string, source: string): $mol_span;
         toString(): string;
         toJSON(): {
@@ -4324,14 +6247,19 @@ declare namespace $ {
             col: number;
             length: number;
         };
+        /** Makes new error for this span. */
         error(message: string, Class?: ErrorConstructor): Error;
+        /** Makes new span for same uri. */
         span(row: number, col: number, length: number): $mol_span;
+        /** Makes new span after end of this. */
         after(length?: number): $mol_span;
+        /** Makes new span between begin and end. */
         slice(begin: number, end?: number): $mol_span;
     }
 }
 
 declare namespace $ {
+    /** Syntax error with cordinates and source line snippet. */
     class $mol_error_syntax extends SyntaxError {
         reason: string;
         line: string;
@@ -4341,45 +6269,84 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /** Parses tree format from string. */
     function $mol_tree2_from_string(this: $, str: string, uri?: string): $mol_tree2;
 }
 
 declare namespace $ {
+    /** Serializes tree to string in tree format. */
     function $mol_tree2_to_string(this: $, tree: $mol_tree2): string;
 }
 
 declare namespace $ {
+    /** Path by types in tree. */
     type $mol_tree2_path = Array<string | number | null>;
+    /** Hask tool for processing node. */
     type $mol_tree2_hack<Context> = (input: $mol_tree2, belt: $mol_tree2_belt<Context>, context: Context) => readonly $mol_tree2[];
+    /** Collection of hask tools for processing tree. */
     type $mol_tree2_belt<Context> = Record<string, $mol_tree2_hack<Context>>;
+    /**
+     * Abstract Syntax Tree with human readable serialization.
+     * Avoid direct instantiation. Use static factories instead.
+     * @see https://github.com/nin-jin/tree.d
+     */
     class $mol_tree2 extends Object {
+        /** Type of structural node, `value` should be empty */
         readonly type: string;
+        /** Content of data node, `type` should be empty */
         readonly value: string;
+        /** Child nodes */
         readonly kids: readonly $mol_tree2[];
+        /** Position in most far source resource */
         readonly span: $mol_span;
-        constructor(type: string, value: string, kids: readonly $mol_tree2[], span: $mol_span);
+        constructor(
+        /** Type of structural node, `value` should be empty */
+        type: string, 
+        /** Content of data node, `type` should be empty */
+        value: string, 
+        /** Child nodes */
+        kids: readonly $mol_tree2[], 
+        /** Position in most far source resource */
+        span: $mol_span);
+        /** Makes collection node. */
         static list(kids: readonly $mol_tree2[], span?: $mol_span): $mol_tree2;
+        /** Makes new derived collection node. */
         list(kids: readonly $mol_tree2[]): $mol_tree2;
+        /** Makes data node for any string. */
         static data(value: string, kids?: readonly $mol_tree2[], span?: $mol_span): $mol_tree2;
+        /** Makes new derived data node. */
         data(value: string, kids?: readonly $mol_tree2[]): $mol_tree2;
+        /** Makes struct node. */
         static struct(type: string, kids?: readonly $mol_tree2[], span?: $mol_span): $mol_tree2;
+        /** Makes new derived structural node. */
         struct(type: string, kids?: readonly $mol_tree2[]): $mol_tree2;
+        /** Makes new derived node with different kids id defined. */
         clone(kids: readonly $mol_tree2[], span?: $mol_span): $mol_tree2;
+        /** Returns multiline text content. */
         text(): string;
+        /** Parses tree format. */
+        /** @deprecated Use $mol_tree2_from_string */
         static fromString(str: string, uri?: string): $mol_tree2;
+        /** Serializes to tree format. */
         toString(): string;
+        /** Makes new tree with node overrided by path. */
         insert(value: $mol_tree2 | null, ...path: $mol_tree2_path): $mol_tree2;
+        /** Makes new tree with node overrided by path. */
         update(value: readonly $mol_tree2[], ...path: $mol_tree2_path): readonly $mol_tree2[];
+        /** Query nodes by path. */
         select(...path: $mol_tree2_path): $mol_tree2;
+        /** Filter kids by path or value. */
         filter(path: string[], value?: string): $mol_tree2;
         hack_self<Context extends {
             span?: $mol_span;
             [key: string]: unknown;
         } = {}>(belt: $mol_tree2_belt<Context>, context?: Context): readonly $mol_tree2[];
+        /** Transform tree through context with transformers */
         hack<Context extends {
             span?: $mol_span;
             [key: string]: unknown;
         } = {}>(belt: $mol_tree2_belt<Context>, context?: Context): $mol_tree2[];
+        /** Makes Error with node coordinates. */
         error(message: string, Class?: ErrorConstructor): Error;
     }
     class $mol_tree2_empty extends $mol_tree2 {
@@ -4434,215 +6401,6 @@ declare namespace $ {
 }
 
 //# sourceMappingURL=outline.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $mol_ghost extends $mol_view {
-		Sub( ): $mol_view
-	}
-	
-}
-
-//# sourceMappingURL=ghost.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $mol_ghost extends $.$mol_ghost {
-        dom_node_external(next?: Element): Element;
-        dom_node_actual(): Element;
-        dom_tree(): Element;
-        title(): string;
-        minimal_width(): number;
-        minimal_height(): number;
-    }
-}
-
-declare namespace $ {
-
-	export class $mol_follower extends $mol_ghost {
-		transform( ): string
-		Anchor( ): $mol_view
-		align( ): readonly(number)[]
-		offset( ): readonly(number)[]
-		style( ): ({ 
-			'transform': ReturnType< $mol_follower['transform'] >,
-		})  & ReturnType< $mol_ghost['style'] >
-	}
-	
-}
-
-//# sourceMappingURL=follower.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $mol_follower extends $.$mol_follower {
-        pos(): {
-            left: number;
-            top: number;
-        } | null;
-        transform(): string;
-    }
-}
-
-declare namespace $ {
-}
-
-declare namespace $ {
-
-	type $mol_pop_bubble__content_mol_pop_1 = $mol_type_enforce<
-		ReturnType< $mol_pop['bubble_content'] >
-		,
-		ReturnType< $mol_pop_bubble['content'] >
-	>
-	type $mol_pop_bubble__height_max_mol_pop_2 = $mol_type_enforce<
-		ReturnType< $mol_pop['height_max'] >
-		,
-		ReturnType< $mol_pop_bubble['height_max'] >
-	>
-	type $mol_follower__offset_mol_pop_3 = $mol_type_enforce<
-		ReturnType< $mol_pop['bubble_offset'] >
-		,
-		ReturnType< $mol_follower['offset'] >
-	>
-	type $mol_follower__align_mol_pop_4 = $mol_type_enforce<
-		ReturnType< $mol_pop['bubble_align'] >
-		,
-		ReturnType< $mol_follower['align'] >
-	>
-	type $mol_follower__Anchor_mol_pop_5 = $mol_type_enforce<
-		ReturnType< $mol_pop['Anchor'] >
-		,
-		ReturnType< $mol_follower['Anchor'] >
-	>
-	type $mol_follower__Sub_mol_pop_6 = $mol_type_enforce<
-		ReturnType< $mol_pop['Bubble'] >
-		,
-		ReturnType< $mol_follower['Sub'] >
-	>
-	export class $mol_pop extends $mol_view {
-		bubble( ): any
-		Anchor( ): any
-		bubble_offset( ): readonly(number)[]
-		bubble_align( ): readonly(number)[]
-		bubble_content( ): readonly($mol_view_content)[]
-		height_max( ): number
-		Bubble( ): $mol_pop_bubble
-		Follower( ): $mol_follower
-		showed( next?: boolean ): boolean
-		align_vert( ): string
-		align_hor( ): string
-		align( ): string
-		prefer( ): string
-		auto( ): readonly(any)[]
-		sub( ): readonly(any)[]
-		sub_visible( ): readonly(any)[]
-	}
-	
-	export class $mol_pop_bubble extends $mol_view {
-		content( ): readonly($mol_view_content)[]
-		height_max( ): number
-		sub( ): ReturnType< $mol_pop_bubble['content'] >
-		style( ): ({ 
-			'maxHeight': ReturnType< $mol_pop_bubble['height_max'] >,
-		})  & ReturnType< $mol_view['style'] >
-		attr( ): ({ 
-			'tabindex': number,
-			'popover': string,
-		})  & ReturnType< $mol_view['attr'] >
-	}
-	
-}
-
-//# sourceMappingURL=pop.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $mol_pop extends $.$mol_pop {
-        showed(next?: boolean): boolean;
-        sub_visible(): any[];
-        height_max(): number;
-        align(): string;
-        align_vert(): "suspense" | "top" | "bottom";
-        align_hor(): "suspense" | "left" | "right";
-        bubble_offset(): number[];
-        bubble_align(): number[];
-        bubble(): void;
-    }
-}
-
-declare namespace $ {
-}
-
-declare namespace $ {
-
-	type $mol_check__minimal_width_mol_pick_1 = $mol_type_enforce<
-		number
-		,
-		ReturnType< $mol_check['minimal_width'] >
-	>
-	type $mol_check__minimal_height_mol_pick_2 = $mol_type_enforce<
-		number
-		,
-		ReturnType< $mol_check['minimal_height'] >
-	>
-	type $mol_check__enabled_mol_pick_3 = $mol_type_enforce<
-		ReturnType< $mol_pick['trigger_enabled'] >
-		,
-		ReturnType< $mol_check['enabled'] >
-	>
-	type $mol_check__checked_mol_pick_4 = $mol_type_enforce<
-		ReturnType< $mol_pick['showed'] >
-		,
-		ReturnType< $mol_check['checked'] >
-	>
-	type $mol_check__clicks_mol_pick_5 = $mol_type_enforce<
-		ReturnType< $mol_pick['clicks'] >
-		,
-		ReturnType< $mol_check['clicks'] >
-	>
-	type $mol_check__sub_mol_pick_6 = $mol_type_enforce<
-		ReturnType< $mol_pick['trigger_content'] >
-		,
-		ReturnType< $mol_check['sub'] >
-	>
-	type $mol_check__hint_mol_pick_7 = $mol_type_enforce<
-		ReturnType< $mol_pick['hint'] >
-		,
-		ReturnType< $mol_check['hint'] >
-	>
-	export class $mol_pick extends $mol_pop {
-		keydown( next?: any ): any
-		trigger_enabled( ): boolean
-		clicks( next?: any ): any
-		trigger_content( ): readonly($mol_view_content)[]
-		hint( ): string
-		Trigger( ): $mol_check
-		event( ): ({ 
-			keydown( next?: ReturnType< $mol_pick['keydown'] > ): ReturnType< $mol_pick['keydown'] >,
-		})  & ReturnType< $mol_pop['event'] >
-		Anchor( ): ReturnType< $mol_pick['Trigger'] >
-	}
-	
-}
-
-//# sourceMappingURL=pick.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $mol_pick extends $.$mol_pick {
-        keydown(event: KeyboardEvent): void;
-    }
-}
-
-declare namespace $ {
-}
-
-declare namespace $.$$ {
-    class $hyoo_tree_edit extends $.$hyoo_tree_edit {
-        value(next?: $mol_tree2): $mol_tree2;
-        sub(): $.$mol_list[];
-        item_row(path: number[]): ($mol_button_minor | $.$mol_pick | $mol_string_button)[];
-        item_kind(path: number[], next?: boolean): boolean;
-        item_type(path: number[], next?: string): string;
-        item_value(path: number[], next?: string): string;
-        item_delete_self(path: number[], event?: Event): void;
-        item_delete_tree(path: number[], event?: Event): void;
-        item_born(path: number[], event?: Event): void;
-        list(path: number[]): $.$mol_list[];
-    }
-}
-
 declare namespace $ {
 
 	type $mol_string_button__hint_hyoo_tree_edit_1 = $mol_type_enforce<
@@ -4807,6 +6565,21 @@ declare namespace $ {
 
 //# sourceMappingURL=edit.view.tree.d.ts.map
 declare namespace $.$$ {
+    class $hyoo_tree_edit extends $.$hyoo_tree_edit {
+        value(next?: $mol_tree2): $mol_tree2;
+        sub(): $.$mol_list[];
+        item_row(path: number[]): ($mol_button_minor | $.$mol_pick | $mol_string_button)[];
+        item_kind(path: number[], next?: boolean): boolean;
+        item_type(path: number[], next?: string): string;
+        item_value(path: number[], next?: string): string;
+        item_delete_self(path: number[], event?: Event): void;
+        item_delete_tree(path: number[], event?: Event): void;
+        item_born(path: number[], event?: Event): void;
+        list(path: number[]): $.$mol_list[];
+    }
+}
+
+declare namespace $.$$ {
 }
 
 declare namespace $ {
@@ -4821,10 +6594,10 @@ declare namespace $ {
 		,
 		ReturnType< $eve_text['colors'] >
 	>
-	type $eve_text__text_variant_eve_button_3 = $mol_type_enforce<
-		string
+	type $eve_text__text_role_eve_button_3 = $mol_type_enforce<
+		ReturnType< $eve_button['label_text_role'] >
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
 	type $eve_text__content_eve_button_4 = $mol_type_enforce<
 		ReturnType< $eve_button['label'] >
@@ -4837,6 +6610,7 @@ declare namespace $ {
 		ReturnType< $mol_speck['value'] >
 	>
 	export class $eve_button extends $eve_flex {
+		label_text_role( ): string
 		label( ): string
 		Label( ): $eve_text
 		event_activate( next?: any ): any
@@ -4878,6 +6652,10 @@ declare namespace $ {
 
 //# sourceMappingURL=button.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Simple button.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_button_demo
+     */
     class $eve_button extends $.$eve_button {
         disabled(): boolean;
         event_activate(next: Event): void;
@@ -4892,18 +6670,14 @@ declare namespace $.$$ {
 declare namespace $.$$ {
 }
 
-declare namespace $.$$ {
-    const $eve_selection_attr = "[eve_selected]";
-}
-
 declare namespace $ {
 
 	export class $eve_tab extends $eve_button {
 		tab_colors( ): string
 		selected( next?: boolean ): boolean
 		aria_checked( ): string
-		size( ): any
-		variant( ): string
+		size( next?: any ): any
+		variant( next?: string ): string
 		colors( ): ReturnType< $eve_tab['tab_colors'] >
 		attr( ): ({ 
 			'eve_selected': ReturnType< $eve_tab['selected'] >,
@@ -4917,6 +6691,17 @@ declare namespace $ {
 
 //# sourceMappingURL=tab.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Eve Tab component - single tab button
+     *
+     * Similar to radio but for tab navigation
+     * Uses eve_button with dynamic variant switching
+     *
+     * - Unchecked: ghost variant (invisible)
+     * - Checked: soft/solid variant (visible)
+     *
+     * For tab group use $eve_tab_group
+     */
     class $eve_tab extends $.$eve_tab {
         tab_colors(): $eve_surface_color;
         aria_checked(): string;
@@ -4928,7 +6713,150 @@ declare namespace $.$$ {
 
 declare namespace $ {
 
-	export class $eve_selection_single extends $eve_surface {
+	export class $eve_collection extends $eve_surface {
+		option_ids( ): readonly(string)[]
+		option_key( id: any): string
+		option_disabled( id: any): boolean
+		option_aria_disabled( id: any): boolean
+		option_typeahead( id: any): string
+		option_row( id: any): string
+		option_dom_id( id: any): string
+		option_index( id: any): number
+		option_first( ): string
+		option_last( ): string
+		option_navigable( id: any): boolean
+		option_activatable( id: any): boolean
+	}
+	
+}
+
+//# sourceMappingURL=collection.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Item registry core (Ariakit Collection / Reka Collection).
+     *
+     * Every list-like widget is a registry of items: keys (`option_key*`) resolved
+     * to `option_ids()` in DOM order (in $mol DOM order is the order of rendered
+     * rows, so the registry order is the single source of truth). Items carry two
+     * forms of disabled (see decisions/ariakit §5), typeahead text and 2D row key.
+     */
+    class $eve_collection extends $.$eve_collection {
+        /** Stable public key of the item, defaults to its id. */
+        option_key(id: string): string;
+        /** Text used by typeahead search of `$eve_composite`. Defaults to the key. */
+        option_typeahead(id: string): string;
+        /** Row key for 2D navigation (empty string for plain 1D lists). */
+        option_row(id: string): string;
+        /** DOM id of the item node, used by `aria-activedescendant` and focus lookup. */
+        option_dom_id(id: string): string;
+        /** DOM order position of the item (-1 when unknown). */
+        option_index(id: string): number;
+        /** First / last item of the registry in DOM order. */
+        option_first(): string;
+        option_last(): string;
+        /**
+         * Participates in arrow navigation.
+         * Native `disabled` items are skipped, `aria-disabled` ones keep focus.
+         */
+        option_navigable(id: string): boolean;
+        /** Can be chosen / activated: blocked in both disabled forms. */
+        option_activatable(id: string): boolean;
+    }
+}
+
+declare namespace $ {
+
+	export class $eve_composite extends $eve_collection {
+		aria_role( ): string
+		tab_index( ): number
+		activedescendant( ): string | null
+		aria_orientation( ): string | null
+		event_key( next?: any ): any
+		active_id( next?: string ): string
+		focus_select( next?: boolean ): boolean
+		virtual_focus( next?: boolean ): boolean
+		orientation( next?: string ): string
+		cycle( next?: boolean ): boolean
+		page_size( next?: number ): number
+		typeahead_delay( next?: number ): number
+		option_tab_index( id: any): number
+		option_active( id: any): boolean
+		option_select( id: any, next?: any ): any
+		attr( ): ({ 
+			'role': ReturnType< $eve_composite['aria_role'] >,
+			'tabindex': ReturnType< $eve_composite['tab_index'] >,
+			'aria-activedescendant': ReturnType< $eve_composite['activedescendant'] >,
+			'aria-orientation': ReturnType< $eve_composite['aria_orientation'] >,
+		})  & ReturnType< $eve_collection['attr'] >
+		event( ): ({ 
+			keydown( next?: ReturnType< $eve_composite['event_key'] > ): ReturnType< $eve_composite['event_key'] >,
+		})  & ReturnType< $eve_collection['event'] >
+	}
+	
+}
+
+//# sourceMappingURL=composite.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Composite core (Ariakit Composite / Reka RovingFocus + useTypeahead).
+     *
+     * One tab stop per widget: `active_id?` marks the roving item
+     * (`option_tab_index*` gives `0` to it and `-1` to everyone else), arrows /
+     * Home / End / PageUp / PageDown / typeahead move it, `disabled` items are
+     * skipped while `aria-disabled` ones keep focus (decisions/ariakit §5).
+     * `virtual_focus?` keeps DOM focus on the container and drives
+     * `aria-activedescendant` instead. `focus_select?` makes the choice follow
+     * the focus through the `option_select*?event` channel.
+     */
+    class $eve_composite extends $.$eve_composite {
+        active_id(next?: string): string;
+        option_tab_index(id: string): number;
+        option_active(id: string): boolean;
+        activedescendant(): string | null;
+        tab_index(): 0 | -1;
+        aria_orientation(): string | null;
+        protected horizontal(): boolean;
+        protected vertical(): boolean;
+        /** 2D mode: rows defined and orthogonal moves enabled. */
+        protected grid(): boolean;
+        /** Next / previous navigable id in DOM order, cycling when `cycle?` is on. */
+        scan_id(from: string, step: number, pool?: readonly string[]): string;
+        first_id(): string;
+        last_id(): string;
+        /** PageUp / PageDown: `page_size?` navigable items at once. */
+        page_id(step: number): string;
+        left_id(): string;
+        right_id(): string;
+        up_id(): string;
+        down_id(): string;
+        row_pool(row: string): string[];
+        /** 2D move between rows keeping the column position (Ariakit `rowId`). */
+        row_step_id(step: number): string;
+        row_ids(): string[];
+        /** Nearest navigable item of the row to the requested column. */
+        nearest_id(pool: string[], column: number): string;
+        protected typeahead_chars: string;
+        protected typeahead_time: number;
+        typeahead_reset(): void;
+        /** Buffered query: repeated same letter cycles instead of growing the buffer. */
+        typeahead_push(char: string): string;
+        typeahead_id(query: string): string;
+        event_key(event?: Event): void;
+        protected char_of(key: KeyboardEvent): string;
+        protected move_via(id: string, event: Event): void;
+        /**
+         * Focus transfer: `active_id?` + roving tabindex, optional choice follow
+         * and real focus (skipped in `virtual_focus?` mode).
+         */
+        move(id: string, event?: Event): string;
+        /** Widgets may redirect the real DOM focus to their item nodes. */
+        focus_option(id: string): void;
+    }
+}
+
+declare namespace $ {
+
+	export class $eve_selection_single extends $eve_collection {
 		options( ): Record<string, any>
 		value( next?: string ): string
 		option_ids( ): readonly(string)[]
@@ -4942,6 +6870,9 @@ declare namespace $ {
 
 //# sourceMappingURL=single.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Abstract base class for single-selection option groups.
+     */
     class $eve_selection_single extends $.$eve_selection_single {
         options(): Record<string, string>;
         value(next?: string): string;
@@ -4949,6 +6880,7 @@ declare namespace $.$$ {
         option_value(id: string): string;
         option_label(id: string): string;
         option_selected(id: string): boolean;
+        option_typeahead(id: string): string;
         option_click(id: string, event?: Event): Event | null;
     }
 }
@@ -5352,357 +7284,6 @@ declare namespace $.$$ {
 
 declare namespace $ {
 
-	export class $mol_nav extends $mol_plugin {
-		event_key( next?: any ): any
-		cycle( next?: boolean ): boolean
-		mod_ctrl( ): boolean
-		mod_shift( ): boolean
-		mod_alt( ): boolean
-		keys_x( next?: readonly(any)[] ): readonly(any)[]
-		keys_y( next?: readonly(any)[] ): readonly(any)[]
-		current_x( next?: any ): any
-		current_y( next?: any ): any
-		event_up( next?: any ): any
-		event_down( next?: any ): any
-		event_left( next?: any ): any
-		event_right( next?: any ): any
-		event( ): ({ 
-			keydown( next?: ReturnType< $mol_nav['event_key'] > ): ReturnType< $mol_nav['event_key'] >,
-		})  & ReturnType< $mol_plugin['event'] >
-	}
-	
-}
-
-//# sourceMappingURL=nav.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $mol_nav extends $.$mol_nav {
-        event_key(event?: KeyboardEvent): undefined;
-        event_up(event?: KeyboardEvent): undefined;
-        event_down(event?: KeyboardEvent): undefined;
-        event_left(event?: KeyboardEvent): undefined;
-        event_right(event?: KeyboardEvent): undefined;
-        index_y(): number | null;
-        index_x(): number | null;
-    }
-}
-
-declare namespace $ {
-
-	export class $mol_icon_close extends $mol_icon {
-		path( ): string
-	}
-	
-}
-
-//# sourceMappingURL=close.view.tree.d.ts.map
-declare namespace $ {
-
-	type $mol_hotkey__key_mol_search_1 = $mol_type_enforce<
-		({ 
-			escape( next?: ReturnType< $mol_search['clear'] > ): ReturnType< $mol_search['clear'] >,
-		}) 
-		,
-		ReturnType< $mol_hotkey['key'] >
-	>
-	type $mol_nav__keys_y_mol_search_2 = $mol_type_enforce<
-		ReturnType< $mol_search['nav_components'] >
-		,
-		ReturnType< $mol_nav['keys_y'] >
-	>
-	type $mol_nav__current_y_mol_search_3 = $mol_type_enforce<
-		ReturnType< $mol_search['nav_focused'] >
-		,
-		ReturnType< $mol_nav['current_y'] >
-	>
-	type $mol_string__value_mol_search_4 = $mol_type_enforce<
-		ReturnType< $mol_search['query'] >
-		,
-		ReturnType< $mol_string['value'] >
-	>
-	type $mol_string__hint_mol_search_5 = $mol_type_enforce<
-		ReturnType< $mol_search['hint'] >
-		,
-		ReturnType< $mol_string['hint'] >
-	>
-	type $mol_string__submit_mol_search_6 = $mol_type_enforce<
-		ReturnType< $mol_search['submit'] >
-		,
-		ReturnType< $mol_string['submit'] >
-	>
-	type $mol_string__enabled_mol_search_7 = $mol_type_enforce<
-		ReturnType< $mol_search['enabled'] >
-		,
-		ReturnType< $mol_string['enabled'] >
-	>
-	type $mol_string__keyboard_mol_search_8 = $mol_type_enforce<
-		ReturnType< $mol_search['keyboard'] >
-		,
-		ReturnType< $mol_string['keyboard'] >
-	>
-	type $mol_string__enter_mol_search_9 = $mol_type_enforce<
-		ReturnType< $mol_search['enter'] >
-		,
-		ReturnType< $mol_string['enter'] >
-	>
-	type $mol_button_minor__hint_mol_search_10 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $mol_button_minor['hint'] >
-	>
-	type $mol_button_minor__enabled_mol_search_11 = $mol_type_enforce<
-		ReturnType< $mol_search['enabled'] >
-		,
-		ReturnType< $mol_button_minor['enabled'] >
-	>
-	type $mol_button_minor__click_mol_search_12 = $mol_type_enforce<
-		ReturnType< $mol_search['clear'] >
-		,
-		ReturnType< $mol_button_minor['click'] >
-	>
-	type $mol_button_minor__sub_mol_search_13 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $mol_button_minor['sub'] >
-	>
-	type $mol_list__rows_mol_search_14 = $mol_type_enforce<
-		ReturnType< $mol_search['menu_items'] >
-		,
-		ReturnType< $mol_list['rows'] >
-	>
-	type $mol_scroll__sub_mol_search_15 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $mol_scroll['sub'] >
-	>
-	type $mol_dimmer__haystack_mol_search_16 = $mol_type_enforce<
-		ReturnType< $mol_search['suggest_label'] >
-		,
-		ReturnType< $mol_dimmer['haystack'] >
-	>
-	type $mol_dimmer__needle_mol_search_17 = $mol_type_enforce<
-		ReturnType< $mol_search['query'] >
-		,
-		ReturnType< $mol_dimmer['needle'] >
-	>
-	type $mol_search_plugins__18 = $mol_type_enforce<
-		ReturnType< $mol_pop['plugins'] >[number]
-		,
-		$mol_plugin
-	>
-	type $mol_view__sub_mol_search_19 = $mol_type_enforce<
-		ReturnType< $mol_search['anchor_content'] >
-		,
-		ReturnType< $mol_view['sub'] >
-	>
-	type $mol_button_minor__click_mol_search_20 = $mol_type_enforce<
-		ReturnType< $mol_search['suggest_select'] >
-		,
-		ReturnType< $mol_button_minor['click'] >
-	>
-	type $mol_button_minor__sub_mol_search_21 = $mol_type_enforce<
-		ReturnType< $mol_search['suggest_content'] >
-		,
-		ReturnType< $mol_button_minor['sub'] >
-	>
-	export class $mol_search extends $mol_pop {
-		clear( next?: any ): any
-		Hotkey( ): $mol_hotkey
-		nav_components( ): readonly($mol_view)[]
-		nav_focused( next?: any ): any
-		Nav( ): $mol_nav
-		suggests_showed( next?: boolean ): boolean
-		query( next?: string ): string
-		hint( ): string
-		submit( next?: any ): any
-		enabled( ): boolean
-		keyboard( ): string
-		enter( ): string
-		bring( ): ReturnType< ReturnType< $mol_search['Query'] >['bring'] >
-		Query( ): $mol_string
-		Clear_icon( ): $mol_icon_close
-		Clear( ): $mol_button_minor
-		anchor_content( ): readonly(any)[]
-		menu_items( ): readonly($mol_view)[]
-		Menu( ): $mol_list
-		Bubble_pane( ): $mol_scroll
-		suggest_select( id: any, next?: any ): any
-		suggest_label( id: any): string
-		Suggest_label( id: any): $mol_dimmer
-		suggest_content( id: any): readonly($mol_view_content)[]
-		suggests( ): readonly(string)[]
-		plugins( ): readonly($mol_plugin)[]
-		showed( next?: ReturnType< $mol_search['suggests_showed'] > ): ReturnType< $mol_search['suggests_showed'] >
-		align_hor( ): string
-		Anchor( ): $mol_view
-		bubble_content( ): readonly($mol_view_content)[]
-		Suggest( id: any): $mol_button_minor
-	}
-	
-}
-
-//# sourceMappingURL=search.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $mol_search extends $.$mol_search {
-        anchor_content(): ($mol_button_minor | $.$mol_string)[];
-        suggests_showed(next?: boolean): boolean;
-        suggest_selected(next?: string): void;
-        nav_components(): ($mol_button_minor | $.$mol_string)[];
-        nav_focused(component?: $mol_view): $mol_view | $.$mol_string | null;
-        suggest_label(key: string): string;
-        menu_items(): $mol_button_minor[];
-        suggest_select(id: string, event?: MouseEvent): void;
-        clear(event?: Event): void;
-    }
-}
-
-declare namespace $ {
-}
-
-declare namespace $ {
-
-	export class $mol_icon_dots_vertical extends $mol_icon {
-		path( ): string
-	}
-	
-}
-
-//# sourceMappingURL=vertical.view.tree.d.ts.map
-declare namespace $ {
-    function $mol_match_text<Variant>(query: string, values: (variant: Variant) => readonly string[]): (variant: Variant) => boolean;
-}
-
-declare namespace $ {
-
-	type $mol_dimmer__haystack_mol_select_1 = $mol_type_enforce<
-		ReturnType< $mol_select['option_label'] >
-		,
-		ReturnType< $mol_dimmer['haystack'] >
-	>
-	type $mol_dimmer__needle_mol_select_2 = $mol_type_enforce<
-		ReturnType< $mol_select['filter_pattern'] >
-		,
-		ReturnType< $mol_dimmer['needle'] >
-	>
-	type $mol_nav__keys_y_mol_select_3 = $mol_type_enforce<
-		ReturnType< $mol_select['nav_components'] >
-		,
-		ReturnType< $mol_nav['keys_y'] >
-	>
-	type $mol_nav__current_y_mol_select_4 = $mol_type_enforce<
-		ReturnType< $mol_select['option_focused'] >
-		,
-		ReturnType< $mol_nav['current_y'] >
-	>
-	type $mol_nav__cycle_mol_select_5 = $mol_type_enforce<
-		ReturnType< $mol_select['nav_cycle'] >
-		,
-		ReturnType< $mol_nav['cycle'] >
-	>
-	type $mol_list__rows_mol_select_6 = $mol_type_enforce<
-		ReturnType< $mol_select['menu_content'] >
-		,
-		ReturnType< $mol_list['rows'] >
-	>
-	type $mol_scroll__sub_mol_select_7 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $mol_scroll['sub'] >
-	>
-	type $mol_button_minor__enabled_mol_select_8 = $mol_type_enforce<
-		ReturnType< $mol_select['enabled'] >
-		,
-		ReturnType< $mol_button_minor['enabled'] >
-	>
-	type $mol_button_minor__event_click_mol_select_9 = $mol_type_enforce<
-		ReturnType< $mol_select['event_select'] >
-		,
-		ReturnType< $mol_button_minor['event_click'] >
-	>
-	type $mol_button_minor__sub_mol_select_10 = $mol_type_enforce<
-		ReturnType< $mol_select['option_content'] >
-		,
-		ReturnType< $mol_button_minor['sub'] >
-	>
-	type $mol_view__sub_mol_select_11 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $mol_view['sub'] >
-	>
-	type $mol_search__query_mol_select_12 = $mol_type_enforce<
-		ReturnType< $mol_select['filter_pattern'] >
-		,
-		ReturnType< $mol_search['query'] >
-	>
-	type $mol_search__hint_mol_select_13 = $mol_type_enforce<
-		ReturnType< $mol_select['filter_hint'] >
-		,
-		ReturnType< $mol_search['hint'] >
-	>
-	type $mol_search__submit_mol_select_14 = $mol_type_enforce<
-		ReturnType< $mol_select['submit'] >
-		,
-		ReturnType< $mol_search['submit'] >
-	>
-	type $mol_search__enabled_mol_select_15 = $mol_type_enforce<
-		ReturnType< $mol_select['enabled'] >
-		,
-		ReturnType< $mol_search['enabled'] >
-	>
-	export class $mol_select extends $mol_pick {
-		enabled( ): boolean
-		event_select( id: any, next?: any ): any
-		option_label( id: any): string
-		filter_pattern( next?: string ): string
-		Option_label( id: any): $mol_dimmer
-		option_content( id: any): readonly(any)[]
-		no_options_message( ): string
-		nav_components( ): readonly($mol_view)[]
-		option_focused( next?: any ): any
-		nav_cycle( next?: boolean ): boolean
-		Nav( ): $mol_nav
-		menu_content( ): readonly($mol_view)[]
-		Menu( ): $mol_list
-		Bubble_pane( ): $mol_scroll
-		filter_hint( ): string
-		submit( next?: any ): any
-		dictionary( next?: Record<string, any> ): Record<string, any>
-		options( ): readonly(string)[]
-		value( next?: string ): string
-		option_label_default( ): string
-		Option_row( id: any): $mol_button_minor
-		No_options( ): $mol_view
-		plugins( ): readonly(any)[]
-		hint( ): string
-		bubble_content( ): readonly(any)[]
-		Filter( ): $mol_search
-		Trigger_icon( ): $mol_icon_dots_vertical
-		trigger_enabled( ): ReturnType< $mol_select['enabled'] >
-	}
-	
-}
-
-//# sourceMappingURL=select.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $mol_select extends $.$mol_select {
-        filter_pattern(next?: string): string;
-        open(): void;
-        options(): readonly string[];
-        options_filtered(): readonly string[];
-        option_label(id: string): any;
-        option_rows(): $mol_button_minor[];
-        option_focused(component?: $mol_view): $mol_view | $.$mol_search | null;
-        event_select(id: string, event?: MouseEvent): void;
-        nav_components(): ($mol_button_minor | $.$mol_search)[];
-        trigger_content(): readonly $mol_view_content[];
-        menu_content(): $mol_view[];
-    }
-}
-
-declare namespace $ {
-}
-
-declare namespace $ {
-
 	type $mol_search__query_mol_book2_catalog_1 = $mol_type_enforce<
 		ReturnType< $mol_book2_catalog['menu_filter'] >
 		,
@@ -5831,10 +7412,14 @@ declare namespace $ {
 
 //# sourceMappingURL=catalog.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Variant of [mol_book2](../book2.view.ts) which draws menu in side bar on opens one of taken spreads.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_book2_catalog_demo
+     */
     class $mol_book2_catalog extends $.$mol_book2_catalog {
         spread_current(): any;
         pages(): any[];
-        auto(): void;
+        auto(): never[];
         spread_ids(): readonly string[];
         menu_body(): ($.$mol_list | $.$mol_search)[];
         menu_filter_enabled(): boolean;
@@ -5860,8 +7445,87 @@ declare namespace $.$$ {
 
 declare namespace $ {
 
+	export class $eve_menu_link extends $mol_link {
+		colors( next?: string ): string
+		size( next?: string ): string
+		selected( next?: any ): any
+	}
+	
+}
+
+//# sourceMappingURL=link.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Пункт меню навигации. Ссылка остаётся ссылкой (семантика, адрес и текущее
+     * состояние берутся от мол-овской части), но облик — поверхности Eve: покой и
+     * состояния роли читаются из токенов палитры, а не из мол-овских цветов.
+     */
+    class $eve_menu_link extends $.$eve_menu_link {
+        colors(next?: $eve_surface_color): $eve_surface_color;
+        size(next?: $eve_surface_size): $eve_surface_size;
+        /**
+         * Выбранный пункт меню: явный канал, иначе — ссылка, чей адрес совпал
+         * с состоянием страницы (текущий разворот каталога).
+         */
+        selected(next?: boolean | null): boolean | null;
+        attr(): {
+            eve_menu_link_color: "primary" | "secondary" | "tertiary" | "danger" | "warning" | "success" | "info" | "lowest" | "low" | "medium" | "high" | "highest";
+            eve_menu_link_size: "xs" | "s" | "m" | "l" | "xl";
+            eve_selected: boolean | null;
+            href: ReturnType<$.$mol_link["uri_unsafe"]>;
+            title: ReturnType<$.$mol_link["hint_safe"]>;
+            target: ReturnType<$.$mol_link["target"]>;
+            download: ReturnType<$.$mol_link["file_name"]>;
+            mol_link_current: ReturnType<$.$mol_link["current"]>;
+            rel: ReturnType<$.$mol_link["relation"]>;
+        };
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+
+	type $eve_page__title_eve_app_page_sb_catalog_1 = $mol_type_enforce<
+		ReturnType< $eve_app_page_sb_catalog['menu_title'] >
+		,
+		ReturnType< $eve_page['title'] >
+	>
+	type $eve_page__tools_eve_app_page_sb_catalog_2 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_page['tools'] >
+	>
+	type $eve_page__Head_eve_app_page_sb_catalog_3 = $mol_type_enforce<
+		any
+		,
+		ReturnType< $eve_page['Head'] >
+	>
+	type $eve_page__body_eve_app_page_sb_catalog_4 = $mol_type_enforce<
+		ReturnType< $eve_app_page_sb_catalog['menu_body'] >
+		,
+		ReturnType< $eve_page['body'] >
+	>
+	type $eve_page__foot_eve_app_page_sb_catalog_5 = $mol_type_enforce<
+		ReturnType< $eve_app_page_sb_catalog['menu_foot'] >
+		,
+		ReturnType< $eve_page['foot'] >
+	>
+	type $eve_menu_link__arg_eve_app_page_sb_catalog_6 = $mol_type_enforce<
+		ReturnType< $eve_app_page_sb_catalog['menu_link_arg'] >
+		,
+		ReturnType< $eve_menu_link['arg'] >
+	>
+	type $eve_menu_link__sub_eve_app_page_sb_catalog_7 = $mol_type_enforce<
+		ReturnType< $eve_app_page_sb_catalog['menu_link_content'] >
+		,
+		ReturnType< $eve_menu_link['sub'] >
+	>
 	export class $eve_app_page_sb_catalog extends $mol_book2_catalog {
 		Placeholder( ): any
+		Menu( ): $eve_page
+		Menu_link( id: any): $eve_menu_link
 	}
 	
 }
@@ -5892,72 +7556,22 @@ declare namespace $ {
 		,
 		ReturnType< $eve_app_page_sb_page['body'] >
 	>
-	type $eve_text__variant_eve_app_page_components_surface_5 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['variant'] >
-	>
-	type $eve_text__colors_eve_app_page_components_surface_6 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['colors'] >
-	>
-	type $eve_text__text_variant_eve_app_page_components_surface_7 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['text_variant'] >
-	>
-	type $eve_text__content_eve_app_page_components_surface_8 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['content'] >
-	>
-	type $mol_select__dictionary_eve_app_page_components_surface_9 = $mol_type_enforce<
-		ReturnType< $eve_app_page_components_surface['variants'] >
-		,
-		ReturnType< $mol_select['dictionary'] >
-	>
-	type $mol_select__value_eve_app_page_components_surface_10 = $mol_type_enforce<
-		ReturnType< $eve_app_page_components_surface['Variant_select_value'] >
-		,
-		ReturnType< $mol_select['value'] >
-	>
-	type $eve_surface__sub_eve_app_page_components_surface_11 = $mol_type_enforce<
-		ReturnType< $eve_app_page_components_surface['grid_cells'] >
-		,
-		ReturnType< $eve_surface['sub'] >
-	>
-	type $eve_flex__align_items_eve_app_page_components_surface_12 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_flex['align_items'] >
-	>
-	type $eve_flex__justify_content_eve_app_page_components_surface_13 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_flex['justify_content'] >
-	>
-	type $eve_flex__sub_eve_app_page_components_surface_14 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_flex['sub'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_surface_15 = $mol_type_enforce<
+	type $eve_app_page_sb_page__title_eve_app_page_components_surface_5 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_app_page_sb_page['title'] >
 	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_surface_16 = $mol_type_enforce<
-		readonly(any)[]
+	type $eve_app_page_sb_page__body_eve_app_page_components_surface_6 = $mol_type_enforce<
+		ReturnType< $eve_app_page_components_surface['showcase_groups'] >
 		,
 		ReturnType< $eve_app_page_sb_page['body'] >
 	>
-	type $eve_app_page_sb_catalog__param_eve_app_page_components_surface_17 = $mol_type_enforce<
+	type $eve_app_page_sb_catalog__param_eve_app_page_components_surface_7 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_app_page_sb_catalog['param'] >
 	>
-	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_surface_18 = $mol_type_enforce<
+	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_surface_8 = $mol_type_enforce<
 		({ 
 			'playground': ReturnType< $eve_app_page_components_surface['Playground_page'] >,
 			'showcase': ReturnType< $eve_app_page_components_surface['Showcase_page'] >,
@@ -5965,58 +7579,153 @@ declare namespace $ {
 		,
 		ReturnType< $eve_app_page_sb_catalog['spreads'] >
 	>
-	type $mol_paragraph__title_eve_app_page_components_surface_19 = $mol_type_enforce<
+	type $eve_text__variant_eve_app_page_components_surface_9 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['variant'] >
+	>
+	type $eve_text__colors_eve_app_page_components_surface_10 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['colors'] >
+	>
+	type $eve_text__text_role_eve_app_page_components_surface_11 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_text__content_eve_app_page_components_surface_12 = $mol_type_enforce<
+		ReturnType< $eve_app_page_components_surface['group_title'] >
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	type $eve_surface__sub_eve_app_page_components_surface_13 = $mol_type_enforce<
+		ReturnType< $eve_app_page_components_surface['group_cells'] >
+		,
+		ReturnType< $eve_surface['sub'] >
+	>
+	type $eve_text__variant_eve_app_page_components_surface_14 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['variant'] >
+	>
+	type $eve_text__colors_eve_app_page_components_surface_15 = $mol_type_enforce<
+		any
+		,
+		ReturnType< $eve_text['colors'] >
+	>
+	type $eve_text__text_role_eve_app_page_components_surface_16 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_text__content_eve_app_page_components_surface_17 = $mol_type_enforce<
+		ReturnType< $eve_app_page_components_surface['grid_cell_caption'] >
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	type $eve_flex__direction_eve_app_page_components_surface_18 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['direction'] >
+	>
+	type $eve_flex__sub_eve_app_page_components_surface_19 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_flex['sub'] >
+	>
+	type $eve_text__variant_eve_app_page_components_surface_20 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['variant'] >
+	>
+	type $eve_text__colors_eve_app_page_components_surface_21 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['colors'] >
+	>
+	type $eve_text__text_role_eve_app_page_components_surface_22 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_text__content_eve_app_page_components_surface_23 = $mol_type_enforce<
 		ReturnType< $eve_app_page_components_surface['grid_header_text'] >
 		,
-		ReturnType< $mol_paragraph['title'] >
+		ReturnType< $eve_text['content'] >
 	>
-	type $mol_paragraph__title_eve_app_page_components_surface_20 = $mol_type_enforce<
+	type $eve_text__variant_eve_app_page_components_surface_24 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['variant'] >
+	>
+	type $eve_text__colors_eve_app_page_components_surface_25 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['colors'] >
+	>
+	type $eve_text__text_role_eve_app_page_components_surface_26 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_text__content_eve_app_page_components_surface_27 = $mol_type_enforce<
 		ReturnType< $eve_app_page_components_surface['grid_row_text'] >
 		,
-		ReturnType< $mol_paragraph['title'] >
+		ReturnType< $eve_text['content'] >
 	>
-	type $eve_surface__variant_eve_app_page_components_surface_21 = $mol_type_enforce<
-		ReturnType< $eve_app_page_components_surface['Variant_select_value'] >
+	type $eve_surface__variant_eve_app_page_components_surface_28 = $mol_type_enforce<
+		ReturnType< $eve_app_page_components_surface['grid_cell_variant'] >
 		,
 		ReturnType< $eve_surface['variant'] >
 	>
-	type $eve_surface__colors_eve_app_page_components_surface_22 = $mol_type_enforce<
+	type $eve_surface__colors_eve_app_page_components_surface_29 = $mol_type_enforce<
 		ReturnType< $eve_app_page_components_surface['grid_cell_color'] >
 		,
 		ReturnType< $eve_surface['colors'] >
 	>
-	type $eve_surface__state_eve_app_page_components_surface_23 = $mol_type_enforce<
+	type $eve_surface__state_eve_app_page_components_surface_30 = $mol_type_enforce<
 		ReturnType< $eve_app_page_components_surface['grid_cell_state'] >
 		,
 		ReturnType< $eve_surface['state'] >
 	>
+	type $eve_surface__attr_eve_app_page_components_surface_31 = $mol_type_enforce<
+		({ 
+			'eve_selected': ReturnType< $eve_app_page_components_surface['grid_cell_selected'] >,
+		})  & ReturnType< $eve_surface['attr'] >
+		,
+		ReturnType< $eve_surface['attr'] >
+	>
+	type $eve_surface__sub_eve_app_page_components_surface_32 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_surface['sub'] >
+	>
 	export class $eve_app_page_components_surface extends $eve_app_page_sb_page {
 		Playground_live( ): $eve_app_page_sb_playground
 		Playground_page( ): $eve_app_page_sb_page
-		Hint( ): $eve_text
-		variants( ): ({ 
-			'soft': string,
-			'solid': string,
-			'outline': string,
-			'ghost': string,
-		}) 
-		Variant_select_value( next?: string ): string
-		Variant_select( ): $mol_select
-		grid_cells( ): readonly(any)[]
-		Showcase_grid( ): $eve_surface
-		Card( ): $eve_flex
+		showcase_groups( ): readonly(any)[]
 		Showcase_page( ): $eve_app_page_sb_page
 		Surface_catalog( ): $eve_app_page_sb_catalog
+		group_title( id: any): string
+		Group_title( id: any): $eve_text
+		group_cells( id: any): readonly(any)[]
+		Group_grid( id: any): $eve_surface
 		grid_header_text( id: any): string
 		grid_row_text( id: any): string
+		grid_cell_variant( id: any): string
 		grid_cell_color( id: any): string
 		grid_cell_state( id: any): string
+		grid_cell_selected( id: any): boolean
+		grid_cell_caption( id: any): string
+		Cell_caption( id: any): $eve_text
 		title( ): string
 		Head( ): any
 		body( ): readonly(any)[]
-		Grid_empty( ): $eve_surface
-		Grid_column_header( id: any): $mol_paragraph
-		Grid_row_header( id: any): $mol_paragraph
+		Showcase_group( id: any): $eve_flex
+		Grid_empty( id: any): $mol_view
+		Grid_column_header( id: any): $eve_text
+		Grid_row_header( id: any): $eve_text
 		Grid_cell( id: any): $eve_surface
 	}
 	
@@ -6025,11 +7734,66 @@ declare namespace $ {
 //# sourceMappingURL=surface.view.tree.d.ts.map
 declare namespace $.$$ {
     class $eve_app_page_components_surface extends $.$eve_app_page_components_surface {
-        grid_cells(): any[];
-        grid_header_text(state: string): string;
-        grid_row_text(color: string): string;
+        showcase_group_defs(): readonly [{
+            readonly title: "solid";
+            readonly variant: "solid";
+            readonly colors: readonly ["primary", "secondary", "tertiary", "danger", "warning", "success", "info"];
+        }, {
+            readonly title: "soft";
+            readonly variant: "soft";
+            readonly colors: readonly ["primary", "secondary", "tertiary", "danger", "warning", "success", "info"];
+        }, {
+            readonly title: "outline";
+            readonly variant: "outline";
+            readonly colors: readonly ["primary", "secondary", "tertiary", "danger", "warning", "success", "info"];
+        }, {
+            readonly title: "ghost";
+            readonly variant: "ghost";
+            readonly colors: readonly ["primary", "secondary", "tertiary", "danger", "warning", "success", "info"];
+        }, {
+            readonly title: "plain";
+            readonly variant: "text";
+            readonly colors: readonly ["primary", "secondary", "tertiary", "danger", "warning", "success", "info"];
+        }, {
+            readonly title: "levels";
+            readonly variant: "solid";
+            readonly colors: readonly ["lowest", "low", "medium", "high", "highest"];
+        }];
+        showcase_group_def(group: number): {
+            readonly title: "solid";
+            readonly variant: "solid";
+            readonly colors: readonly ["primary", "secondary", "tertiary", "danger", "warning", "success", "info"];
+        } | {
+            readonly title: "soft";
+            readonly variant: "soft";
+            readonly colors: readonly ["primary", "secondary", "tertiary", "danger", "warning", "success", "info"];
+        } | {
+            readonly title: "outline";
+            readonly variant: "outline";
+            readonly colors: readonly ["primary", "secondary", "tertiary", "danger", "warning", "success", "info"];
+        } | {
+            readonly title: "ghost";
+            readonly variant: "ghost";
+            readonly colors: readonly ["primary", "secondary", "tertiary", "danger", "warning", "success", "info"];
+        } | {
+            readonly title: "plain";
+            readonly variant: "text";
+            readonly colors: readonly ["primary", "secondary", "tertiary", "danger", "warning", "success", "info"];
+        } | {
+            readonly title: "levels";
+            readonly variant: "solid";
+            readonly colors: readonly ["lowest", "low", "medium", "high", "highest"];
+        };
+        showcase_groups(): $.$eve_flex[];
+        group_title(group: number): "solid" | "outline" | "soft" | "ghost" | "plain" | "levels";
+        group_cells(group: number): any[];
+        grid_header_text(id: string): string;
+        grid_row_text(id: string): string;
         grid_cell_color(id: string): $eve_surface_color;
+        grid_cell_variant(id: string): $eve_surface_variant;
         grid_cell_state(id: string): $eve_surface_state_modifiers;
+        grid_cell_selected(id: string): boolean;
+        grid_cell_caption(id: string): string;
     }
 }
 
@@ -6039,9 +7803,9 @@ declare namespace $.$$ {
 declare namespace $ {
 
 	export class $eve_button_inline extends $eve_button {
-		variant( ): string
-		colors( ): string
-		size( ): string
+		variant( next?: string ): string
+		colors( next?: string ): string
+		size( next?: string ): string
 		label( ): string
 	}
 	
@@ -6049,6 +7813,7 @@ declare namespace $ {
 
 //# sourceMappingURL=inline.view.tree.d.ts.map
 declare namespace $.$$ {
+    /** Compact ghost button for inline toolbars / text flows (inherits `$eve_button`). */
     class $eve_button_inline extends $.$eve_button_inline {
     }
 }
@@ -6083,275 +7848,275 @@ declare namespace $ {
 		,
 		ReturnType< $eve_text['colors'] >
 	>
-	type $eve_text__text_variant_eve_app_page_components_text_6 = $mol_type_enforce<
+	type $eve_text__text_role_eve_app_page_components_text_6 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
 	type $eve_text__content_eve_app_page_components_text_7 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_text['content'] >
 	>
-	type $eve_text__text_variant_eve_app_page_components_text_8 = $mol_type_enforce<
+	type $eve_text__text_role_eve_app_page_components_text_8 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
 	type $eve_text__content_eve_app_page_components_text_9 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_text['content'] >
 	>
-	type $eve_text__text_variant_eve_app_page_components_text_10 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['text_variant'] >
-	>
-	type $eve_text__content_eve_app_page_components_text_11 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['content'] >
-	>
-	type $eve_flex__direction_eve_app_page_components_text_12 = $mol_type_enforce<
+	type $eve_flex__direction_eve_app_page_components_text_10 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_flex['direction'] >
 	>
-	type $eve_flex__gap_eve_app_page_components_text_13 = $mol_type_enforce<
+	type $eve_flex__gap_eve_app_page_components_text_11 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_flex['gap'] >
 	>
-	type $eve_flex__wrap_eve_app_page_components_text_14 = $mol_type_enforce<
+	type $eve_flex__wrap_eve_app_page_components_text_12 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_flex['wrap'] >
 	>
-	type $eve_flex__align_items_eve_app_page_components_text_15 = $mol_type_enforce<
+	type $eve_flex__align_items_eve_app_page_components_text_13 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_flex['align_items'] >
 	>
-	type $eve_flex__sub_eve_app_page_components_text_16 = $mol_type_enforce<
+	type $eve_flex__sub_eve_app_page_components_text_14 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $eve_flex['sub'] >
 	>
-	type $eve_text__text_variant_eve_app_page_components_text_17 = $mol_type_enforce<
+	type $eve_text__text_role_eve_app_page_components_text_15 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_text__content_eve_app_page_components_text_16 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	type $eve_text__text_role_eve_app_page_components_text_17 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
 	>
 	type $eve_text__content_eve_app_page_components_text_18 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_text['content'] >
 	>
-	type $eve_text__text_variant_eve_app_page_components_text_19 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['text_variant'] >
-	>
-	type $eve_text__content_eve_app_page_components_text_20 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['content'] >
-	>
-	type $eve_text__text_variant_eve_app_page_components_text_21 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['text_variant'] >
-	>
-	type $eve_text__content_eve_app_page_components_text_22 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['content'] >
-	>
-	type $eve_flex__direction_eve_app_page_components_text_23 = $mol_type_enforce<
+	type $eve_flex__direction_eve_app_page_components_text_19 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_flex['direction'] >
 	>
-	type $eve_flex__gap_eve_app_page_components_text_24 = $mol_type_enforce<
+	type $eve_flex__gap_eve_app_page_components_text_20 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_flex['gap'] >
 	>
-	type $eve_flex__sub_eve_app_page_components_text_25 = $mol_type_enforce<
+	type $eve_flex__sub_eve_app_page_components_text_21 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $eve_flex['sub'] >
 	>
-	type $eve_text__colors_eve_app_page_components_text_26 = $mol_type_enforce<
+	type $eve_text__text_role_eve_app_page_components_text_22 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['colors'] >
+		ReturnType< $eve_text['text_role'] >
 	>
-	type $eve_text__text_variant_eve_app_page_components_text_27 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['text_variant'] >
-	>
-	type $eve_text__text_align_eve_app_page_components_text_28 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['text_align'] >
-	>
-	type $eve_text__content_eve_app_page_components_text_29 = $mol_type_enforce<
+	type $eve_text__content_eve_app_page_components_text_23 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_text['content'] >
 	>
-	type $eve_text__text_variant_eve_app_page_components_text_30 = $mol_type_enforce<
-		string
+	type $eve_text__text_variant_eve_app_page_components_text_24 = $mol_type_enforce<
+		ReturnType< $eve_app_page_components_text['style_variant'] >
 		,
 		ReturnType< $eve_text['text_variant'] >
 	>
-	type $eve_text__font_weight_override_eve_app_page_components_text_31 = $mol_type_enforce<
+	type $eve_text__content_eve_app_page_components_text_25 = $mol_type_enforce<
+		ReturnType< $eve_app_page_components_text['style_label'] >
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	type $eve_flex__direction_eve_app_page_components_text_26 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['direction'] >
+	>
+	type $eve_flex__gap_eve_app_page_components_text_27 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['gap'] >
+	>
+	type $eve_flex__sub_eve_app_page_components_text_28 = $mol_type_enforce<
+		ReturnType< $eve_app_page_components_text['style_rows'] >
+		,
+		ReturnType< $eve_flex['sub'] >
+	>
+	type $eve_flex__direction_eve_app_page_components_text_29 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['direction'] >
+	>
+	type $eve_flex__gap_eve_app_page_components_text_30 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['gap'] >
+	>
+	type $eve_flex__sub_eve_app_page_components_text_31 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_flex['sub'] >
+	>
+	type $eve_text__colors_eve_app_page_components_text_32 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['colors'] >
+	>
+	type $eve_text__text_role_eve_app_page_components_text_33 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_text__content_eve_app_page_components_text_34 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	type $eve_text__text_role_eve_app_page_components_text_35 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_text__font_weight_override_eve_app_page_components_text_36 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_text['font_weight_override'] >
 	>
-	type $eve_text__content_eve_app_page_components_text_32 = $mol_type_enforce<
+	type $eve_text__content_eve_app_page_components_text_37 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_text['content'] >
 	>
-	type $eve_text__colors_eve_app_page_components_text_33 = $mol_type_enforce<
+	type $eve_text__colors_eve_app_page_components_text_38 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_text['colors'] >
 	>
-	type $eve_text__text_variant_eve_app_page_components_text_34 = $mol_type_enforce<
+	type $eve_text__text_role_eve_app_page_components_text_39 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
-	type $eve_text__content_eve_app_page_components_text_35 = $mol_type_enforce<
+	type $eve_text__content_eve_app_page_components_text_40 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_text['content'] >
 	>
-	type $eve_text__text_variant_eve_app_page_components_text_36 = $mol_type_enforce<
+	type $eve_text__text_role_eve_app_page_components_text_41 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
-	type $eve_text__modifiers_eve_app_page_components_text_37 = $mol_type_enforce<
+	type $eve_text__modifiers_eve_app_page_components_text_42 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $eve_text['modifiers'] >
 	>
-	type $eve_text__content_eve_app_page_components_text_38 = $mol_type_enforce<
+	type $eve_text__content_eve_app_page_components_text_43 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_text['content'] >
 	>
-	type $eve_text__text_variant_eve_app_page_components_text_39 = $mol_type_enforce<
+	type $eve_text__text_role_eve_app_page_components_text_44 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
-	type $eve_text__modifiers_eve_app_page_components_text_40 = $mol_type_enforce<
+	type $eve_text__modifiers_eve_app_page_components_text_45 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $eve_text['modifiers'] >
 	>
-	type $eve_text__content_eve_app_page_components_text_41 = $mol_type_enforce<
+	type $eve_text__content_eve_app_page_components_text_46 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_text['content'] >
 	>
-	type $eve_text__text_variant_eve_app_page_components_text_42 = $mol_type_enforce<
+	type $eve_text__text_role_eve_app_page_components_text_47 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
-	type $eve_text__modifiers_eve_app_page_components_text_43 = $mol_type_enforce<
+	type $eve_text__modifiers_eve_app_page_components_text_48 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $eve_text['modifiers'] >
 	>
-	type $eve_text__content_eve_app_page_components_text_44 = $mol_type_enforce<
+	type $eve_text__content_eve_app_page_components_text_49 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_text['content'] >
 	>
-	type $eve_text__text_variant_eve_app_page_components_text_45 = $mol_type_enforce<
+	type $eve_text__text_role_eve_app_page_components_text_50 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
-	type $eve_text__modifiers_eve_app_page_components_text_46 = $mol_type_enforce<
+	type $eve_text__modifiers_eve_app_page_components_text_51 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $eve_text['modifiers'] >
 	>
-	type $eve_text__content_eve_app_page_components_text_47 = $mol_type_enforce<
+	type $eve_text__content_eve_app_page_components_text_52 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_text['content'] >
 	>
-	type $eve_flex__direction_eve_app_page_components_text_48 = $mol_type_enforce<
+	type $eve_flex__direction_eve_app_page_components_text_53 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_flex['direction'] >
 	>
-	type $eve_flex__gap_eve_app_page_components_text_49 = $mol_type_enforce<
+	type $eve_flex__gap_eve_app_page_components_text_54 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_flex['gap'] >
 	>
-	type $eve_flex__align_items_eve_app_page_components_text_50 = $mol_type_enforce<
+	type $eve_flex__align_items_eve_app_page_components_text_55 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_flex['align_items'] >
 	>
-	type $eve_flex__wrap_eve_app_page_components_text_51 = $mol_type_enforce<
+	type $eve_flex__wrap_eve_app_page_components_text_56 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_flex['wrap'] >
 	>
-	type $eve_flex__sub_eve_app_page_components_text_52 = $mol_type_enforce<
+	type $eve_flex__sub_eve_app_page_components_text_57 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $eve_flex['sub'] >
 	>
-	type $eve_link__content_eve_app_page_components_text_53 = $mol_type_enforce<
+	type $eve_link__content_eve_app_page_components_text_58 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_link['content'] >
 	>
-	type $eve_button_inline__label_eve_app_page_components_text_54 = $mol_type_enforce<
+	type $eve_button_inline__label_eve_app_page_components_text_59 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_button_inline['label'] >
-	>
-	type $eve_flex__direction_eve_app_page_components_text_55 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_flex['direction'] >
-	>
-	type $eve_flex__gap_eve_app_page_components_text_56 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_flex['gap'] >
-	>
-	type $eve_flex__align_items_eve_app_page_components_text_57 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_flex['align_items'] >
-	>
-	type $eve_flex__wrap_eve_app_page_components_text_58 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_flex['wrap'] >
-	>
-	type $eve_flex__sub_eve_app_page_components_text_59 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_flex['sub'] >
 	>
 	type $eve_flex__direction_eve_app_page_components_text_60 = $mol_type_enforce<
 		string
@@ -6363,27 +8128,52 @@ declare namespace $ {
 		,
 		ReturnType< $eve_flex['gap'] >
 	>
-	type $eve_flex__sub_eve_app_page_components_text_62 = $mol_type_enforce<
+	type $eve_flex__align_items_eve_app_page_components_text_62 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['align_items'] >
+	>
+	type $eve_flex__wrap_eve_app_page_components_text_63 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['wrap'] >
+	>
+	type $eve_flex__sub_eve_app_page_components_text_64 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $eve_flex['sub'] >
 	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_text_63 = $mol_type_enforce<
+	type $eve_flex__direction_eve_app_page_components_text_65 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['direction'] >
+	>
+	type $eve_flex__gap_eve_app_page_components_text_66 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['gap'] >
+	>
+	type $eve_flex__sub_eve_app_page_components_text_67 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_flex['sub'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_text_68 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_app_page_sb_page['title'] >
 	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_text_64 = $mol_type_enforce<
+	type $eve_app_page_sb_page__body_eve_app_page_components_text_69 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $eve_app_page_sb_page['body'] >
 	>
-	type $eve_app_page_sb_catalog__param_eve_app_page_components_text_65 = $mol_type_enforce<
+	type $eve_app_page_sb_catalog__param_eve_app_page_components_text_70 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_app_page_sb_catalog['param'] >
 	>
-	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_text_66 = $mol_type_enforce<
+	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_text_71 = $mol_type_enforce<
 		({ 
 			'playground': ReturnType< $eve_app_page_components_text['Playground_page'] >,
 			'samples': ReturnType< $eve_app_page_components_text['Samples_page'] >,
@@ -6396,12 +8186,17 @@ declare namespace $ {
 		Playground_page( ): $eve_app_page_sb_page
 		H1( ): $eve_text
 		H2( ): $eve_text
-		H3( ): $eve_text
 		H_stack( ): $eve_flex
-		B_lg( ): $eve_text
 		B_md( ): $eve_text
 		B_sm( ): $eve_text
 		Body_stack( ): $eve_flex
+		Scale_title( ): $eve_text
+		style_variant( id: any): string
+		style_label( id: any): string
+		Style_row( id: any): $eve_text
+		style_rows( ): readonly(any)[]
+		Style_list( ): $eve_flex
+		Brand_scale( ): $eve_flex
 		Align_demo( ): $eve_text
 		Weight_demo( ): $eve_text
 		Variable_hint( ): $eve_text
@@ -6425,7 +8220,16 @@ declare namespace $ {
 
 //# sourceMappingURL=text.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Витрина текста. Семантические образцы — по ролям (переносимы между
+     * брендами); секция Brand scale динамически перечисляет КАТАЛОГ активной
+     * идентики — имена стилей строго из её пака.
+     */
     class $eve_app_page_components_text extends $.$eve_app_page_components_text {
+        style_names(): string[];
+        style_rows(): $.$eve_text[];
+        style_variant(name: string): string;
+        style_label(name: string): string;
     }
 }
 
@@ -6453,6 +8257,126 @@ declare namespace $ {
 //# sourceMappingURL=link.view.tree.d.ts.map
 declare namespace $.$$ {
     class $eve_app_page_components_link extends $.$eve_app_page_components_link {
+    }
+}
+
+declare namespace $ {
+
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_menu_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_menu_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_menu_3 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_menu_4 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_menu_5 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_menu_6 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_menu_7 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_menu_8 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_menu_9 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_menu_10 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_menu_11 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_menu_12 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_menu_13 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_menu_14 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_menu_15 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_menu_16 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_catalog__param_eve_app_page_components_menu_17 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_catalog['param'] >
+	>
+	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_menu_18 = $mol_type_enforce<
+		({ 
+			'bare': ReturnType< $eve_app_page_components_menu['Bare_page'] >,
+			'roles': ReturnType< $eve_app_page_components_menu['Roles_page'] >,
+			'sizes': ReturnType< $eve_app_page_components_menu['Sizes_page'] >,
+			'selected': ReturnType< $eve_app_page_components_menu['Selected_page'] >,
+		}) 
+		,
+		ReturnType< $eve_app_page_sb_catalog['spreads'] >
+	>
+	export class $eve_app_page_components_menu extends $eve_app_page_sb_page {
+		Bare_playground( ): $eve_app_page_sb_playground
+		Bare_page( ): $eve_app_page_sb_page
+		Roles_playground( ): $eve_app_page_sb_playground
+		Roles_page( ): $eve_app_page_sb_page
+		Sizes_playground( ): $eve_app_page_sb_playground
+		Sizes_page( ): $eve_app_page_sb_page
+		Selected_playground( ): $eve_app_page_sb_playground
+		Selected_page( ): $eve_app_page_sb_page
+		Menu_catalog( ): $eve_app_page_sb_catalog
+		title( ): string
+		Head( ): any
+		body( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=menu.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_app_page_components_menu extends $.$eve_app_page_components_menu {
     }
 }
 
@@ -6658,8 +8582,8 @@ declare namespace $ {
 		Content( ): $eve_surface
 		Close_icon( ): $mol_icon_close
 		Close_button( ): $eve_button
-		colors( ): string
-		variant( ): string
+		colors( next?: string ): string
+		variant( next?: string ): string
 		enabled( next?: boolean ): boolean
 		close( next?: any ): any
 		attr( ): ({ 
@@ -6673,9 +8597,21 @@ declare namespace $ {
 //# sourceMappingURL=alert.view.tree.d.ts.map
 declare namespace $.$$ {
     class $eve_alert extends $.$eve_alert {
+        /**
+         * Whether alert is closed (hidden)
+         */
         enabled(next?: boolean): boolean;
+        /**
+         * Handle close action
+         */
         close(event?: Event): void;
+        /**
+         * Override Icon to use color-based icon
+         */
         Icon(): $mol_icon;
+        /**
+         * Override attr to add with_description and colors attributes
+         */
         attr(): {
             eve_alert_with_description: true | undefined;
             eve_alert_colors: string;
@@ -6913,8 +8849,8 @@ declare namespace $.$$ {
 declare namespace $ {
 
 	export class $eve_avatar extends $eve_surface {
-		variant( ): string
-		colors( ): string
+		variant( next?: string ): string
+		colors( next?: string ): string
 		size( next?: string ): string
 		name( ): string
 		uri( ): string
@@ -6924,6 +8860,10 @@ declare namespace $ {
 
 //# sourceMappingURL=avatar.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Image with required textual name, or initials fallback.
+     * Images: https://www.w3.org/WAI/tutorials/images/decision/
+     */
     class $eve_avatar extends $.$eve_avatar {
         uri(): string;
         name(): string;
@@ -7081,10 +9021,10 @@ declare namespace $ {
 		group_aria_label( ): string
 		Avatar( id: any): $eve_avatar
 		Avatars( ): readonly(any)[]
-		direction( ): string
-		align_items( ): string
-		wrap( ): string
-		gap( ): any
+		direction( next?: string ): string
+		align_items( next?: string ): string
+		wrap( next?: string ): string
+		gap( next?: any ): any
 		avatars( ): Record<string, any>
 		avatar_ids( ): readonly(string)[]
 		avatar_name( id: any): string
@@ -7100,6 +9040,9 @@ declare namespace $ {
 
 //# sourceMappingURL=group.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Stacked avatars; APG group pattern: https://www.w3.org/WAI/ARIA/apg/patterns/group/
+     */
     class $eve_avatar_group extends $.$eve_avatar_group {
         group_aria_label(): string;
         avatars(): Record<string, string>;
@@ -7220,10 +9163,10 @@ declare namespace $ {
 		,
 		ReturnType< $eve_text['colors'] >
 	>
-	type $eve_text__text_variant_eve_badge_3 = $mol_type_enforce<
+	type $eve_text__text_role_eve_badge_3 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
 	type $eve_text__content_eve_badge_4 = $mol_type_enforce<
 		ReturnType< $eve_badge['value'] >
@@ -7233,8 +9176,8 @@ declare namespace $ {
 	export class $eve_badge extends $eve_surface {
 		value( ): string
 		Text( ): $eve_text
-		variant( ): string
-		colors( ): string
+		variant( next?: string ): string
+		colors( next?: string ): string
 		size( next?: string ): string
 		attr( ): ({ 
 			'role': string,
@@ -7246,6 +9189,7 @@ declare namespace $ {
 
 //# sourceMappingURL=badge.view.tree.d.ts.map
 declare namespace $.$$ {
+    /** Numeric or textual count; role="status" for a static indicator. */
     class $eve_badge extends $.$eve_badge {
         value(): string;
     }
@@ -7325,7 +9269,7 @@ declare namespace $ {
 		Head( ): $eve_surface
 		content( ): readonly($mol_view_content)[]
 		Body( ): $eve_flex
-		direction( ): string
+		direction( next?: string ): string
 		sub( ): readonly(any)[]
 	}
 	
@@ -7333,6 +9277,21 @@ declare namespace $ {
 
 //# sourceMappingURL=card.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Eve Card component
+     *
+     * Simple card with title and content
+     * Based on eve_surface for consistent styling
+     *
+     * @example
+     * ```tree
+     * <= My_card $eve_card
+     *     title \My Card Title
+     *     content /
+     *         <= Some_text $mol_paragraph
+     *             title \Card content goes here
+     * ```
+     */
     class $eve_card extends $.$eve_card {
     }
 }
@@ -7374,10 +9333,10 @@ declare namespace $ {
 		,
 		ReturnType< $eve_text['colors'] >
 	>
-	type $eve_text__text_variant_eve_chip_3 = $mol_type_enforce<
+	type $eve_text__text_role_eve_chip_3 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
 	type $eve_text__content_eve_chip_4 = $mol_type_enforce<
 		ReturnType< $eve_chip['label'] >
@@ -7437,6 +9396,7 @@ declare namespace $ {
 
 //# sourceMappingURL=chip.view.tree.d.ts.map
 declare namespace $.$$ {
+    /** Removable label; APG button pattern for the remove control: https://www.w3.org/WAI/ARIA/apg/patterns/button/ */
     class $eve_chip extends $.$eve_chip {
         label(): string;
         remove_hint(): string;
@@ -7561,6 +9521,7 @@ declare namespace $ {
 
 //# sourceMappingURL=empty.view.tree.d.ts.map
 declare namespace $.$$ {
+    /** Empty state region; label the block for SRs: https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/ */
     class $eve_empty extends $.$eve_empty {
         title(): string;
         description(): string;
@@ -7615,9 +9576,9 @@ declare namespace $.$$ {
 declare namespace $ {
 
 	export class $eve_pagination extends $eve_flex {
-		direction( ): string
-		align_items( ): string
-		gap( ): string
+		direction( next?: string ): string
+		align_items( next?: string ): string
+		gap( next?: string ): string
 		flex_wrap( ): string
 		attr( ): ({ 
 			'role': string,
@@ -7628,6 +9589,9 @@ declare namespace $ {
 
 //# sourceMappingURL=pagination.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Page navigation; pattern: https://www.w3.org/WAI/ARIA/apg/patterns/pagination/
+     */
     class $eve_pagination extends $.$eve_pagination {
         pagination_label(): string;
         attr(): {
@@ -7657,6 +9621,7 @@ declare namespace $.$$ {
             error(): string;
             hint_safe(): string;
             sub_visible(): any[];
+            label_text_role(): string;
             Label(): $.$eve_text;
             activate(next?: ReturnType<$.$eve_button["event_activate"]>): ReturnType<$.$eve_button["event_activate"]>;
             clicks(next?: any): any;
@@ -7681,9 +9646,9 @@ declare namespace $.$$ {
                 "title": ReturnType<$.$eve_button["hint_safe"]>;
             }) & ReturnType<$.$eve_flex["attr"]>;
             Speck(): $mol_speck;
-            direction(): string;
-            wrap(): string;
-            gap(): any;
+            direction(next?: string): string;
+            wrap(next?: string): string;
+            gap(next?: any): any;
             state(next?: any): any;
             title(): string;
             focused(next?: boolean): boolean;
@@ -7751,6 +9716,7 @@ declare namespace $.$$ {
             error(): string;
             hint_safe(): string;
             sub_visible(): any[];
+            label_text_role(): string;
             Label(): $.$eve_text;
             activate(next?: ReturnType<$.$eve_button["event_activate"]>): ReturnType<$.$eve_button["event_activate"]>;
             clicks(next?: any): any;
@@ -7775,9 +9741,9 @@ declare namespace $.$$ {
                 "title": ReturnType<$.$eve_button["hint_safe"]>;
             }) & ReturnType<$.$eve_flex["attr"]>;
             Speck(): $mol_speck;
-            direction(): string;
-            wrap(): string;
-            gap(): any;
+            direction(next?: string): string;
+            wrap(next?: string): string;
+            gap(next?: any): any;
             state(next?: any): any;
             title(): string;
             focused(next?: boolean): boolean;
@@ -7845,6 +9811,7 @@ declare namespace $.$$ {
             error(): string;
             hint_safe(): string;
             sub_visible(): any[];
+            label_text_role(): string;
             Label(): $.$eve_text;
             activate(next?: ReturnType<$.$eve_button["event_activate"]>): ReturnType<$.$eve_button["event_activate"]>;
             clicks(next?: any): any;
@@ -7869,9 +9836,9 @@ declare namespace $.$$ {
                 "title": ReturnType<$.$eve_button["hint_safe"]>;
             }) & ReturnType<$.$eve_flex["attr"]>;
             Speck(): $mol_speck;
-            direction(): string;
-            wrap(): string;
-            gap(): any;
+            direction(next?: string): string;
+            wrap(next?: string): string;
+            gap(next?: any): any;
             state(next?: any): any;
             title(): string;
             focused(next?: boolean): boolean;
@@ -7939,6 +9906,7 @@ declare namespace $.$$ {
             error(): string;
             hint_safe(): string;
             sub_visible(): any[];
+            label_text_role(): string;
             Label(): $.$eve_text;
             activate(next?: ReturnType<$.$eve_button["event_activate"]>): ReturnType<$.$eve_button["event_activate"]>;
             clicks(next?: any): any;
@@ -7963,9 +9931,9 @@ declare namespace $.$$ {
                 "title": ReturnType<$.$eve_button["hint_safe"]>;
             }) & ReturnType<$.$eve_flex["attr"]>;
             Speck(): $mol_speck;
-            direction(): string;
-            wrap(): string;
-            gap(): any;
+            direction(next?: string): string;
+            wrap(next?: string): string;
+            gap(next?: any): any;
             state(next?: any): any;
             title(): string;
             focused(next?: boolean): boolean;
@@ -8032,6 +10000,7 @@ declare namespace $.$$ {
             error(): string;
             hint_safe(): string;
             sub_visible(): any[];
+            label_text_role(): string;
             Label(): $.$eve_text;
             activate(next?: ReturnType<$.$eve_button["event_activate"]>): ReturnType<$.$eve_button["event_activate"]>;
             clicks(next?: any): any;
@@ -8056,9 +10025,9 @@ declare namespace $.$$ {
                 "title": ReturnType<$.$eve_button["hint_safe"]>;
             }) & ReturnType<$.$eve_flex["attr"]>;
             Speck(): $mol_speck;
-            direction(): string;
-            wrap(): string;
-            gap(): any;
+            direction(next?: string): string;
+            wrap(next?: string): string;
+            gap(next?: any): any;
             state(next?: any): any;
             title(): string;
             focused(next?: boolean): boolean;
@@ -8125,6 +10094,7 @@ declare namespace $.$$ {
             error(): string;
             hint_safe(): string;
             sub_visible(): any[];
+            label_text_role(): string;
             Label(): $.$eve_text;
             activate(next?: ReturnType<$.$eve_button["event_activate"]>): ReturnType<$.$eve_button["event_activate"]>;
             clicks(next?: any): any;
@@ -8149,9 +10119,9 @@ declare namespace $.$$ {
                 "title": ReturnType<$.$eve_button["hint_safe"]>;
             }) & ReturnType<$.$eve_flex["attr"]>;
             Speck(): $mol_speck;
-            direction(): string;
-            wrap(): string;
-            gap(): any;
+            direction(next?: string): string;
+            wrap(next?: string): string;
+            gap(next?: any): any;
             state(next?: any): any;
             title(): string;
             focused(next?: boolean): boolean;
@@ -8262,10 +10232,10 @@ declare namespace $ {
 		,
 		ReturnType< $eve_text['colors'] >
 	>
-	type $eve_text__text_variant_eve_slider_3 = $mol_type_enforce<
+	type $eve_text__text_role_eve_slider_3 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
 	type $eve_text__content_eve_slider_4 = $mol_type_enforce<
 		ReturnType< $eve_slider['label'] >
@@ -8321,6 +10291,9 @@ declare namespace $ {
 
 //# sourceMappingURL=slider.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Native range input; semantics: https://www.w3.org/WAI/ARIA/apg/patterns/slider/
+     */
     class $eve_slider extends $.$eve_slider {
         label(): string;
         value(next?: number): number;
@@ -8414,9 +10387,9 @@ declare namespace $ {
 		Disc( ): $eve_surface
 		disabled( next?: any ): any
 		colors( next?: string ): string
-		justify_content( ): string
-		align_items( ): string
-		size( ): any
+		justify_content( next?: string ): string
+		align_items( next?: string ): string
+		size( next?: any ): any
 		attr( ): ({ 
 			'mol_check_checked': ReturnType< $eve_radio['checked'] >,
 			'aria-checked': ReturnType< $eve_radio['aria_checked'] >,
@@ -8483,10 +10456,10 @@ declare namespace $ {
 		,
 		ReturnType< $eve_text['colors'] >
 	>
-	type $eve_text__text_variant_eve_radio_labelled_8 = $mol_type_enforce<
+	type $eve_text__text_role_eve_radio_labelled_8 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
 	type $eve_text__content_eve_radio_labelled_9 = $mol_type_enforce<
 		ReturnType< $eve_radio_labelled['label'] >
@@ -8502,9 +10475,9 @@ declare namespace $ {
 		Radio( ): $eve_radio
 		label( ): string
 		Label( ): $eve_text
-		variant( ): string
+		variant( next?: string ): string
 		size( next?: string ): string
-		justify_content( ): string
+		justify_content( next?: string ): string
 		attr( ): ({ 
 			'for': ReturnType< $eve_radio_labelled['radio_id'] >,
 		})  & ReturnType< $eve_button['attr'] >
@@ -8515,6 +10488,11 @@ declare namespace $ {
 
 //# sourceMappingURL=labelled.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Radio with label - based on eve_button ghost variant
+     * Radio size is fixed at 1rem, button size controls padding/spacing
+     * Uses native <label for="..."> to link with <input id="...">
+     */
     class $eve_radio_labelled extends $.$eve_radio_labelled {
         dom_name(): string;
         radio_id(): string;
@@ -8578,7 +10556,8 @@ declare namespace $ {
 //# sourceMappingURL=group.view.tree.d.ts.map
 declare namespace $.$$ {
     class $eve_radio_group extends $.$eve_radio_group {
-        group_name(): string;
+        /** Имя группы: данные, а не зашитая производная (форма задаёт своё имя радиогруппы). */
+        group_name(next?: string): string;
         Options(): $.$eve_radio_labelled[];
     }
 }
@@ -8682,6 +10661,381 @@ declare namespace $.$$ {
 
 declare namespace $ {
 
+	type $eve_field_label__attr_eve_field_1 = $mol_type_enforce<
+		({ 
+			'for': ReturnType< $eve_field['label_for'] >,
+		})  & ReturnType< $eve_field_label['attr'] >
+		,
+		ReturnType< $eve_field_label['attr'] >
+	>
+	type $eve_field_label__sub_eve_field_2 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_field_label['sub'] >
+	>
+	type $eve_field_contract__Sub_eve_field_3 = $mol_type_enforce<
+		ReturnType< $eve_field['control'] >
+		,
+		ReturnType< $eve_field_contract['Sub'] >
+	>
+	type $eve_field_contract__attr_eve_field_4 = $mol_type_enforce<
+		({ 
+			'aria-describedby': ReturnType< $eve_field['describedby'] >,
+			'aria-invalid': ReturnType< $eve_field['aria_invalid'] >,
+			'aria-required': ReturnType< $eve_field['required_attr'] >,
+			'aria-disabled': ReturnType< $eve_field['disabled_attr'] >,
+		})  & ReturnType< $eve_field_contract['attr'] >
+		,
+		ReturnType< $eve_field_contract['attr'] >
+	>
+	type $eve_field_body__sub_eve_field_5 = $mol_type_enforce<
+		ReturnType< $eve_field['content'] >
+		,
+		ReturnType< $eve_field_body['sub'] >
+	>
+	type $eve_field_descr__sub_eve_field_6 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_field_descr['sub'] >
+	>
+	type $eve_field_error__sub_eve_field_7 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_field_error['sub'] >
+	>
+	export class $eve_field extends $eve_surface {
+		label_for( ): string | null
+		label( next?: string ): string
+		Label( ): $eve_field_label
+		describedby( ): string | null
+		aria_invalid( ): string | null
+		required_attr( ): string | null
+		disabled_attr( ): string | null
+		Contract( ): $eve_field_contract
+		content( ): readonly(any)[]
+		Body( ): $eve_field_body
+		descr( next?: string ): string
+		Descr( ): $eve_field_descr
+		error_shown( ): string
+		Error( ): $eve_field_error
+		dom_name( ): string
+		error( next?: string ): string
+		error_visible( next?: boolean ): boolean
+		required( next?: boolean ): boolean
+		disabled( next?: boolean ): boolean
+		control( ): any
+		sub( ): readonly(any)[]
+	}
+	
+	export class $eve_field_label extends $mol_view {
+		dom_name( ): string
+	}
+	
+	export class $eve_field_body extends $eve_surface {
+	}
+	
+	export class $eve_field_descr extends $mol_view {
+	}
+	
+	export class $eve_field_error extends $mol_view {
+	}
+	
+	export class $eve_field_contract extends $mol_ghost {
+	}
+	
+}
+
+//# sourceMappingURL=field.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Field contract (Ariakit Form/Field, Reka Field): label ↔ control link,
+     * `aria-describedby` for description + error, `aria-invalid` only for a
+     * visible error, `required?` and `disabled?` as plain channels.
+     *
+     * Contract attributes reach the control node through the `$eve_field_contract`
+     * ghost (a `$mol_ghost` mixin over `control()`), so widgets consume the
+     * contract by just binding their control: `control <= Edit $mol_string`.
+     */
+    class $eve_field extends $.$eve_field {
+        /** Empty control placeholder so the contract works without a widget. */
+        control(): $mol_view;
+        /** Error text shown (and announced) only when the error is visible. */
+        error_shown(): string;
+        /** `for` of the label points to the real DOM id of the control. */
+        label_for(): string | null;
+        /** Ids of visible description and error nodes. */
+        describedby(): string | null;
+        aria_invalid(): string | null;
+        required_attr(): string | null;
+        disabled_attr(): string | null;
+    }
+}
+
+declare namespace $ {
+
+	type $mol_string__value_eve_input_1 = $mol_type_enforce<
+		ReturnType< $eve_input['value'] >
+		,
+		ReturnType< $mol_string['value'] >
+	>
+	type $mol_string__hint_eve_input_2 = $mol_type_enforce<
+		ReturnType< $eve_input['hint'] >
+		,
+		ReturnType< $mol_string['hint'] >
+	>
+	type $mol_string__type_eve_input_3 = $mol_type_enforce<
+		ReturnType< $eve_input['type'] >
+		,
+		ReturnType< $mol_string['type'] >
+	>
+	type $mol_string__keyboard_eve_input_4 = $mol_type_enforce<
+		ReturnType< $eve_input['keyboard'] >
+		,
+		ReturnType< $mol_string['keyboard'] >
+	>
+	type $mol_string__length_max_eve_input_5 = $mol_type_enforce<
+		ReturnType< $eve_input['length_max'] >
+		,
+		ReturnType< $mol_string['length_max'] >
+	>
+	type $mol_string__field_eve_input_6 = $mol_type_enforce<
+		({ 
+			'disabled': ReturnType< $eve_input['disabled'] >,
+			'readOnly': ReturnType< $eve_input['readonly'] >,
+		})  & ReturnType< $mol_string['field'] >
+		,
+		ReturnType< $mol_string['field'] >
+	>
+	type $eve_button__size_eve_input_7 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['size'] >
+	>
+	type $eve_button__variant_eve_input_8 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['variant'] >
+	>
+	type $eve_button__colors_eve_input_9 = $mol_type_enforce<
+		any
+		,
+		ReturnType< $eve_button['colors'] >
+	>
+	type $eve_button__label_eve_input_10 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['label'] >
+	>
+	type $eve_button__hint_eve_input_11 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['hint'] >
+	>
+	type $eve_button__enabled_eve_input_12 = $mol_type_enforce<
+		ReturnType< $eve_input['clear_enabled'] >
+		,
+		ReturnType< $eve_button['enabled'] >
+	>
+	type $eve_button__click_eve_input_13 = $mol_type_enforce<
+		ReturnType< $eve_input['clear'] >
+		,
+		ReturnType< $eve_button['click'] >
+	>
+	export class $eve_input extends $eve_field {
+		Edit( ): $mol_string
+		clear_enabled( ): boolean
+		value( next?: string ): string
+		hint( next?: string ): string
+		clearable( next?: boolean ): boolean
+		readonly( next?: boolean ): boolean
+		length_max( next?: number ): number
+		type( next?: string ): string
+		keyboard( next?: string ): string
+		clear( next?: any ): any
+		control( ): ReturnType< $eve_input['Edit'] >
+		Clear( ): $eve_button
+	}
+	
+}
+
+//# sourceMappingURL=input.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Text input: thin stock `$mol_string` control wrapped into the `$eve_field`
+     * contract (label/descr/error) and `$eve_surface` material. Ant Design Input
+     * parity: value round trip via `value?`, allowClear (`clearable?` + `clear?event`),
+     * maxlength (`length_max?`), placeholder (`hint?`), `disabled?` and `readonly?`.
+     */
+    class $eve_input extends $.$eve_input {
+        /** Clear affordance only for non-empty, editable, clearable inputs. */
+        clear_enabled(): boolean;
+        content(): any[];
+        /** `clear?event` is an event channel: preventDefault keeps the value. */
+        clear(next?: Event): Event | null;
+    }
+}
+
+declare namespace $ {
+
+	type $mol_textarea_edit__value_eve_input_textarea_1 = $mol_type_enforce<
+		ReturnType< $eve_input_textarea['value'] >
+		,
+		ReturnType< $mol_textarea_edit['value'] >
+	>
+	type $mol_textarea_edit__hint_eve_input_textarea_2 = $mol_type_enforce<
+		ReturnType< $eve_input_textarea['hint'] >
+		,
+		ReturnType< $mol_textarea_edit['hint'] >
+	>
+	type $mol_textarea_edit__keyboard_eve_input_textarea_3 = $mol_type_enforce<
+		ReturnType< $eve_input_textarea['keyboard'] >
+		,
+		ReturnType< $mol_textarea_edit['keyboard'] >
+	>
+	type $mol_textarea_edit__length_max_eve_input_textarea_4 = $mol_type_enforce<
+		ReturnType< $eve_input_textarea['length_max'] >
+		,
+		ReturnType< $mol_textarea_edit['length_max'] >
+	>
+	type $mol_textarea_edit__attr_eve_input_textarea_5 = $mol_type_enforce<
+		({ 
+			'type': any,
+		})  & ReturnType< $mol_textarea_edit['attr'] >
+		,
+		ReturnType< $mol_textarea_edit['attr'] >
+	>
+	type $mol_textarea_edit__field_eve_input_textarea_6 = $mol_type_enforce<
+		({ 
+			'disabled': ReturnType< $eve_input_textarea['disabled'] >,
+			'readOnly': ReturnType< $eve_input_textarea['readonly'] >,
+		})  & ReturnType< $mol_textarea_edit['field'] >
+		,
+		ReturnType< $mol_textarea_edit['field'] >
+	>
+	export class $eve_input_textarea extends $eve_input {
+		Edit( ): $mol_textarea_edit
+	}
+	
+}
+
+//# sourceMappingURL=textarea.view.tree.d.ts.map
+declare namespace $ {
+
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_input_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_input_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_input_3 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_input_4 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_input_5 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_input_6 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_input_7 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_input_8 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_input_9 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_input_10 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_input_11 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_input_12 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_input_13 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_input_14 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_input_15 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_input_16 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_catalog__param_eve_app_page_components_input_17 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_catalog['param'] >
+	>
+	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_input_18 = $mol_type_enforce<
+		({ 
+			'basic': ReturnType< $eve_app_page_components_input['Basic_page'] >,
+			'states': ReturnType< $eve_app_page_components_input['States_page'] >,
+			'disabled': ReturnType< $eve_app_page_components_input['Disabled_page'] >,
+			'textarea': ReturnType< $eve_app_page_components_input['Textarea_page'] >,
+		}) 
+		,
+		ReturnType< $eve_app_page_sb_catalog['spreads'] >
+	>
+	export class $eve_app_page_components_input extends $eve_app_page_sb_page {
+		Basic_playground( ): $eve_app_page_sb_playground
+		Basic_page( ): $eve_app_page_sb_page
+		States_playground( ): $eve_app_page_sb_playground
+		States_page( ): $eve_app_page_sb_page
+		Disabled_playground( ): $eve_app_page_sb_playground
+		Disabled_page( ): $eve_app_page_sb_page
+		Textarea_playground( ): $eve_app_page_sb_playground
+		Textarea_page( ): $eve_app_page_sb_page
+		Input_catalog( ): $eve_app_page_sb_catalog
+		title( ): string
+		Head( ): any
+		body( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=input.view.tree.d.ts.map
+declare namespace $ {
+
 	export class $eve_checkbox extends $eve_button {
 		checked( next?: boolean ): boolean
 		aria_checked( ): string
@@ -8712,6 +11066,9 @@ declare namespace $.$$ {
         checked(next?: boolean): boolean;
         disabled(next?: boolean): boolean;
         indeterminate(next?: boolean): boolean;
+        /**
+         * When false, click does not toggle `checked` (parent drives state, e.g. checkbox group).
+         */
         click_toggle(next?: boolean): boolean;
         variant(): $eve_surface_variant;
         event_click(next?: Event): void;
@@ -8749,10 +11106,10 @@ declare namespace $ {
 		,
 		ReturnType< $eve_text['colors'] >
 	>
-	type $eve_text__text_variant_eve_checkbox_labelled_6 = $mol_type_enforce<
+	type $eve_text__text_role_eve_checkbox_labelled_6 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
 	type $eve_text__content_eve_checkbox_labelled_7 = $mol_type_enforce<
 		ReturnType< $eve_checkbox_labelled['label'] >
@@ -8766,9 +11123,9 @@ declare namespace $ {
 		Checkbox( ): $eve_checkbox
 		label( ): string
 		Label( ): $eve_text
-		variant( ): string
+		variant( next?: string ): string
 		size( next?: string ): string
-		justify_content( ): string
+		justify_content( next?: string ): string
 		sub( ): readonly(any)[]
 	}
 	
@@ -8776,6 +11133,10 @@ declare namespace $ {
 
 //# sourceMappingURL=labelled.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Checkbox with label - based on eve_button ghost variant
+     * Checkbox size is fixed at 1rem, button size controls padding/spacing
+     */
     class $eve_checkbox_labelled extends $.$eve_checkbox_labelled {
         dom_name(): string;
         click(event?: MouseEvent): void;
@@ -8784,7 +11145,7 @@ declare namespace $.$$ {
 
 declare namespace $ {
 
-	export class $eve_selection_multiple extends $eve_surface {
+	export class $eve_selection_multiple extends $eve_collection {
 		options( ): Record<string, any>
 		option_ids( ): readonly(string)[]
 		option_value( id: any): string
@@ -8799,6 +11160,9 @@ declare namespace $ {
 
 //# sourceMappingURL=multiple.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Multi-select option list: `selected()` holds chosen option ids (from `options()` keys).
+     */
     class $eve_selection_multiple extends $.$eve_selection_multiple {
         options(): Record<string, string>;
         selected(next?: readonly string[]): readonly string[];
@@ -8808,6 +11172,7 @@ declare namespace $.$$ {
         option_selected(id: string): boolean;
         option_disabled(id: string): boolean;
         option_indeterminate(id: string): boolean;
+        option_typeahead(id: string): string;
         option_click(id: string, event?: Event): Event | null;
     }
 }
@@ -8849,10 +11214,10 @@ declare namespace $ {
 		,
 		ReturnType< $eve_text['colors'] >
 	>
-	type $eve_text__text_variant_eve_checkbox_group_labelled_8 = $mol_type_enforce<
+	type $eve_text__text_role_eve_checkbox_group_labelled_8 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_variant'] >
+		ReturnType< $eve_text['text_role'] >
 	>
 	type $eve_text__content_eve_checkbox_group_labelled_9 = $mol_type_enforce<
 		ReturnType< $eve_checkbox_group_labelled['label'] >
@@ -8916,7 +11281,7 @@ declare namespace $ {
 		ReturnType< $eve_flex['sub'] >
 	>
 	export class $eve_checkbox_group extends $eve_selection_multiple {
-		group_aria_label( ): string
+		group_aria_label( next?: string ): string
 		Option( id: any): $eve_checkbox_group_labelled
 		Options( ): readonly(any)[]
 		Layout( ): $eve_flex
@@ -8932,7 +11297,8 @@ declare namespace $ {
 //# sourceMappingURL=group.view.tree.d.ts.map
 declare namespace $.$$ {
     class $eve_checkbox_group extends $.$eve_checkbox_group {
-        group_aria_label(): string;
+        /** Доступное имя группы: данные, а не зашитая константа (может быть выставлено формой). */
+        group_aria_label(next?: string): string;
         Options(): $.$eve_checkbox_group_labelled[];
     }
 }
@@ -9066,6 +11432,16 @@ declare namespace $ {
 
 //# sourceMappingURL=switch.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Switch control - based on eve_button
+     * Uses eve_surface token system for consistent styling
+     *
+     * Fixed size: 2rem × 1rem (slider 0.75rem)
+     * Uses variant system: outline (unchecked) → solid (checked)
+     * Uses flex direction: row (unchecked) → row-reverse (checked)
+     *
+     * For labeled version use $eve_input_logical_switch_labelled
+     */
     class $eve_input_logical_switch extends $.$eve_input_logical_switch {
         dom_name(): string;
         variant(): $eve_surface_variant;
@@ -9097,9 +11473,9 @@ declare namespace $ {
 		checked( next?: boolean ): boolean
 		disabled( next?: boolean ): boolean
 		Switch( ): $eve_input_logical_switch
-		variant( ): string
+		variant( next?: string ): string
 		size( next?: string ): string
-		justify_content( ): string
+		justify_content( next?: string ): string
 		sub( ): readonly(any)[]
 	}
 	
@@ -9107,6 +11483,18 @@ declare namespace $ {
 
 //# sourceMappingURL=labelled.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Switch with label - based on eve_button with ghost variant
+     * Inherits size system from eve_surface through eve_button
+     *
+     * Props:
+     * - size: from eve_surface (xs, s, m, l, xl) - affects button height and label
+     * - checked: boolean
+     * - disabled: boolean
+     * - label: string (button label text)
+     *
+     * Note: Switch itself has fixed 2rem × 1rem size
+     */
     class $eve_input_logical_switch_labelled extends $.$eve_input_logical_switch_labelled {
         dom_name(): string;
     }
@@ -9132,6 +11520,17 @@ declare namespace $ {
 
 //# sourceMappingURL=labelled.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Switch with label - combines switch control with text label
+     * Based on eve_flex for proper layout
+     * Inherits size from eve_surface
+     *
+     * Props:
+     * - size: 's' | 'm' | 'l' (from eve_surface)
+     * - checked: boolean
+     * - disabled: boolean
+     * - title: string (label text)
+     */
     class $eve_switch_labelled extends $.$eve_switch_labelled {
         dom_name(): string;
         event_click(next?: Event): void;
@@ -9289,8 +11688,9 @@ declare namespace $ {
 	export class $eve_segmented_option extends $eve_button {
 		selected( ): boolean
 		aria_checked( ): string
-		variant( ): string
+		variant( next?: string ): string
 		size( next?: string ): string
+		label_text_role( ): string
 		label( ): string
 		attr( ): ({ 
 			'eve_selected': ReturnType< $eve_segmented_option['selected'] >,
@@ -9305,6 +11705,7 @@ declare namespace $ {
 //# sourceMappingURL=option.view.tree.d.ts.map
 declare namespace $.$$ {
     class $eve_segmented_option extends $.$eve_segmented_option {
+        aria_checked(): string;
     }
 }
 
@@ -9319,11 +11720,16 @@ declare namespace $ {
 		ReturnType< $eve_surface['interactive'] >
 	>
 	type $eve_surface__colors_eve_segmented_2 = $mol_type_enforce<
-		string
+		ReturnType< $eve_segmented['plate_color'] >
 		,
 		ReturnType< $eve_surface['colors'] >
 	>
-	type $eve_surface__style_eve_segmented_3 = $mol_type_enforce<
+	type $eve_surface__variant_eve_segmented_3 = $mol_type_enforce<
+		ReturnType< $eve_segmented['plate_variant'] >
+		,
+		ReturnType< $eve_surface['variant'] >
+	>
+	type $eve_surface__style_eve_segmented_4 = $mol_type_enforce<
 		({ 
 			'width': ReturnType< $eve_segmented['plate_width'] >,
 			'insetInlineStart': ReturnType< $eve_segmented['plate_inset_start'] >,
@@ -9331,33 +11737,55 @@ declare namespace $ {
 		,
 		ReturnType< $eve_surface['style'] >
 	>
-	type $eve_segmented_option__selected_eve_segmented_4 = $mol_type_enforce<
+	type $eve_segmented_option__variant_eve_segmented_5 = $mol_type_enforce<
+		ReturnType< $eve_segmented['option_variant'] >
+		,
+		ReturnType< $eve_segmented_option['variant'] >
+	>
+	type $eve_segmented_option__colors_eve_segmented_6 = $mol_type_enforce<
+		ReturnType< $eve_segmented['option_color'] >
+		,
+		ReturnType< $eve_segmented_option['colors'] >
+	>
+	type $eve_segmented_option__label_text_role_eve_segmented_7 = $mol_type_enforce<
+		ReturnType< $eve_segmented['option_label_text_role'] >
+		,
+		ReturnType< $eve_segmented_option['label_text_role'] >
+	>
+	type $eve_segmented_option__selected_eve_segmented_8 = $mol_type_enforce<
 		ReturnType< $eve_segmented['option_selected'] >
 		,
 		ReturnType< $eve_segmented_option['selected'] >
 	>
-	type $eve_segmented_option__label_eve_segmented_5 = $mol_type_enforce<
+	type $eve_segmented_option__label_eve_segmented_9 = $mol_type_enforce<
 		ReturnType< $eve_segmented['option_label'] >
 		,
 		ReturnType< $eve_segmented_option['label'] >
 	>
-	type $eve_segmented_option__event_click_eve_segmented_6 = $mol_type_enforce<
+	type $eve_segmented_option__event_click_eve_segmented_10 = $mol_type_enforce<
 		ReturnType< $eve_segmented['option_click'] >
 		,
 		ReturnType< $eve_segmented_option['event_click'] >
 	>
-	type $eve_flex__sub_eve_segmented_7 = $mol_type_enforce<
+	type $eve_flex__sub_eve_segmented_11 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $eve_flex['sub'] >
 	>
 	export class $eve_segmented extends $eve_selection_single {
+		substrate_variant( ): string
+		substrate_color( ): string
+		plate_color( ): string
+		plate_variant( ): string
 		Plate( ): $eve_surface
+		option_variant( ): string
+		option_color( ): string
+		option_label_text_role( ): string
 		Segment( id: any): $eve_segmented_option
 		segments( ): readonly(any)[]
 		Options_container( ): $eve_flex
-		variant( ): string
-		colors( ): string
+		variant( ): ReturnType< $eve_segmented['substrate_variant'] >
+		colors( ): ReturnType< $eve_segmented['substrate_color'] >
 		size( next?: string ): string
 		plate_width( next?: string ): string
 		plate_inset_start( next?: string ): string
@@ -9369,7 +11797,33 @@ declare namespace $ {
 
 //# sourceMappingURL=segmented.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Сегментированный контрол с агрегирующей «пробой»: подложка, опции и
+     * плашка получают рецептуры из component bindings активной идентики
+     * ($eve_identity_part), а не зашиты литералами. Мнение unstyled-ядра —
+     * $eve_identity_part_defaults.segmented, бренд с собственными наборами
+     * (как Wildberries) перекрывает слот целиком.
+     */
     class $eve_segmented extends $.$eve_segmented {
+        substrate_binding(): {
+            readonly surface: $eve_identity_surface;
+            readonly text: $eve_identity_text_role | null;
+        };
+        plate_binding(): {
+            readonly surface: $eve_identity_surface;
+            readonly text: $eve_identity_text_role | null;
+        };
+        option_binding(): {
+            readonly surface: $eve_identity_surface;
+            readonly text: $eve_identity_text_role | null;
+        };
+        substrate_color(): "primary" | "secondary" | "tertiary" | "danger" | "warning" | "success" | "info" | "lowest" | "low" | "medium" | "high" | "highest";
+        substrate_variant(): "text" | "solid" | "outline" | "soft" | "ghost";
+        plate_color(): "primary" | "secondary" | "tertiary" | "danger" | "warning" | "success" | "info" | "lowest" | "low" | "medium" | "high" | "highest";
+        plate_variant(): "text" | "solid" | "outline" | "soft" | "ghost";
+        option_color(): "primary" | "secondary" | "tertiary" | "danger" | "warning" | "success" | "info" | "lowest" | "low" | "medium" | "high" | "highest";
+        option_variant(): "text" | "solid" | "outline" | "soft" | "ghost";
+        option_label_text_role(): "heading" | "subheading" | "body" | "caption" | "button_label" | "link_text" | "field_label" | "field_hint" | "field_error" | "input_text" | "chip_label" | "badge_text" | "tab_label" | "menu_item" | "option_text";
         segments(): $.$eve_segmented_option[];
         plate_width(): string;
         plate_inset_start(): string;
@@ -9450,6 +11904,7 @@ declare namespace $ {
 			'surfaces': ReturnType< $eve_app_page_components['Surfaces'] >,
 			'text': ReturnType< $eve_app_page_components['Text'] >,
 			'link': ReturnType< $eve_app_page_components['Link'] >,
+			'menu': ReturnType< $eve_app_page_components['Menu'] >,
 			'flex': ReturnType< $eve_app_page_components['Flex'] >,
 			'button': ReturnType< $eve_app_page_components['Button'] >,
 			'alert': ReturnType< $eve_app_page_components['Alert'] >,
@@ -9461,6 +11916,7 @@ declare namespace $ {
 			'pagination': ReturnType< $eve_app_page_components['Pagination'] >,
 			'slider': ReturnType< $eve_app_page_components['Slider'] >,
 			'radio': ReturnType< $eve_app_page_components['Radio'] >,
+			'input': ReturnType< $eve_app_page_components['Input'] >,
 			'checkbox': ReturnType< $eve_app_page_components['Checkbox'] >,
 			'switch': ReturnType< $eve_app_page_components['Switch'] >,
 			'tab': ReturnType< $eve_app_page_components['Tab'] >,
@@ -9473,6 +11929,7 @@ declare namespace $ {
 		Surfaces( ): $eve_app_page_components_surface
 		Text( ): $eve_app_page_components_text
 		Link( ): $eve_app_page_components_link
+		Menu( ): $eve_app_page_components_menu
 		Flex( ): $eve_app_page_components_flex
 		Button( ): $eve_app_page_components_button
 		Alert( ): $eve_app_page_components_alert
@@ -9484,6 +11941,7 @@ declare namespace $ {
 		Pagination( ): $eve_app_page_components_pagination
 		Slider( ): $eve_app_page_components_slider
 		Radio( ): $eve_app_page_components_radio
+		Input( ): $eve_app_page_components_input
 		Checkbox( ): $eve_app_page_components_checkbox
 		Switch( ): $eve_app_page_components_switch
 		Tab( ): $eve_app_page_components_tab
@@ -9500,13 +11958,6 @@ declare namespace $ {
 declare namespace $.$$ {
     class $eve_app_page_components extends $.$eve_app_page_components {
         spread_title(id: string): string;
-        size_rows(): any[];
-        size_surfaces(size: string): any[];
-        surface_color(id: string): string;
-        surface_interactive(id: string): string;
-        grid_header_text(state: string): string;
-        grid_row_text(color: string): string;
-        Grid_cell(id: string): $eve_surface;
     }
 }
 
@@ -9646,10 +12097,14 @@ declare namespace $ {
 		ReturnType< $mol_view['sub'] >
 	>
 	export class $mol_form_field extends $mol_labeler {
+		state( ): string | null
 		name( ): string
 		bid( ): string
 		Bid( ): $mol_view
 		control( ): any
+		attr( ): ({ 
+			'mol_form_field_state': ReturnType< $mol_form_field['state'] >,
+		})  & ReturnType< $mol_labeler['attr'] >
 		bids( ): readonly(string)[]
 		label( ): readonly(any)[]
 		content( ): readonly(any)[]
@@ -9659,7 +12114,12 @@ declare namespace $ {
 
 //# sourceMappingURL=field.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_form_demo
+     */
     class $mol_form_field extends $.$mol_form_field {
+        state(): string | null;
+        label(): readonly any[];
         bid(): string;
     }
 }
@@ -10254,6 +12714,10 @@ declare namespace $ {
 
 //# sourceMappingURL=form.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Form, that contains form fields and action buttons.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_form_demo
+     */
     class $mol_form extends $.$mol_form {
         form_fields(): readonly $mol_form_field[];
         submit_allowed(): boolean;
@@ -10577,8 +13041,396 @@ declare namespace $ {
 //# sourceMappingURL=colors.view.tree.d.ts.map
 declare namespace $ {
 
+	export class $eve_app_page_themer_matrix_toggle extends $eve_button {
+		selected( next?: boolean ): boolean
+		attr( ): ({ 
+			'eve_selected': ReturnType< $eve_app_page_themer_matrix_toggle['selected'] >,
+		})  & ReturnType< $eve_button['attr'] >
+	}
+	
+}
+
+//# sourceMappingURL=toggle.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Образец ячейки матрицы: клик переключает выбор,
+     * а состояние показывается атрибутом выбора на поверхности.
+     */
+    class $eve_app_page_themer_matrix_toggle extends $.$eve_app_page_themer_matrix_toggle {
+        event_click(next?: Event): void;
+    }
+}
+
+declare namespace $ {
+
+	type $eve_app_page_themer_matrix_toggle__variant_eve_app_page_themer_matrix_cell_1 = $mol_type_enforce<
+		ReturnType< $eve_app_page_themer_matrix_cell['sample_variant'] >
+		,
+		ReturnType< $eve_app_page_themer_matrix_toggle['variant'] >
+	>
+	type $eve_app_page_themer_matrix_toggle__colors_eve_app_page_themer_matrix_cell_2 = $mol_type_enforce<
+		ReturnType< $eve_app_page_themer_matrix_cell['sample_color'] >
+		,
+		ReturnType< $eve_app_page_themer_matrix_toggle['colors'] >
+	>
+	type $eve_app_page_themer_matrix_toggle__label_eve_app_page_themer_matrix_cell_3 = $mol_type_enforce<
+		ReturnType< $eve_app_page_themer_matrix_cell['label'] >
+		,
+		ReturnType< $eve_app_page_themer_matrix_toggle['label'] >
+	>
+	type $eve_text__content_eve_app_page_themer_matrix_cell_4 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	type $eve_text__text_role_eve_app_page_themer_matrix_cell_5 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_flex__direction_eve_app_page_themer_matrix_cell_6 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['direction'] >
+	>
+	type $eve_flex__gap_eve_app_page_themer_matrix_cell_7 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['gap'] >
+	>
+	type $eve_flex__align_items_eve_app_page_themer_matrix_cell_8 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['align_items'] >
+	>
+	type $eve_flex__sub_eve_app_page_themer_matrix_cell_9 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_flex['sub'] >
+	>
+	type $eve_app_page_themer_matrix_toggle__variant_eve_app_page_themer_matrix_cell_10 = $mol_type_enforce<
+		ReturnType< $eve_app_page_themer_matrix_cell['sample_variant'] >
+		,
+		ReturnType< $eve_app_page_themer_matrix_toggle['variant'] >
+	>
+	type $eve_app_page_themer_matrix_toggle__colors_eve_app_page_themer_matrix_cell_11 = $mol_type_enforce<
+		ReturnType< $eve_app_page_themer_matrix_cell['sample_color'] >
+		,
+		ReturnType< $eve_app_page_themer_matrix_toggle['colors'] >
+	>
+	type $eve_app_page_themer_matrix_toggle__label_eve_app_page_themer_matrix_cell_12 = $mol_type_enforce<
+		ReturnType< $eve_app_page_themer_matrix_cell['label'] >
+		,
+		ReturnType< $eve_app_page_themer_matrix_toggle['label'] >
+	>
+	type $eve_text__content_eve_app_page_themer_matrix_cell_13 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	type $eve_text__text_role_eve_app_page_themer_matrix_cell_14 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_flex__direction_eve_app_page_themer_matrix_cell_15 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['direction'] >
+	>
+	type $eve_flex__gap_eve_app_page_themer_matrix_cell_16 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['gap'] >
+	>
+	type $eve_flex__align_items_eve_app_page_themer_matrix_cell_17 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['align_items'] >
+	>
+	type $eve_flex__sub_eve_app_page_themer_matrix_cell_18 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_flex['sub'] >
+	>
+	export class $eve_app_page_themer_matrix_cell extends $eve_flex {
+		Not_selected( ): $eve_app_page_themer_matrix_toggle
+		Not_selected_caption( ): $eve_text
+		Not_selected_column( ): $eve_flex
+		Selected( ): $eve_app_page_themer_matrix_toggle
+		Selected_caption( ): $eve_text
+		Selected_column( ): $eve_flex
+		direction( ): string
+		gap( ): string
+		size( ): string
+		colors( ): string
+		variant( ): string
+		sample_variant( next?: string ): string
+		sample_color( next?: string ): string
+		label( next?: string ): string
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=cell.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_app_page_themer_matrix_cell extends $.$eve_app_page_themer_matrix_cell {
+        Selected(): $.$eve_app_page_themer_matrix_toggle;
+    }
+}
+
+declare namespace $ {
+
+	type $eve_text__content_eve_app_page_themer_matrix_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	type $eve_text__text_role_eve_app_page_themer_matrix_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_text__content_eve_app_page_themer_matrix_3 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	type $eve_text__text_role_eve_app_page_themer_matrix_4 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_app_page_themer_matrix_cell__sample_variant_eve_app_page_themer_matrix_5 = $mol_type_enforce<
+		ReturnType< $eve_app_page_themer_matrix['cell_variant'] >
+		,
+		ReturnType< $eve_app_page_themer_matrix_cell['sample_variant'] >
+	>
+	type $eve_app_page_themer_matrix_cell__sample_color_eve_app_page_themer_matrix_6 = $mol_type_enforce<
+		ReturnType< $eve_app_page_themer_matrix['cell_color'] >
+		,
+		ReturnType< $eve_app_page_themer_matrix_cell['sample_color'] >
+	>
+	type $eve_app_page_themer_matrix_cell__label_eve_app_page_themer_matrix_7 = $mol_type_enforce<
+		ReturnType< $eve_app_page_themer_matrix['cell_label'] >
+		,
+		ReturnType< $eve_app_page_themer_matrix_cell['label'] >
+	>
+	type $eve_flex__wrap_eve_app_page_themer_matrix_8 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['wrap'] >
+	>
+	type $eve_flex__gap_eve_app_page_themer_matrix_9 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['gap'] >
+	>
+	type $eve_flex__sub_eve_app_page_themer_matrix_10 = $mol_type_enforce<
+		ReturnType< $eve_app_page_themer_matrix['Cells'] >
+		,
+		ReturnType< $eve_flex['sub'] >
+	>
+	export class $eve_app_page_themer_matrix extends $eve_flex {
+		Title( ): $eve_text
+		Hint( ): $eve_text
+		cell_variant( id: any): string
+		cell_color( id: any): string
+		cell_label( id: any): string
+		Cell( id: any): $eve_app_page_themer_matrix_cell
+		Cells( ): readonly(any)[]
+		Grid( ): $eve_flex
+		direction( ): string
+		gap( ): string
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=matrix.view.tree.d.ts.map
+declare namespace $.$$ {
+    /** Ключи ячеек матрицы: приём × роль, в порядке каталога комбинаций */
+    const $eve_app_page_themer_matrix_cells: readonly ["solid_primary", "solid_secondary", "solid_tertiary", "soft_primary", "soft_secondary", "soft_tertiary", "outline_primary", "outline_secondary", "outline_tertiary", "ghost_primary", "ghost_secondary", "ghost_tertiary", "text_primary", "text_secondary", "text_tertiary"];
+    type $eve_app_page_themer_matrix_cell_key = typeof $eve_app_page_themer_matrix_cells[number];
+    /**
+     * Матрица комбинаций: приём × роль, у каждой ячейки пара
+     * обычного и выбранного состояний, как в каталоге гипотезы.
+     */
+    class $eve_app_page_themer_matrix extends $.$eve_app_page_themer_matrix {
+        Cells(): $.$eve_app_page_themer_matrix_cell[];
+        cell_variant(key: $eve_app_page_themer_matrix_cell_key): $eve_surface_variant;
+        cell_color(key: $eve_app_page_themer_matrix_cell_key): $eve_surface_color;
+        cell_label(key: $eve_app_page_themer_matrix_cell_key): string;
+    }
+}
+
+declare namespace $ {
+
+	type $eve_text__content_eve_app_page_themer_sample_1 = $mol_type_enforce<
+		ReturnType< $eve_app_page_themer_sample['theme_name'] >
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	type $eve_text__text_role_eve_app_page_themer_sample_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_button__colors_eve_app_page_themer_sample_3 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['colors'] >
+	>
+	type $eve_button__variant_eve_app_page_themer_sample_4 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['variant'] >
+	>
+	type $eve_button__label_eve_app_page_themer_sample_5 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['label'] >
+	>
+	type $eve_button__colors_eve_app_page_themer_sample_6 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['colors'] >
+	>
+	type $eve_button__variant_eve_app_page_themer_sample_7 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['variant'] >
+	>
+	type $eve_button__label_eve_app_page_themer_sample_8 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['label'] >
+	>
+	type $eve_button__colors_eve_app_page_themer_sample_9 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['colors'] >
+	>
+	type $eve_button__variant_eve_app_page_themer_sample_10 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['variant'] >
+	>
+	type $eve_button__label_eve_app_page_themer_sample_11 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['label'] >
+	>
+	type $eve_button__colors_eve_app_page_themer_sample_12 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['colors'] >
+	>
+	type $eve_button__variant_eve_app_page_themer_sample_13 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['variant'] >
+	>
+	type $eve_button__label_eve_app_page_themer_sample_14 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['label'] >
+	>
+	type $eve_button__colors_eve_app_page_themer_sample_15 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['colors'] >
+	>
+	type $eve_button__variant_eve_app_page_themer_sample_16 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['variant'] >
+	>
+	type $eve_button__label_eve_app_page_themer_sample_17 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['label'] >
+	>
+	type $eve_button__colors_eve_app_page_themer_sample_18 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['colors'] >
+	>
+	type $eve_button__variant_eve_app_page_themer_sample_19 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['variant'] >
+	>
+	type $eve_button__label_eve_app_page_themer_sample_20 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['label'] >
+	>
+	type $eve_flex__sub_eve_app_page_themer_sample_21 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_flex['sub'] >
+	>
+	export class $eve_app_page_themer_sample extends $eve_flex {
+		theme_name( next?: string ): string
+		Title( ): $eve_text
+		Solid( ): $eve_button
+		Soft( ): $eve_button
+		Outline( ): $eve_button
+		Ghost( ): $eve_button
+		Danger( ): $eve_button
+		Success( ): $eve_button
+		Tools( ): $eve_flex
+		theme_attr( next?: string ): string
+		direction( ): string
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=sample.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_app_page_themer_sample extends $.$eve_app_page_themer_sample {
+        attr(): {
+            mol_theme: string;
+        };
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+
+	type $eve_app_page_themer_sample__theme_name_eve_app_page_themer_1 = $mol_type_enforce<
+		ReturnType< $eve_app_page_themer['sample_name'] >
+		,
+		ReturnType< $eve_app_page_themer_sample['theme_name'] >
+	>
+	type $eve_app_page_themer_sample__theme_attr_eve_app_page_themer_2 = $mol_type_enforce<
+		ReturnType< $eve_app_page_themer['sample_attr'] >
+		,
+		ReturnType< $eve_app_page_themer_sample['theme_attr'] >
+	>
+	type $eve_flex__direction_eve_app_page_themer_3 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['direction'] >
+	>
+	type $eve_flex__sub_eve_app_page_themer_4 = $mol_type_enforce<
+		ReturnType< $eve_app_page_themer['theme_samples'] >
+		,
+		ReturnType< $eve_flex['sub'] >
+	>
 	export class $eve_app_page_themer extends $eve_page {
 		Colors( ): $eve_app_page_themer_colors
+		Matrix( ): $eve_app_page_themer_matrix
+		sample_name( id: any): string
+		sample_attr( id: any): string
+		Theme_sample( id: any): $eve_app_page_themer_sample
+		theme_samples( ): readonly(any)[]
+		Themes( ): $eve_flex
 		title( ): string
 		Head( ): any
 		body( ): readonly(any)[]
@@ -10589,6 +13441,9 @@ declare namespace $ {
 //# sourceMappingURL=themer.view.tree.d.ts.map
 declare namespace $.$$ {
     class $eve_app_page_themer extends $.$eve_app_page_themer {
+        theme_samples(): $.$eve_app_page_themer_sample[];
+        sample_name(name: string): string;
+        sample_attr(name: string): string;
     }
 }
 
@@ -10640,6 +13495,10 @@ declare namespace $ {
 
 //# sourceMappingURL=list.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * List of checkboxes
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_check_list_demo
+     */
     class $mol_check_list extends $.$mol_check_list {
         options(): {
             [key: string]: string;
@@ -10665,6 +13524,10 @@ declare namespace $ {
 
 //# sourceMappingURL=switch.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Buttons which switching the state
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_switch_demo
+     */
     class $mol_switch extends $.$mol_switch {
         value(next?: string): string;
         option_checked(key: string, next?: boolean): boolean;
@@ -10696,6 +13559,10 @@ declare namespace $ {
 
 //# sourceMappingURL=deck.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * The component which arrange content in multiple tabs.
+     * @seehttps://mol.hyoo.ru/#!section=demos/demo=mol_deck_demo
+     */
     class $mol_deck extends $.$mol_deck {
         current(next?: string): string;
         switch_options(): Record<string, string>;
@@ -10708,6 +13575,7 @@ declare namespace $ {
 }
 
 declare namespace $ {
+    /** Installs service worker proxy, which caches all requests and respond from cache on http errors. */
     function $mol_offline_web(): void;
 }
 
@@ -10716,27 +13584,52 @@ declare namespace $ {
 
 declare namespace $ {
 
-	type $mol_link_source__uri_eve_app_1 = $mol_type_enforce<
+	type $eve_theme_auto__preset_eve_app_1 = $mol_type_enforce<
+		ReturnType< $eve_app['theme_preset'] >
+		,
+		ReturnType< $eve_theme_auto['preset'] >
+	>
+	type $eve_identity_select__value_eve_app_2 = $mol_type_enforce<
+		ReturnType< $eve_app['identity_preset'] >
+		,
+		ReturnType< $eve_identity_select['value'] >
+	>
+	type $eve_theme_select__value_eve_app_3 = $mol_type_enforce<
+		ReturnType< $eve_app['theme_preset'] >
+		,
+		ReturnType< $eve_theme_select['value'] >
+	>
+	type $mol_link_source__uri_eve_app_4 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $mol_link_source['uri'] >
 	>
-	type $mol_link_source__style_eve_app_2 = $mol_type_enforce<
+	type $mol_link_source__style_eve_app_5 = $mol_type_enforce<
 		({ 
 			'alignItems': string,
 		}) 
 		,
 		ReturnType< $mol_link_source['style'] >
 	>
-	type $mol_deck__items_eve_app_3 = $mol_type_enforce<
+	type $mol_deck__current_eve_app_6 = $mol_type_enforce<
+		ReturnType< $eve_app['deck_page'] >
+		,
+		ReturnType< $mol_deck['current'] >
+	>
+	type $mol_deck__items_eve_app_7 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $mol_deck['items'] >
 	>
 	export class $eve_app extends $eve_page {
-		Theme( ): $mol_theme_auto
+		theme_preset( next?: string ): string
+		Theme( ): $eve_theme_auto
+		identity_preset( next?: string ): string
+		Identity_select( ): $eve_identity_select
+		Theme_select( ): $eve_theme_select
 		Sources( ): $mol_link_source
 		Lights( ): $mol_lights_toggle
+		deck_page( next?: string ): string
 		Switch( ): ReturnType< ReturnType< $eve_app['Deck'] >['Switch'] >
 		Content( ): ReturnType< ReturnType< $eve_app['Deck'] >['Content'] >
 		Libraries( ): $eve_app_page_libraries
@@ -10755,7 +13648,19 @@ declare namespace $ {
 
 //# sourceMappingURL=app.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Main application component using mol_deck for tabbed page navigation
+     * The deck automatically creates tab switcher from item titles
+     */
     class $eve_app extends $.$eve_app {
+        /**
+         * Набор идентик бренда в бандле витрины (пребилд: приложения берут
+         * столько паков, сколько брендов обслуживают).
+         */
+        identity_packs(): readonly $eve_identity_pack[];
+        identity_preset(next?: string): string;
+        theme_preset(next?: string): string;
+        deck_page(next?: string): string;
     }
 }
 

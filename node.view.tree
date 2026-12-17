@@ -6,7 +6,7 @@ $mol_scroll $mol_view
 		tabindex <= tabindex -1
 	event *
 		^
-		scroll?event <=> event_scroll?event null
+		scroll? <=> event_scroll? null
 
 $mol_page $mol_view
 	dom_name \article
@@ -34,35 +34,6 @@ $mol_page $mol_view
 			dom_name \footer
 			sub <= foot /$mol_view
 
-$mol_svg $mol_view
-	dom_name \svg
-	dom_name_space \http://www.w3.org/2000/svg
-	font_size 16
-	font_family \
-	style_size *
-
-$mol_svg_root $mol_svg
-	dom_name \svg
-	attr *
-		^
-		viewBox <= view_box \0 0 100 100
-		preserveAspectRatio <= aspect \xMidYMid
-
-$mol_svg_path $mol_svg
-	dom_name \path
-	attr *
-		^
-		d <= geometry \
-
-
-$mol_icon $mol_svg_root
-	view_box \0 0 24 24
-	minimal_width 16
-	minimal_height 16
-	sub /
-		<= Path $mol_svg_path
-			geometry <= path \
-
 $eve_surface $mol_view
 	colors? null
 	variant? \solid
@@ -76,35 +47,60 @@ $mol_theme_auto $mol_plugin
 	light \$mol_theme_light
 	attr * mol_theme <= theme <= dark \$mol_theme_dark
 
-$mol_link $mol_view
-	uri \
-	dom_name \a
-	uri_off \
-	uri_native null
-	external false
+$eve_theme_auto $mol_theme_auto
+	preset? \
+
+$mol_ghost $mol_view
+	Sub $mol_view
+
+$mol_follower $mol_ghost
+	Anchor $mol_view
+	align /number
+		-.5
+		-.5
+	offset /number
+		0
+		0
+	style *
+		^
+		transform <= transform \
+
+$mol_pop $mol_view
+	showed? false
+	align_vert \
+	align_hor \
+	direction \ltr
+	align_enriched <= align \bottom_center
+	prefer \vert
+	auto /
+		<= bubble null
+	sub /
+		<= Anchor null
+	sub_visible /
+		<= Anchor
+		<= Follower $mol_follower
+			offset <= bubble_offset /number
+				0
+				1
+			align <= bubble_align /number
+				0
+				0
+			Anchor <= Anchor
+			Sub <= Bubble $mol_pop_bubble
+				visible <= anchor_visible false
+				content <= bubble_content /$mol_view_content
+				height_max <= height_max 9999
+
+$mol_pop_bubble $mol_view
+	sub <= content /$mol_view_content
+	style *
+		^
+		maxHeight <= height_max 9999
 	attr *
 		^
-		href <= uri_toggle \
-		title <= hint_safe <= hint \
-		target <= target \_self
-		download <= file_name \
-		mol_link_current <= current false
-		rel <= relation \
-	sub /$mol_view_content
-		<= title
-	arg *
-	event *
-		^
-		click?event <=> click?event <=> event_click?event null
-
-$mol_icon_script $mol_icon path \M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2H8C6.3,2 5,3.3 5,5V16H16V17C16,17.6 16.4,18 17,18H18V5C18,4.4 18.4,4 19,4C19.6,4 20,4.4 20,5V6H22V5C22,3.3 20.7,2 19,2Z
-
-$mol_icon_script_text $mol_icon path \M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2C20.7,2 22,3.3 22,5V6H20V5C20,4.4 19.6,4 19,4C18.4,4 18,4.4 18,5V18H17C16.4,18 16,17.6 16,17V16H5V5C5,3.3 6.3,2 8,2H19M8,6V8H15V6H8M8,10V12H14V10H8Z
-
-$mol_link_source $mol_link
-	hint @ \Source code
-	sub /
-		<= Icon $mol_icon_script_text
+		mol_pop_bubble_visible <= visible false
+		tabindex 0
+		popover \manual
 
 $mol_speck $mol_view
 	theme \$mol_theme_accent
@@ -113,14 +109,14 @@ $mol_speck $mol_view
 
 $mol_button $mol_view
 	enabled true
-	click?event null
-	event_click?event null
+	click? null
+	event_click? null
 	status? /
 	event *
 		^
-		click?event <=> activate?event <=> event_activate?event null
-		dblclick?event <=> clicks?event null
-		keydown?event <=> key_press?event <=> event_key_press?event null
+		click? <=> activate? <=> event_activate? null
+		dblclick? <=> clicks? null
+		keydown? <=> key_press? <=> event_key_press? null
 	attr *
 		^
 		disabled <= disabled false
@@ -151,14 +147,58 @@ $mol_check $mol_button_minor
 				sub /
 					<= title \
 
-$mol_check_icon $mol_check
+$mol_pick $mol_pop
+	event *
+		^
+		keydown? <=> keydown? null
+	Anchor <= Trigger $mol_check
+		minimal_width 40
+		minimal_height 40
+		enabled <= trigger_enabled true
+		checked? <=> showed?
+		clicks? <=> clicks? null
+		sub <= trigger_content /$mol_view_content
+			<= title
+		hint <= hint \
 
-$mol_icon_brightness_4 $mol_icon path \M12,18C11.11,18 10.26,17.8 9.5,17.45C11.56,16.5 13,14.42 13,12C13,9.58 11.56,7.5 9.5,6.55C10.26,6.2 11.11,6 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69Z
+$mol_paragraph $mol_view
+	line_height 24
+	letter_width 7
+	width_limit +Infinity
+	row_width 0
+	sub / <= title
 
-$mol_lights_toggle $mol_check_icon
-	Icon <= Lights_icon $mol_icon_brightness_4
-	hint @ \Toggle lights
-	checked? <=> lights? false
+$mol_dimmer $mol_paragraph
+	haystack \
+	needle \
+	sub <= parts /$mol_view_content
+	Low* $mol_paragraph
+		sub /
+			<= string* \
+	High* $mol_paragraph
+		sub /
+			<= string* \
+
+$mol_nav $mol_plugin
+	cycle? false
+	-
+	mod_ctrl false
+	mod_shift false
+	mod_alt false
+	-
+	keys_x? /
+	keys_y? /
+	-
+	current_x? null
+	current_y? null
+	-
+	event_up? null
+	event_down? null
+	event_left? null
+	event_right? null
+	event *
+		^
+		keydown? <=> event_key? null
 
 $mol_list $mol_view
 	render_visible_only true
@@ -174,25 +214,208 @@ $mol_list $mol_view
 		0
 		0
 
-$mol_paragraph $mol_view
-	line_height 24
-	letter_width 7
-	width_limit +Infinity
-	row_width 0
-	sub / <= title
+$mol_hotkey2 $mol_plugin
+	event *
+		^
+		keydown? <=> keydown? null
+	action *
+
+$mol_hotkey $mol_hotkey2
+	key *
+	mod_ctrl false
+	mod_alt false
+	mod_shift false
+
+$mol_string $mol_view
+	dom_name \input
+	enabled true
+	minimal_height 40
+	autocomplete false
+	selection? /number
+		0
+		0
+	auto /
+		<= selection_watcher null
+		<= error_report null
+	field *
+		^
+		disabled <= disabled false
+		value <= value_changed? <=> value? \
+		placeholder <= hint_visible <= hint \
+		spellcheck <= spellcheck true
+		autocomplete <= autocomplete_native \
+		selectionEnd <= selection_end 0
+		selectionStart <= selection_start 0
+		inputMode <= keyboard \text
+		enterkeyhint <= enter \go
+	attr *
+		^
+		maxlength <= length_max +Infinity
+		type <= type? \text
+	event *
+		^
+		input? <=> event_change? null
+	plugins /
+		<= Submit $mol_hotkey
+			mod_ctrl <= submit_with_ctrl false
+			key * enter? <=> submit? null
+
+$mol_svg $mol_view
+	dom_name \svg
+	dom_name_space \http://www.w3.org/2000/svg
+	font_size 16
+	font_family \
+	style_size *
+
+$mol_svg_root $mol_svg
+	dom_name \svg
+	attr *
+		^
+		viewBox <= view_box \0 0 100 100
+		preserveAspectRatio <= aspect \xMidYMid
+
+$mol_svg_path $mol_svg
+	dom_name \path
+	attr *
+		^
+		d <= geometry \
+
+
+$mol_icon $mol_svg_root
+	view_box \0 0 24 24
+	minimal_width 16
+	minimal_height 16
+	sub /
+		<= Path $mol_svg_path
+			geometry <= path \
+
+$mol_icon_close $mol_icon path \M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z
+
+$mol_search $mol_pop
+	query? \
+	suggests /string
+	plugins /$mol_plugin
+		^
+		<= Hotkey $mol_hotkey
+			key * escape? <=> clear? null
+		<= Nav $mol_nav
+			keys_y <= nav_components /$mol_view
+			current_y? <=> nav_focused? null
+	showed? <=> suggests_showed? false
+	align_hor \right
+	Anchor $mol_view
+		sub <= anchor_content /
+			<= Query $mol_string
+				value? <=> query? \
+				hint <= hint @ \Search...
+				submit? <=> submit? null
+				enabled <= enabled true
+				keyboard <= keyboard \search
+				enter <= enter \search
+				bring => bring
+			<= Clear $mol_button_minor
+				hint @ \Clear
+				enabled <= enabled true
+				click? <=> clear? null
+				sub /
+					<= Clear_icon $mol_icon_close
+	bubble_content /$mol_view_content
+		<= Bubble_pane $mol_scroll
+			sub /
+				<= Menu $mol_list
+					rows <= menu_items /$mol_view
+	Suggest* $mol_button_minor
+		click? <=> suggest_select*? null
+		sub <= suggest_content* /$mol_view_content
+			<= Suggest_label* $mol_dimmer
+				haystack <= suggest_label* \
+				needle <= query? \
+
+$mol_icon_dots_vertical $mol_icon path \M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z
+
+$mol_select $mol_pick
+	dictionary? *
+	options /string
+	value? \
+	option_label_default \
+	Option_row* $mol_button_minor
+		enabled <= enabled true
+		event_click? <=> event_select*? null
+		hint <= option_hint* null
+		sub <= option_content* /
+			<= Option_label* $mol_dimmer
+				haystack <= option_label* \
+				needle <= filter_pattern? \
+	No_options $mol_view
+		sub /
+			<= no_options_message @ \No options
+	plugins /
+		^
+		<= Nav $mol_nav
+			keys_y <= nav_components /$mol_view
+			current_y? <=> option_focused? null
+			cycle? <=> nav_cycle? true
+	hint @ \Pick..
+	bubble_content /
+		<= Filter
+		<= Bubble_pane $mol_scroll
+			sub /
+				<= Menu $mol_list
+					rows <= menu_content /$mol_view
+	Filter $mol_search
+		query? <=> filter_pattern? \
+		hint <= filter_hint @ \Filter..
+		submit? <=> submit? null
+		enabled <= enabled true
+	Trigger_icon $mol_icon_dots_vertical
+	trigger_enabled <= enabled
+
+$eve_identity_select $mol_select
+	hint @ \Identity..
+
+$eve_theme_select $mol_select
+	hint @ \Theme..
+
+$mol_link $mol_view
+	uri \
+	dom_name \a
+	uri_off \
+	uri_native null
+	external false
+	attr *
+		^
+		href <= uri_unsafe <= uri_toggle \
+		title <= hint_safe <= hint \
+		target <= target \_self
+		download <= file_name \
+		mol_link_current <= current false
+		rel <= relation \
+	sub /$mol_view_content
+		<= title
+	arg *
+	event *
+		^
+		click? <=> click? <=> event_click? null
+
+$mol_icon_script $mol_icon path \M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2H8C6.3,2 5,3.3 5,5V16H16V17C16,17.6 16.4,18 17,18H18V5C18,4.4 18.4,4 19,4C19.6,4 20,4.4 20,5V6H22V5C22,3.3 20.7,2 19,2Z
+
+$mol_icon_script_text $mol_icon path \M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2C20.7,2 22,3.3 22,5V6H20V5C20,4.4 19.6,4 19,4C18.4,4 18,4.4 18,5V18H17C16.4,18 16,17.6 16,17V16H5V5C5,3.3 6.3,2 8,2H19M8,6V8H15V6H8M8,10V12H14V10H8Z
+
+$mol_link_source $mol_link
+	hint @ \Source code
+	sub /
+		<= Icon $mol_icon_script_text
+
+$mol_check_icon $mol_check
+
+$mol_icon_brightness_4 $mol_icon path \M12,18C11.11,18 10.26,17.8 9.5,17.45C11.56,16.5 13,14.42 13,12C13,9.58 11.56,7.5 9.5,6.55C10.26,6.2 11.11,6 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69Z
+
+$mol_lights_toggle $mol_check_icon
+	Icon <= Lights_icon $mol_icon_brightness_4
+	hint @ \Toggle lights
+	checked? <=> lights? false
 
 $mol_stack $mol_view
-
-$mol_dimmer $mol_paragraph
-	haystack \
-	needle \
-	sub <= parts /$mol_view_content
-	Low* $mol_paragraph
-		sub /
-			<= string* \
-	High* $mol_paragraph
-		sub /
-			<= string* \
 
 $mol_text_code_token $mol_dimmer
 	attr *
@@ -457,15 +680,17 @@ $mol_text $mol_list
 	Paragraph* $mol_paragraph
 		sub <= block_content* /
 	Quote* $mol_text
-		uri_resolve* <= uri_resolve* \
 		text <= quote_text* \
-		highlight <= highlight \
 		auto_scroll null
-	List* $mol_text_list
+		highlight <= highlight \
 		uri_resolve* <= uri_resolve* \
+		code_sidebar_showed <= code_sidebar_showed true
+	List* $mol_text_list
 		type <= list_type* \-
 		text <= list_text* \
 		highlight <= highlight \
+		uri_resolve* <= uri_resolve* \
+		code_sidebar_showed <= code_sidebar_showed true
 	item_index* 0
 	Header* $mol_text_header
 		minimal_height 40
@@ -477,7 +702,7 @@ $mol_text $mol_list
 		row_themes <= pre_themes* /string
 		highlight <= highlight \
 		uri_resolve* <= uri_resolve* \
-		sidebar_showed <= pre_sidebar_showed <= code_sidebar_showed true
+		sidebar_showed <= code_sidebar_showed true
 	Cut* $mol_view dom_name \hr
 	- \Table
 	Table* $mol_grid
@@ -487,9 +712,10 @@ $mol_text $mol_list
 		cells <= table_cells* /
 	Table_cell* $mol_text
 		auto_scroll null
+		text <= table_cell_text* \
 		highlight <= highlight \
 		uri_resolve* <= uri_resolve* \
-		text <= table_cell_text* \
+		code_sidebar_showed <= code_sidebar_showed true
 	- \Grid
 	Grid* $mol_grid
 		rows <= grid_rows* /
@@ -497,9 +723,10 @@ $mol_text $mol_list
 		cells <= grid_cells* /
 	Grid_cell* $mol_text
 		auto_scroll null
+		text <= grid_cell_text* \
 		highlight <= highlight \
 		uri_resolve* <= uri_resolve* \
-		text <= grid_cell_text* \
+		code_sidebar_showed <= code_sidebar_showed true
 	- \Lines
 	String* $mol_dimmer
 		dom_name \span
@@ -529,9 +756,15 @@ $mol_text $mol_list
 		label /
 			<= Spoiler_label* $mol_text
 				text <= spoiler_label* \
+				highlight <= highlight \
+				uri_resolve* <= uri_resolve* \
+				code_sidebar_showed <= code_sidebar_showed true
 		content /
 			<= Spoiler_content* $mol_text
 				text <= spoiler_content* \
+				highlight <= highlight \
+				uri_resolve* <= uri_resolve* \
+				code_sidebar_showed <= code_sidebar_showed true
 
 $mol_text_header $mol_paragraph
 	level 1
@@ -562,35 +795,36 @@ $mol_text_list_item $mol_paragraph
 		mol_text_list_item_index <= index 0
 
 $eve_text $eve_surface
-	variant \text
+	variant? \text
 	colors? \medium
 	interactive? null
-	text_variant \bodyMd
+	text_role? \body
+	text_variant? null
 	text_align \start
 	font_weight_override? null
 	variable_font false
 	modifiers /string
-	content \
+	content? \
 	sub /
 		<= Body $mol_text
 			text <= content \
 
 $eve_flex $eve_surface
-	direction \row
-	justify_content \flex-start
-	align_items \stretch
-	wrap \nowrap
+	direction? \row
+	justify_content? \flex-start
+	align_items? \stretch
+	wrap? \nowrap
 	- потом подумать про спейсинги отдельно, 
 	- чтобы можно было прокинуть переменную типа или var(--SPx4) или shortcut типа SPx4
-	gap null
+	gap? null
 
 $eve_link $eve_text
-	variant \text
-	colors \primary
+	variant? \text
+	colors? \primary
 	interactive true
-	text_variant \bodyMd
+	text_role \link_text
 	modifiers /
-		underline
+		\underline
 
 $eve_app_page_libraries $eve_page
 	title \Libraries
@@ -601,7 +835,7 @@ $eve_app_page_libraries $eve_page
 			gap \1.25rem
 			sub /
 				<= How_title $eve_text
-					text_variant \headingSm
+					text_role \subheading
 					content <= how_to_title \
 				<= How_body $eve_text
 					content <= how_to_body \
@@ -629,57 +863,14 @@ $mol_book2 $mol_scroll
 	minimal_width 0
 	Gap* $mol_view title \
 
-$mol_hotkey $mol_plugin
-	event *
-		^
-		keydown?event <=> keydown?event null
-	key *
-	mod_ctrl false
-	mod_alt false
-	mod_shift false
-
-$mol_string $mol_view
-	dom_name \input
-	enabled true
-	minimal_height 40
-	autocomplete false
-	selection? /number
-		0
-		0
-	auto /
-		<= selection_watcher null
-		<= error_report null
-	field *
-		^
-		disabled <= disabled false
-		value <= value_changed? <=> value? \
-		placeholder <= hint_visible <= hint \
-		spellcheck <= spellcheck true
-		autocomplete <= autocomplete_native \
-		selectionEnd <= selection_end 0
-		selectionStart <= selection_start 0
-		inputMode <= keyboard \text
-		enterkeyhint <= enter \go
-	attr *
-		^
-		maxlength <= length_max +Infinity
-		type <= type? \text
-	event *
-		^
-		input?event <=> event_change?event null
-	plugins /
-		<= Submit $mol_hotkey
-			mod_ctrl <= submit_with_ctrl false
-			key * enter?event <=> submit?event null
-
 $mol_textarea $mol_stack
 	attr *
 		^
 		mol_textarea_clickable <= clickable? false
 		mol_textarea_sidebar_showed <= sidebar_showed false
 	event *
-		keydown?event <=> press?event null
-		pointermove?event <=> hover?event null
+		keydown? <=> press? null
+		pointermove? <=> hover? null
 	sub /
 		<= Edit $mol_textarea_edit
 			value? <=> value? \
@@ -757,69 +948,6 @@ $mol_icon_delete $mol_icon path \M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0
 
 $mol_icon_delete_outline $mol_icon path \M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8,9H16V19H8V9M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z
 
-$mol_ghost $mol_view
-	Sub $mol_view
-
-$mol_follower $mol_ghost
-	Anchor $mol_view
-	align /number
-		-.5
-		-.5
-	offset /number
-		0
-		0
-	style *
-		^
-		transform <= transform \
-
-$mol_pop $mol_view
-	showed? false
-	align_vert \
-	align_hor \
-	align \bottom_center
-	prefer \vert
-	auto /
-		<= bubble null
-	sub /
-		<= Anchor null
-	sub_visible /
-		<= Anchor
-		<= Follower $mol_follower
-			offset <= bubble_offset /number
-				0
-				1
-			align <= bubble_align /number
-				0
-				0
-			Anchor <= Anchor
-			Sub <= Bubble $mol_pop_bubble
-				content <= bubble_content /$mol_view_content
-				height_max <= height_max 9999
-
-$mol_pop_bubble $mol_view
-	sub <= content /$mol_view_content
-	style *
-		^
-		maxHeight <= height_max 9999
-	attr *
-		^
-		tabindex 0
-		popover \manual
-
-$mol_pick $mol_pop
-	event *
-		^
-		keydown?event <=> keydown?event null
-	Anchor <= Trigger $mol_check
-		minimal_width 40
-		minimal_height 40
-		enabled <= trigger_enabled true
-		checked? <=> showed?
-		clicks? <=> clicks? null
-		sub <= trigger_content /$mol_view_content
-			<= title
-		hint <= hint \
-
 $hyoo_tree_edit $mol_list
 	value? $mol_tree2
 	enabled true
@@ -874,7 +1002,7 @@ $eve_button $eve_flex
 		<= Label $eve_text
 			variant \text
 			colors? null
-			text_variant \bodyMd
+			text_role <= label_text_role \button_label
 			content <= label \
 	- mol_button
 	enabled true
@@ -896,8 +1024,8 @@ $eve_button $eve_flex
 		value <= error \
 
 $eve_tab $eve_button
-	size null
-	variant \text
+	size? null
+	variant? \text
 	colors <= tab_colors \primary
 	selected? false
 	attr *
@@ -907,7 +1035,42 @@ $eve_tab $eve_button
 		role \tab
 		aria-selected <= aria_checked
 
-$eve_selection_single $eve_surface
+$eve_collection $eve_surface
+	option_ids /string
+	option_key* \
+	option_disabled* false
+	option_aria_disabled* false
+	option_typeahead* \
+	option_row* \
+	option_dom_id* \
+	option_index* -1
+	option_first \
+	option_last \
+	option_navigable* true
+	option_activatable* true
+
+$eve_composite $eve_collection
+	active_id? \
+	focus_select? false
+	virtual_focus? false
+	orientation? \vertical
+	cycle? false
+	page_size? +10
+	typeahead_delay? +500
+	option_tab_index* -1
+	option_active* false
+	option_select*?event null
+	attr *
+		^
+		role <= aria_role \listbox
+		tabindex <= tab_index -1
+		aria-activedescendant <= activedescendant null string
+		aria-orientation <= aria_orientation null string
+	event *
+		^
+		keydown? <=> event_key? null
+
+$eve_selection_single $eve_collection
 	options *
 	value? \
 	option_ids /string
@@ -992,107 +1155,6 @@ $eve_app_page_sb_playground $mol_book2
 								<= Props_placeholder $mol_paragraph
 									title \Properties panel - coming soon
 
-$mol_nav $mol_plugin
-	cycle? false
-	-
-	mod_ctrl false
-	mod_shift false
-	mod_alt false
-	-
-	keys_x? /
-	keys_y? /
-	-
-	current_x? null
-	current_y? null
-	-
-	event_up?event null
-	event_down?event null
-	event_left?event null
-	event_right?event null
-	event *
-		^
-		keydown?event <=> event_key?event null
-
-$mol_icon_close $mol_icon path \M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z
-
-$mol_search $mol_pop
-	query? \
-	suggests /string
-	plugins /$mol_plugin
-		^
-		<= Hotkey $mol_hotkey
-			key * escape? <=> clear? null
-		<= Nav $mol_nav
-			keys_y <= nav_components /$mol_view
-			current_y?component <=> nav_focused?component null
-	showed? <=> suggests_showed? false
-	align_hor \right
-	Anchor $mol_view
-		sub <= anchor_content /
-			<= Query $mol_string
-				value? <=> query? \
-				hint <= hint @ \Search...
-				submit?event <=> submit?event null
-				enabled <= enabled true
-				keyboard <= keyboard \search
-				enter <= enter \search
-				bring => bring
-			<= Clear $mol_button_minor
-				hint @ \Clear
-				enabled <= enabled true
-				click?event <=> clear?event null
-				sub /
-					<= Clear_icon $mol_icon_close
-	bubble_content /$mol_view_content
-		<= Bubble_pane $mol_scroll
-			sub /
-				<= Menu $mol_list
-					rows <= menu_items /$mol_view
-	Suggest* $mol_button_minor
-		click?event <=> suggest_select*?event null
-		sub <= suggest_content* /$mol_view_content
-			<= Suggest_label* $mol_dimmer
-				haystack <= suggest_label* \
-				needle <= query? \
-
-$mol_icon_dots_vertical $mol_icon path \M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z
-
-$mol_select $mol_pick
-	dictionary? *
-	options /string
-	value? \
-	option_label_default \
-	Option_row* $mol_button_minor
-		enabled <= enabled true
-		event_click?event <=> event_select*?event null
-		sub <= option_content* /
-			<= Option_label* $mol_dimmer
-				haystack <= option_label* \
-				needle <= filter_pattern? \
-	No_options $mol_view
-		sub /
-			<= no_options_message @ \No options
-	plugins /
-		^
-		<= Nav $mol_nav
-			keys_y <= nav_components /$mol_view
-			current_y?component <=> option_focused?component null
-			cycle? <=> nav_cycle? true
-	hint @ \Pick..
-	bubble_content /
-		<= Filter
-		<= Bubble_pane $mol_scroll
-			sub /
-				<= Menu $mol_list
-					rows <= menu_content /$mol_view
-	Filter $mol_search
-		query? <=> filter_pattern? \
-		hint <= filter_hint @ \Filter..
-		submit?event <=> submit?event null
-		enabled <= enabled true
-	Trigger_icon $mol_icon_dots_vertical
-	trigger_enabled <= enabled
-
 $mol_book2_catalog $mol_book2
 	param \
 	spread? \
@@ -1138,9 +1200,29 @@ $mol_book2_catalog $mol_book2
 		sub /
 			<= Spread_close_icon $mol_icon_close
 
+$eve_menu_link $mol_link
+	- Пункт меню навигации: остаётся ссылкой, а его поверхность и состояния — наши
+	colors? \medium
+	size? \m
+	selected? null
+
 $eve_app_page_sb_catalog $mol_book2_catalog
-	- без понятия опять же, что это за компонент Placeholder и зачем он там нужен - 0 шансов и желания разбираться
+	- Пустой разворот книги (заглушка) каталогу не нужна: рисуем свои развороты
 	Placeholder null
+	- Каркас бокового меню — страница eve_page с фоном уровня поверхности
+	Menu $eve_page
+		title <= menu_title
+		tools /
+			^ menu_tools
+			^ addon_tools
+		- Заголовок бокового меню скрыт: активный пункт и так помечен в списке
+		Head null
+		body <= menu_body
+		foot <= menu_foot
+	- Пункты меню — ссылки-поверхности eve_menu_link вместо мол-овской верстки ссылок
+	Menu_link* $eve_menu_link
+		arg <= menu_link_arg*
+		sub <= menu_link_content*
 
 $eve_app_page_components_surface $eve_app_page_sb_page
 	title \Surface
@@ -1167,44 +1249,53 @@ $eve_app_page_components_surface $eve_app_page_sb_page
 								\
 				showcase <= Showcase_page $eve_app_page_sb_page
 					title \Showcase
-					body /
-						<= Hint $eve_text
-							variant \text
-							colors \low
-							text_variant \bodyMd
-							content \TODO: сделать по-другому селект этот, а то он путает...
-						<= Variant_select $mol_select
-							dictionary <= variants *
-								soft \Soft
-								solid \Solid
-								outline \Outline
-								ghost \Ghost
-							value? <=> Variant_select_value? \soft
-						<= Card $eve_flex
-							align_items \center
-							justify_content \center
-							sub /
-								<= Showcase_grid $eve_surface
-									sub <= grid_cells /
-	Grid_empty $eve_surface
-	Grid_column_header* $mol_paragraph
-		title <= grid_header_text* \
-	Grid_row_header* $mol_paragraph
-		title <= grid_row_text* \
+					body <= showcase_groups /
+	Showcase_group* $eve_flex
+		direction \column
+		sub /
+			<= Group_title* $eve_text
+				variant \text
+				colors \high
+				text_role \body
+				content <= group_title* \
+			<= Group_grid* $eve_surface
+				sub <= group_cells* /
+	Grid_empty* $mol_view
+	Grid_column_header* $eve_text
+		variant \text
+		colors \medium
+		text_role \caption
+		content <= grid_header_text* \
+	Grid_row_header* $eve_text
+		variant \text
+		colors \medium
+		text_role \caption
+		content <= grid_row_text* \
 	Grid_cell* $eve_surface
-		variant <= Variant_select_value
+		variant <= grid_cell_variant* \
 		colors <= grid_cell_color* \
 		state <= grid_cell_state* \
+		attr *
+			^
+			eve_selected <= grid_cell_selected* false
+		sub /
+			<= Cell_caption* $eve_text
+				variant \text
+				colors? null
+				text_role \caption
+				content <= grid_cell_caption* \
 
 $eve_button_inline $eve_button
-	variant \ghost
-	colors \primary
-	size \s
+	variant? \ghost
+	colors? \primary
+	size? \s
 	label \
 
 $eve_app_page_components_text $eve_app_page_sb_page
 	title \Text
 	Head null
+	style_variant* \
+	style_label* \
 	body /
 		<= Text_catalog $eve_app_page_sb_catalog
 			param \text
@@ -1217,12 +1308,12 @@ $eve_app_page_components_text $eve_app_page_sb_page
 							default_source \
 								\Live_text $eve_text
 								\	colors \medium
-								\	text_variant \bodyMd
+								\	text_role \body
 								\	text_align \start
 								\	font_weight_override? null
 								\	variable_font false
 								\	modifiers /
-								\		underline
+								\		\underline
 								\	content \The quick brown fox jumps over the lazy dog.
 								\
 				samples <= Samples_page $eve_app_page_sb_page
@@ -1240,39 +1331,46 @@ $eve_app_page_components_text $eve_app_page_sb_page
 									sub /
 										<= H1 $eve_text
 											colors \primary
-											text_variant \heading3xl
-											content \Heading 3xl
+											text_role \heading
+											content \Heading role
 										<= H2 $eve_text
-											text_variant \heading2xl
-											content \Heading 2xl
-										<= H3 $eve_text
-											text_variant \headingXl
-											content \Heading xl
+											text_role \subheading
+											content \Subheading role
 								<= Body_stack $eve_flex
 									direction \column
 									gap \0.5rem
 									sub /
-										<= B_lg $eve_text
-											text_variant \bodyLg
-											content \Body large — quick brown fox
 										<= B_md $eve_text
-											text_variant \bodyMd
-											content \Body medium — quick brown fox
+											text_role \body
+											content \Body role — quick brown fox
 										<= B_sm $eve_text
-											text_variant \bodySm
-											content \Body small — quick brown fox
+											text_role \caption
+											content \Caption role — quick brown fox
+								<= Brand_scale $eve_flex
+									direction \column
+									gap \0.5rem
+									sub /
+										<= Scale_title $eve_text
+											text_role \subheading
+											content \Brand scale (active identity catalog)
+										<= Style_list $eve_flex
+											direction \column
+											gap \0.25rem
+											sub <= style_rows /
+												<= Style_row* $eve_text
+													text_variant <= style_variant* \
+													content <= style_label* \
 								<= Align_demo $eve_text
 									colors \high
-									text_variant \bodyMd
-									text_align \center
+									text_role \body
 									content \Centered body (text_align)
 								<= Weight_demo $eve_text
-									text_variant \bodyMd
+									text_role \body
 									font_weight_override \bold
-									content \Bold override on bodyMd
+									content \Bold override on body role
 								<= Variable_hint $eve_text
 									colors \low
-									text_variant \bodySm
+									text_role \caption
 									content \Toggle variable_font in Playground for variable fonts (wght axis); static fonts ignore it.
 								<= Modifiers_row $eve_flex
 									direction \row
@@ -1281,25 +1379,25 @@ $eve_app_page_components_text $eve_app_page_sb_page
 									wrap \wrap
 									sub /
 										<= Mod_upper $eve_text
-											text_variant \bodyMd
+											text_role \body
 											modifiers /
-												uppercase
+												\uppercase
 											content \uppercase
 										<= Mod_strike $eve_text
-											text_variant \bodyMd
+											text_role \body
 											modifiers /
-												strikethrough
+												\strikethrough
 											content \strikethrough
 										<= Mod_under $eve_text
-											text_variant \bodyMd
+											text_role \body
 											modifiers /
-												underline
+												\underline
 											content \underline
 										<= Mod_combo $eve_text
-											text_variant \bodyMd
+											text_role \body
 											modifiers /
-												underline
-												strikethrough
+												\underline
+												\strikethrough
 											content \underline + strikethrough
 								<= Interactive_row $eve_flex
 									direction \row
@@ -1325,6 +1423,104 @@ $eve_app_page_components_link $eve_app_page_sb_page
 				\	font_weight_override? null
 				\	variable_font false
 				\
+
+$eve_app_page_components_menu $eve_app_page_sb_page
+	title \Menu
+	Head null
+	body /
+		<= Menu_catalog $eve_app_page_sb_catalog
+			param \menu
+			spreads *
+				bare <= Bare_page $eve_app_page_sb_page
+					title \Bare
+					body /
+						<= Bare_playground $eve_app_page_sb_playground
+							component_name \Live_menu_link
+							default_source \
+								\Live_menu_link $eve_menu_link
+								\	- Пункт меню: роль и размер берутся из осей поверхностей
+								\	colors \medium
+								\	size \m
+								\	title \Bare item
+								\	arg *
+								\		component \link
+								\
+				roles <= Roles_page $eve_app_page_sb_page
+					title \Roles
+					body /
+						<= Roles_playground $eve_app_page_sb_playground
+							component_name \Live_menu_link_roles
+							default_source \
+								\Live_menu_link_roles $eve_flex
+								\	- Пункты меню в ролях поверхностей
+								\	direction \column
+								\	sub /
+								\		<= Primary_item $eve_menu_link
+								\			colors \primary
+								\			title \Primary item
+								\			arg *
+								\				component \link
+								\		<= Danger_item $eve_menu_link
+								\			colors \danger
+								\			title \Danger item
+								\			arg *
+								\				component \link
+								\		<= High_item $eve_menu_link
+								\			colors \high
+								\			title \High item
+								\			arg *
+								\				component \link
+								\
+				sizes <= Sizes_page $eve_app_page_sb_page
+					title \Sizes
+					body /
+						<= Sizes_playground $eve_app_page_sb_playground
+							component_name \Live_menu_link_sizes
+							default_source \
+								\Live_menu_link_sizes $eve_flex
+								\	- Пункты меню в размерах поверхностей
+								\	direction \column
+								\	sub /
+								\		<= Small_item $eve_menu_link
+								\			size \s
+								\			title \Small item
+								\			arg *
+								\				component \link
+								\		<= Medium_item $eve_menu_link
+								\			size \m
+								\			title \Medium item
+								\			arg *
+								\				component \link
+								\		<= Large_item $eve_menu_link
+								\			size \l
+								\			title \Large item
+								\			arg *
+								\				component \link
+								\
+				selected <= Selected_page $eve_app_page_sb_page
+					title \Selected
+					body /
+						<= Selected_playground $eve_app_page_sb_playground
+							component_name \Live_menu_link_selected
+							default_source \
+								\Live_menu_link_selected $eve_flex
+								\	- Подпись выбранного пункта пока держится на состояниях роли
+								\	direction \column
+								\	sub /
+								\		<= First_item $eve_menu_link
+								\			title \First item
+								\			arg *
+								\				component \link
+								\		<= Second_item $eve_menu_link
+								\			selected true
+								\			title \Selected item
+								\			arg *
+								\				component \link
+								\		<= Third_item $eve_menu_link
+								\			title \Third item
+								\			arg *
+								\				component \link
+								\
 
 $eve_app_page_components_flex $eve_app_page_sb_page
 	title \Flex
@@ -1397,8 +1593,8 @@ $eve_app_page_components_button $eve_app_page_sb_page
 				- states <= States $eve_app_page_components_button_states
 
 $eve_alert $eve_flex
-	colors \info
-	variant \soft
+	colors? \info
+	variant? \soft
 	enabled? true
 	close?event null
 	attr *
@@ -1504,17 +1700,17 @@ $eve_app_page_components_alert $eve_app_page_sb_page
 
 
 $eve_avatar $eve_surface
-	variant \solid
-	colors \medium
+	variant? \solid
+	colors? \medium
 	size? \m
 	name \
 	uri \
 
 $eve_avatar_group $eve_flex
-	direction \row
-	align_items \center
-	wrap \nowrap
-	gap null
+	direction? \row
+	align_items? \center
+	wrap? \nowrap
+	gap? null
 	avatars *
 	avatar_ids /string
 	avatar_name* \
@@ -1561,13 +1757,12 @@ $eve_app_page_components_avatar $eve_app_page_sb_page
 								\		a \Alice
 								\		b \Bob
 								\		c \Carol
-								\	avatar_uri*
-								\		a \https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg
+								\	- Аватары без картинок: uri пустой, имена из avatars
 								\
 
 $eve_badge $eve_surface
-	variant \solid
-	colors \danger
+	variant? \solid
+	colors? \danger
 	size? \xs
 	attr *
 		^
@@ -1576,7 +1771,7 @@ $eve_badge $eve_surface
 		<= Text $eve_text
 			variant \text
 			colors? null
-			text_variant \bodyMd
+			text_role \badge_text
 			content <= value \
 
 $eve_app_page_components_badge $eve_app_page_sb_page
@@ -1595,7 +1790,7 @@ $eve_app_page_components_badge $eve_app_page_sb_page
 						\
 
 $eve_card $eve_flex
-	direction \column
+	direction? \column
 	sub /
 		<= Head $eve_surface
 			variant \ghost
@@ -1640,7 +1835,7 @@ $eve_chip $eve_flex
 		<= Label $eve_text
 			variant \text
 			colors? null
-			text_variant \bodyMd
+			text_role \chip_label
 			content <= label \
 		<= Remove $eve_button
 			variant \ghost
@@ -1714,9 +1909,9 @@ $eve_app_page_components_empty $eve_app_page_sb_page
 						\
 
 $eve_pagination $eve_flex
-	direction \row
-	align_items \center
-	gap \0.25rem
+	direction? \row
+	align_items? \center
+	gap? \0.25rem
 	flex_wrap \wrap
 	attr *
 		^
@@ -1749,7 +1944,7 @@ $eve_slider $eve_flex
 		<= Label $eve_text
 			variant \text
 			colors? null
-			text_variant \bodyMd
+			text_role \field_label
 			content <= label \
 		<= Input $mol_view
 			dom_name \input
@@ -1785,9 +1980,9 @@ $eve_app_page_components_slider $eve_app_page_sb_page
 $eve_radio $eve_button
 	disabled? null
 	colors? \primary
-	justify_content \center
-	align_items \center
-	size null
+	justify_content? \center
+	align_items? \center
+	size? null
 	attr *
 		^
 		mol_check_checked <= checked? false
@@ -1811,9 +2006,9 @@ $eve_radio $eve_button
 
 
 $eve_radio_labelled $eve_button
-	variant \ghost
+	variant? \ghost
 	size? \m
-	justify_content \flex-start
+	justify_content? \flex-start
 	attr *
 		^
 		for <= radio_id \
@@ -1827,7 +2022,7 @@ $eve_radio_labelled $eve_button
 		<= Label $eve_text
 			variant \text
 			colors? null
-			text_variant \bodyMd
+			text_role \field_label
 			content <= label \
 
 $eve_radio_group $eve_selection_single
@@ -1841,7 +2036,7 @@ $eve_radio_group $eve_selection_single
 				<= Option* $eve_radio_labelled
 					name <= group_name
 					value <= option_value*
-					checked? <= option_selected*
+					checked <= option_selected*
 					label <= option_label*
 					event_click?event <=> option_click*?event
 
@@ -1890,6 +2085,153 @@ $eve_app_page_components_radio $eve_app_page_sb_page
 								\	value? \option1
 								\
 
+$eve_field $eve_surface
+	dom_name \div
+	label? \
+	descr? \
+	error? \
+	error_visible? false
+	required? false
+	disabled? false
+	control null
+	sub /
+		<= Label $eve_field_label
+			attr *
+				^
+				for <= label_for null string
+			sub / <= label \
+		<= Body $eve_field_body
+			sub <= content /
+				<= Contract $eve_field_contract
+					Sub <= control
+					attr *
+						^
+						aria-describedby <= describedby null string
+						aria-invalid <= aria_invalid null string
+						aria-required <= required_attr null string
+						aria-disabled <= disabled_attr null string
+		<= Descr $eve_field_descr
+			sub / <= descr \
+		<= Error $eve_field_error
+			sub / <= error_shown \
+
+$eve_field_label $mol_view
+	dom_name \label
+
+$eve_field_body $eve_surface
+
+$eve_field_descr $mol_view
+
+$eve_field_error $mol_view
+
+$eve_field_contract $mol_ghost
+
+$eve_input $eve_field
+	value? \
+	hint? \
+	clearable? false
+	readonly? false
+	length_max? +Infinity
+	type? \text
+	keyboard? \text
+	clear?event null
+	control <= Edit $mol_string
+		value? <=> value?
+		hint <= hint
+		type <= type
+		keyboard <= keyboard
+		length_max <= length_max
+		field *
+			^
+			disabled <= disabled
+			readOnly <= readonly
+	Clear $eve_button
+		size \xs
+		variant \ghost
+		colors null
+		label \×
+		hint @ \Clear
+		enabled <= clear_enabled false
+		click?event <=> clear?event
+
+$eve_input_textarea $eve_input
+	Edit $mol_textarea_edit
+		value? <=> value?
+		hint <= hint
+		keyboard <= keyboard
+		length_max <= length_max
+		attr *
+			^
+			type null
+		field *
+			^
+			disabled <= disabled
+			readOnly <= readonly
+
+$eve_app_page_components_input $eve_app_page_sb_page
+	title \Input
+	Head null
+	body /
+		<= Input_catalog $eve_app_page_sb_catalog
+			param \input
+			spreads *
+				basic <= Basic_page $eve_app_page_sb_page
+					title \Basic
+					body /
+						<= Basic_playground $eve_app_page_sb_playground
+							component_name \Live_input
+							default_source \
+								\Live_input $eve_input
+								\	- Text input: stock $mol_string control inside the field contract
+								\	label \E-mail
+								\	hint \name@domain.com
+								\	value? \me@example.com
+								\	clearable? true
+								\
+				states <= States_page $eve_app_page_sb_page
+					title \States
+					body /
+						<= States_playground $eve_app_page_sb_playground
+							component_name \Live_input_states
+							default_source \
+								\Live_input_states $eve_input
+								\	- Validation contract: describe, visible error, required, limits
+								\	label \Password
+								\	descr \At least 8 characters
+								\	error? \Too short
+								\	error_visible? true
+								\	required? true
+								\	length_max? +32
+								\	type \password
+								\	clearable? true
+								\
+				disabled <= Disabled_page $eve_app_page_sb_page
+					title \Disabled and ReadOnly
+					body /
+						<= Disabled_playground $eve_app_page_sb_playground
+							component_name \Live_input_disabled
+							default_source \
+								\Live_input_disabled $eve_input
+								\	- Disabled and readonly in two forms
+								\	label \Nickname
+								\	value? \eve_user
+								\	disabled? false
+								\	readonly? false
+								\
+				textarea <= Textarea_page $eve_app_page_sb_page
+					title \Textarea
+					body /
+						<= Textarea_playground $eve_app_page_sb_playground
+							component_name \Live_input_textarea
+							default_source \
+								\Live_input_textarea $eve_input_textarea
+								\	- Multiline variant on stock $mol_textarea_edit
+								\	label \Comment
+								\	hint \Say something
+								\	value? \
+								\	descr \Three rows tall
+								\
+
 $eve_checkbox $eve_button
 	indeterminate? null
 	disabled? null
@@ -1909,9 +2251,9 @@ $eve_checkbox $eve_button
 
 
 $eve_checkbox_labelled $eve_button
-	variant \ghost
+	variant? \ghost
 	size? \m
-	justify_content \flex-start
+	justify_content? \flex-start
 	sub /
 		<= Checkbox $eve_checkbox
 			checked? <=> checked? false
@@ -1920,11 +2262,11 @@ $eve_checkbox_labelled $eve_button
 		<= Label $eve_text
 			variant \text
 			colors? null
-			text_variant \bodyMd
+			text_role \field_label
 			content <= label \
 
 
-$eve_selection_multiple $eve_surface
+$eve_selection_multiple $eve_collection
 	options *
 	option_ids /string
 	option_value* \
@@ -1945,21 +2287,21 @@ $eve_checkbox_group_labelled $eve_checkbox_labelled
 		<= Label $eve_text
 			variant \text
 			colors? null
-			text_variant \bodyMd
+			text_role \field_label
 			content <= label \
 
 $eve_checkbox_group $eve_selection_multiple
 	attr *
 		role \group
-		aria-label <= group_aria_label \Options
+		aria-label <= group_aria_label? \Options
 	sub /
 		<= Layout $eve_flex
 			direction \column
 			sub <= Options /
 				<= Option* $eve_checkbox_group_labelled
-					checked? <= option_selected*
-					disabled? <= option_disabled*
-					indeterminate? <= option_indeterminate*
+					checked <= option_selected*
+					disabled <= option_disabled*
+					indeterminate <= option_indeterminate*
 					label <= option_label*
 					event_click?event <=> option_click*?event
 
@@ -2031,9 +2373,9 @@ $eve_input_logical_switch $eve_button
 
 
 $eve_input_logical_switch_labelled $eve_button
-	variant \ghost
+	variant? \ghost
 	size? \m
-	justify_content \flex-start
+	justify_content? \flex-start
 	sub /
 		<= Switch $eve_input_logical_switch
 			checked? <=> checked? false
@@ -2109,8 +2451,9 @@ $eve_app_page_components_tab $eve_app_page_sb_page
 
 
 $eve_segmented_option $eve_button
-	variant \text
+	variant? \text
 	size? \s
+	label_text_role \option_text
 	label \
 	selected false
 	attr *
@@ -2121,8 +2464,15 @@ $eve_segmented_option $eve_button
 		aria-selected <= aria_checked
 
 $eve_segmented $eve_selection_single
-	variant \solid
-	colors \low
+	substrate_color \low
+	substrate_variant \solid
+	plate_color \lowest
+	plate_variant \solid
+	option_color \text
+	option_variant \text
+	option_label_text_role \option_text
+	variant <= substrate_variant \solid
+	colors <= substrate_color \low
 	size? \m
 	plate_width? \
 	plate_inset_start? \
@@ -2132,13 +2482,17 @@ $eve_segmented $eve_selection_single
 			sub /
 				<= Plate $eve_surface
 					interactive? false
-					colors \lowest
+					colors <= plate_color \lowest
+					variant <= plate_variant \solid
 					style *
 						width <= plate_width
 						insetInlineStart <= plate_inset_start
 						- borderRadius <= plate_border_radius
 				^ segments /
 					<= Segment* $eve_segmented_option
+						variant <= option_variant \text
+						colors <= option_color \text
+						label_text_role <= option_label_text_role \option_text
 						selected <= option_selected*
 						label <= option_label*
 						event_click?event <=> option_click*?event
@@ -2176,6 +2530,7 @@ $eve_app_page_components $eve_page
 				surfaces <= Surfaces $eve_app_page_components_surface
 				text <= Text $eve_app_page_components_text
 				link <= Link $eve_app_page_components_link
+				menu <= Menu $eve_app_page_components_menu
 				flex <= Flex $eve_app_page_components_flex
 				button <= Button $eve_app_page_components_button
 				alert <= Alert $eve_app_page_components_alert
@@ -2188,6 +2543,7 @@ $eve_app_page_components $eve_page
 				slider <= Slider $eve_app_page_components_slider
 				- delimiter for input logical (Надо где-то его придумать) 
 				radio <= Radio $eve_app_page_components_radio
+				input <= Input $eve_app_page_components_input
 				checkbox <= Checkbox $eve_app_page_components_checkbox
 				switch <= Switch $eve_app_page_components_switch
 				tab <= Tab $eve_app_page_components_tab
@@ -2230,6 +2586,9 @@ $mol_labeler $mol_list
 			sub <= content /
 
 $mol_form_field $mol_labeler
+	attr *
+		^
+		mol_form_field_state <= state null string
 	bids /string
 	label /
 		<= name \
@@ -2369,8 +2728,8 @@ $mol_form $mol_list
 	submit_blocked false
 	event *
 		^
-		keydown?event <=> keydown?event null
-	save?event null
+		keydown? <=> keydown? null
+	save? null
 	message_done @ \Saved
 	errors *string
 		\Form invalid
@@ -2484,11 +2843,113 @@ $eve_app_page_themer_colors $mol_row
 					sub /
 						<= Demo_site $eve_app_demo
 
+$eve_app_page_themer_matrix_toggle $eve_button
+	selected? false
+	attr *
+		^
+		eve_selected <= selected? false
+
+$eve_app_page_themer_matrix_cell $eve_flex
+	direction \row
+	gap \1rem
+	size \s
+	colors \low
+	variant \soft
+	sample_variant? \
+	sample_color? \
+	label? \
+	sub /
+		<= Not_selected_column $eve_flex
+			direction \column
+			gap \0.25rem
+			align_items \center
+			sub /
+				<= Not_selected $eve_app_page_themer_matrix_toggle
+					variant <= sample_variant
+					colors <= sample_color
+					label <= label
+				<= Not_selected_caption $eve_text
+					content \не выбран
+					text_role \caption
+		<= Selected_column $eve_flex
+			direction \column
+			gap \0.25rem
+			align_items \center
+			sub /
+				<= Selected $eve_app_page_themer_matrix_toggle
+					variant <= sample_variant
+					colors <= sample_color
+					label <= label
+				<= Selected_caption $eve_text
+					content \выбран
+					text_role \caption
+
+$eve_app_page_themer_matrix $eve_flex
+	direction \column
+	gap \1rem
+	sub /
+		<= Title $eve_text
+			content \Матрица состояний
+			text_role \subheading
+		<= Hint $eve_text
+			content \Каждая ячейка показывает пару состояний рядом: обычное и выбранное. Клик по образцу переключает выбор.
+			text_role \body
+		<= Grid $eve_flex
+			wrap \wrap
+			gap \1.5rem
+			sub <= Cells /
+				<= Cell* $eve_app_page_themer_matrix_cell
+					sample_variant <= cell_variant* \
+					sample_color <= cell_color* \
+					label <= cell_label* \
+
+$eve_app_page_themer_sample $eve_flex
+	theme_name? \
+	theme_attr? \
+	direction \column
+	sub /
+		<= Title $eve_text
+			content <= theme_name \
+			text_role \body
+		<= Tools $eve_flex
+			sub /
+				<= Solid $eve_button
+					colors \primary
+					variant \solid
+					label \Primary
+				<= Soft $eve_button
+					colors \primary
+					variant \soft
+					label \Soft
+				<= Outline $eve_button
+					colors \primary
+					variant \outline
+					label \Outline
+				<= Ghost $eve_button
+					colors \primary
+					variant \ghost
+					label \Ghost
+				<= Danger $eve_button
+					colors \danger
+					variant \solid
+					label \Danger
+				<= Success $eve_button
+					colors \success
+					variant \soft
+					label \Success
+
 $eve_app_page_themer $eve_page
 	title \Themer
 	Head null
 	body /
 		<= Colors $eve_app_page_themer_colors
+		<= Matrix $eve_app_page_themer_matrix
+		<= Themes $eve_flex
+			direction \column
+			sub <= theme_samples /
+				<= Theme_sample* $eve_app_page_themer_sample
+					theme_name <= sample_name* \
+					theme_attr <= sample_attr* \
 
 $mol_check_list $mol_view
 	dictionary *
@@ -2515,14 +2976,21 @@ $mol_deck $mol_list
 		<= Content $mol_view
 
 $eve_app $eve_page
+	theme_preset? \
+	identity_preset? \mol
 	plugins /
-		<= Theme $mol_theme_auto
+		<= Theme $eve_theme_auto
+			preset? <=> theme_preset? \
 	title \$eve
 	head /
 		<= Title
 		<= Switch
 		<= Tools
 	tools /
+		<= Identity_select $eve_identity_select
+			value? <=> identity_preset? \mol
+		<= Theme_select $eve_theme_select
+			value? <=> theme_preset? \
 		<= Sources $mol_link_source
 			uri \https://github.com/b-on-g/eve
 			style *
@@ -2531,6 +2999,7 @@ $eve_app $eve_page
 	body /
 		<= Content
 	Deck $mol_deck
+		current? <=> deck_page? \
 		Switch => Switch
 		Content => Content
 		items /

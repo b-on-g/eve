@@ -41,7 +41,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    const mod = require('module');
+    const mod = require /****/('module');
     const internals = mod.builtinModules;
     function $node_internal_check(name) {
         if (name.startsWith('node:'))
@@ -81,7 +81,7 @@ var $;
 var $;
 (function ($) {
     function $mol_fail_hidden(error) {
-        throw error;
+        throw error; /// Use 'Never Pause Here' breakpoint in DevTools or simply blackbox this script
     }
     $.$mol_fail_hidden = $mol_fail_hidden;
 })($ || ($ = {}));
@@ -139,8 +139,8 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    const path = require('path');
-    const mod = require('module');
+    const path = require /****/('path');
+    const mod = require /****/('module');
     const localRequire = mod.createRequire(path.join(process.cwd(), 'package.json'));
     function $node_autoinstall(name) {
         try {
@@ -247,6 +247,7 @@ var $;
                     ])
                 ].map(frame_normalize).join('\n')
             });
+            // в nodejs, что б не дублировалось cause в консоли
             Object.defineProperty(this, 'cause', {
                 get: () => cause
             });
@@ -280,6 +281,11 @@ var $;
 var $;
 (function ($) {
     const instances = new WeakSet();
+    /**
+     * Proxy that delegates all to lazy returned target.
+     *
+     * 	$mol_delegate( Array.prototype , ()=> fetch_array() )
+     */
     function $mol_delegate(proto, target) {
         const proxy = new Proxy(proto, {
             get: (_, field) => {
@@ -423,6 +429,9 @@ var $;
         [Symbol.dispose]() {
             this.destructor();
         }
+        //[ Symbol.toPrimitive ]( hint: string ) {
+        //	return hint === 'number' ? this.valueOf() : this.toString()
+        //}
         toString() {
             return this[Symbol.toStringTag] || this.constructor.name + '<>';
         }
@@ -473,6 +482,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Generates unique identifier. */
     function $mol_guid(length = 8, exists = () => false) {
         for (;;) {
             let id = Math.random().toString(36).substring(2, length + 2).toUpperCase();
@@ -488,11 +498,16 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Special status statuses. */
     let $mol_wire_cursor;
     (function ($mol_wire_cursor) {
+        /** Update required. */
         $mol_wire_cursor[$mol_wire_cursor["stale"] = -1] = "stale";
+        /** Some of (transitive) pub update required. */
         $mol_wire_cursor[$mol_wire_cursor["doubt"] = -2] = "doubt";
+        /** Actual state but may be dropped. */
         $mol_wire_cursor[$mol_wire_cursor["fresh"] = -3] = "fresh";
+        /** State will never be changed. */
         $mol_wire_cursor[$mol_wire_cursor["final"] = -4] = "final";
     })($mol_wire_cursor = $.$mol_wire_cursor || ($.$mol_wire_cursor = {}));
 })($ || ($ = {}));
@@ -501,6 +516,9 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /**
+     * Collects subscribers in compact array. 28B
+     */
     class $mol_wire_pub extends Object {
         constructor(id = `$mol_wire_pub:${$mol_guid()}`) {
             super();
@@ -508,10 +526,17 @@ var $;
         }
         [Symbol.toStringTag];
         data = [];
+        // Derived objects should be Arrays.
         static get [Symbol.species]() {
             return Array;
         }
-        sub_from = 0;
+        /**
+         * Index of first subscriber.
+         */
+        sub_from = 0; // 4B
+        /**
+         * All current subscribers.
+         */
         get sub_list() {
             const res = [];
             for (let i = this.sub_from; i < this.data.length; i += 2) {
@@ -519,14 +544,23 @@ var $;
             }
             return res;
         }
+        /**
+         * Has any subscribers or not.
+         */
         get sub_empty() {
             return this.sub_from === this.data.length;
         }
+        /**
+         * Subscribe subscriber to this publisher events and return position of subscriber that required to unsubscribe.
+         */
         sub_on(sub, pub_pos) {
             const pos = this.data.length;
             this.data.push(sub, pub_pos);
             return pos;
         }
+        /**
+         * Unsubscribe subscriber from this publisher events by subscriber position provided by `on(pub)`.
+         */
         sub_off(sub_pos) {
             if (!(sub_pos < this.data.length)) {
                 $mol_fail(new Error(`Wrong pos ${sub_pos}`));
@@ -539,21 +573,39 @@ var $;
             if (end === this.sub_from)
                 this.reap();
         }
+        /**
+         * Called when last sub was unsubscribed.
+         **/
         reap() { }
+        /**
+         * Autowire this publisher with current subscriber.
+         **/
         promote() {
             $mol_wire_auto()?.track_next(this);
         }
+        /**
+         * Enforce actualization. Should not throw errors.
+         */
         fresh() { }
+        /**
+         * Allow to put data to caches in the subtree.
+         */
         complete() { }
         get incompleted() {
             return false;
         }
+        /**
+         * Notify subscribers about self changes.
+         */
         emit(quant = $mol_wire_cursor.stale) {
             for (let i = this.sub_from; i < this.data.length; i += 2) {
                 ;
                 this.data[i].absorb(quant, this.data[i + 1]);
             }
         }
+        /**
+         * Moves peer from one position to another. Doesn't clear data at old position!
+         */
         peer_move(from_pos, to_pos) {
             const peer = this.data[from_pos];
             const self_pos = this.data[from_pos + 1];
@@ -561,6 +613,9 @@ var $;
             this.data[to_pos + 1] = self_pos;
             peer.peer_repos(self_pos, to_pos);
         }
+        /**
+         * Updates self position in the peer.
+         */
         peer_repos(peer_pos, self_pos) {
             this.data[peer_pos + 1] = self_pos;
         }
@@ -576,10 +631,16 @@ var $;
 var $;
 (function ($) {
     $.$mol_wire_auto_sub = null;
+    /**
+     * When fulfilled, all publishers are promoted to this subscriber on access to its.
+     */
     function $mol_wire_auto(next = $.$mol_wire_auto_sub) {
         return $.$mol_wire_auto_sub = next;
     }
     $.$mol_wire_auto = $mol_wire_auto;
+    /**
+     * Affection queue. Used to prevent accidental stack overflow on emit.
+     */
     $.$mol_wire_affected = [];
 })($ || ($ = {}));
 
@@ -587,6 +648,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    // https://docs.google.com/document/d/1FTascZXT9cxfetuPRT2eXPQKXui4nWFivUnS_335T3U/preview#
     $['devtoolsFormatters'] ||= [];
     function $mol_dev_format_register(config) {
         $['devtoolsFormatters'].push(config);
@@ -638,6 +700,7 @@ var $;
                 return false;
             if (!val)
                 return false;
+            // if( Error.isError( val ) ) true
             if (val[$.$mol_dev_format_body])
                 return true;
             return false;
@@ -655,12 +718,16 @@ var $;
                     return $.$mol_dev_format_accent($mol_dev_format_native(val), '💨', $mol_dev_format_native(error), '');
                 }
             }
+            // if( Error.isError( val ) ) {
+            // 	return $mol_dev_format_native( val )
+            // }
             return null;
         },
     });
     function $mol_dev_format_native(obj) {
         if (typeof obj === 'undefined')
             return $.$mol_dev_format_shade('undefined');
+        // if( ![ 'object', 'function', 'symbol' ].includes( typeof obj )  ) return obj
         return [
             'object',
             {
@@ -715,9 +782,18 @@ var $;
         'color': 'gray',
     });
     $.$mol_dev_format_indent = $.$mol_dev_format_div.bind(null, {
-        'margin-left': '13px'
+        'margin-inline-start': '13px'
     });
     class Stack extends Array {
+        // [ Symbol.toPrimitive ]() {
+        // 	return this.toString()
+        // }
+        match(...args) {
+            return this.toString().match(...args);
+        }
+        split(...args) {
+            return this.toString().split(...args);
+        }
         toString() {
             return this.join('\n');
         }
@@ -740,6 +816,7 @@ var $;
             this.method = call.getMethodName() ?? '';
             if (this.method === this.function)
                 this.method = '';
+            // const func = c.getFunction()
             this.pos = [call.getEnclosingLineNumber() ?? 0, call.getEnclosingColumnNumber() ?? 0];
             this.eval = call.getEvalOrigin() ?? '';
             this.source = call.getScriptNameOrSourceURL() ?? '';
@@ -786,9 +863,16 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /**
+     * Publisher that can auto collect other publishers. 32B
+     *
+     * 	P1 P2 P3 P4 S1 S2 S3
+     * 	^           ^
+     * 	pubs_from   subs_from
+     */
     class $mol_wire_pub_sub extends $mol_wire_pub {
-        pub_from = 0;
-        cursor = $mol_wire_cursor.stale;
+        pub_from = 0; // 4B
+        cursor = $mol_wire_cursor.stale; // 4B
         get temp() {
             return false;
         }
@@ -906,10 +990,27 @@ var $;
                 return;
             this.cursor = quant;
             this.emit($mol_wire_cursor.doubt);
+            // if( pos >= 0 && pos < this.sub_from - 2 ) {
+            // 	const pub = this.data[ pos ] as $mol_wire_pub
+            // 	if( pub instanceof $mol_wire_task ) return
+            // 	for(
+            // 		let cursor = this.pub_from;
+            // 		cursor < this.sub_from;
+            // 		cursor += 2
+            // 	) {
+            // 		const pub = this.data[ cursor ] as $mol_wire_pub
+            // 		if( pub instanceof $mol_wire_task ) {
+            // 			pub.destructor()
+            // 		}
+            // 	}
+            // }
         }
         [$mol_dev_format_head]() {
             return $mol_dev_format_native(this);
         }
+        /**
+         * Is subscribed to any publisher or not.
+         */
         get pub_empty() {
             return this.sub_from === this.pub_from;
         }
@@ -950,6 +1051,13 @@ var $;
 var $;
 (function ($) {
     const wrappers = new WeakMap();
+    /**
+     * Suspendable task with support both sync/async api.
+     *
+     * 	A1 A2 A3 A4 P1 P2 P3 P4 S1 S2 S3
+     * 	^           ^           ^
+     * 	args_from   pubs_from   subs_from
+     **/
     class $mol_wire_fiber extends $mol_wire_pub_sub {
         task;
         host;
@@ -970,6 +1078,7 @@ var $;
             });
         }
         static sync() {
+            // Sync whole fiber graph
             while (this.planning.size) {
                 for (const fiber of this.planning) {
                     this.planning.delete(fiber);
@@ -980,6 +1089,7 @@ var $;
                     fiber.fresh();
                 }
             }
+            // Collect garbage
             while (this.reaping.size) {
                 const fibers = this.reaping;
                 this.reaping = new Set;
@@ -1131,6 +1241,10 @@ var $;
             this.cursor = $mol_wire_cursor.stale;
             this.fresh();
         }
+        /**
+         * Synchronous execution. Throws Promise when waits async task (SuspenseAPI provider).
+         * Should be called inside SuspenseAPI consumer (ie fiber).
+         */
         sync() {
             if (!$mol_wire_fiber.warm) {
                 return this.result();
@@ -1145,6 +1259,10 @@ var $;
             }
             return this.cache;
         }
+        /**
+         * Asynchronous execution.
+         * It's SuspenseAPI consumer. So SuspenseAPI providers can be called inside.
+         */
         async async_raw() {
             while (true) {
                 this.fresh();
@@ -1157,6 +1275,7 @@ var $;
                 if (!$mol_promise_like(this.cache))
                     return this.cache;
                 if (this.cursor === $mol_wire_cursor.final) {
+                    // never ends on destructed fiber
                     await new Promise(() => { });
                 }
             }
@@ -1204,6 +1323,10 @@ var $;
 var $;
 (function ($) {
     $.$mol_compare_deep_cache = new WeakMap();
+    /**
+     * Deeply compares two values. Returns true if equal.
+     * Define `Symbol.toPrimitive` to customize.
+     */
     function $mol_compare_deep(left, right) {
         if (Object.is(left, right))
             return true;
@@ -1343,6 +1466,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Log begin of collapsed group only when some logged inside, returns func to close group */
     function $mol_log3_area_lazy(event) {
         const self = this.$;
         const stack = self.$mol_log3_stack;
@@ -1367,6 +1491,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Position in any resource. */
     class $mol_span extends $mol_object2 {
         uri;
         source;
@@ -1382,13 +1507,17 @@ var $;
             this.length = length;
             this[Symbol.toStringTag] = this.uri + ('#' + this.row + ':' + this.col + '/' + this.length);
         }
+        /** Span for begin of unknown resource */
         static unknown = $mol_span.begin('?');
+        /** Makes new span for begin of resource. */
         static begin(uri, source = '') {
             return new $mol_span(uri, source, 1, 1, 0);
         }
+        /** Makes new span for end of resource. */
         static end(uri, source) {
             return new $mol_span(uri, source, 1, source.length + 1, 0);
         }
+        /** Makes new span for entire resource. */
         static entire(uri, source) {
             return new $mol_span(uri, source, 1, 1, source.length);
         }
@@ -1403,15 +1532,19 @@ var $;
                 length: this.length
             };
         }
+        /** Makes new error for this span. */
         error(message, Class = Error) {
             return new Class(`${message} (${this})`);
         }
+        /** Makes new span for same uri. */
         span(row, col, length) {
             return new $mol_span(this.uri, this.source, row, col, length);
         }
+        /** Makes new span after end of this. */
         after(length = 0) {
             return new $mol_span(this.uri, this.source, this.row, this.col + this.length, length);
         }
+        /** Makes new span between begin and end. */
         slice(begin, end = -1) {
             let len = this.length;
             if (begin < 0)
@@ -1434,6 +1567,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Serializes tree to string in tree format. */
     function $mol_tree2_to_string(tree) {
         let output = [];
         function dump(tree, prefix = '') {
@@ -1477,12 +1611,25 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /**
+     * Abstract Syntax Tree with human readable serialization.
+     * Avoid direct instantiation. Use static factories instead.
+     * @see https://github.com/nin-jin/tree.d
+     */
     class $mol_tree2 extends Object {
         type;
         value;
         kids;
         span;
-        constructor(type, value, kids, span) {
+        constructor(
+        /** Type of structural node, `value` should be empty */
+        type, 
+        /** Content of data node, `type` should be empty */
+        value, 
+        /** Child nodes */
+        kids, 
+        /** Position in most far source resource */
+        span) {
             super();
             this.type = type;
             this.value = value;
@@ -1490,12 +1637,15 @@ var $;
             this.span = span;
             this[Symbol.toStringTag] = type || '\\' + value;
         }
+        /** Makes collection node. */
         static list(kids, span = $mol_span.unknown) {
             return new $mol_tree2('', '', kids, span);
         }
+        /** Makes new derived collection node. */
         list(kids) {
             return $mol_tree2.list(kids, this.span);
         }
+        /** Makes data node for any string. */
         static data(value, kids = [], span = $mol_span.unknown) {
             const chunks = value.split('\n');
             if (chunks.length > 1) {
@@ -1509,21 +1659,26 @@ var $;
             }
             return new $mol_tree2('', value, kids, span);
         }
+        /** Makes new derived data node. */
         data(value, kids = []) {
             return $mol_tree2.data(value, kids, this.span);
         }
+        /** Makes struct node. */
         static struct(type, kids = [], span = $mol_span.unknown) {
             if (/[ \n\t\\]/.test(type)) {
                 $$.$mol_fail(span.error(`Wrong type ${JSON.stringify(type)}`));
             }
             return new $mol_tree2(type, '', kids, span);
         }
+        /** Makes new derived structural node. */
         struct(type, kids = []) {
             return $mol_tree2.struct(type, kids, this.span);
         }
+        /** Makes new derived node with different kids id defined. */
         clone(kids, span = this.span) {
             return new $mol_tree2(this.type, this.value, kids, span);
         }
+        /** Returns multiline text content. */
         text() {
             var values = [];
             for (var kid of this.kids) {
@@ -1533,15 +1688,20 @@ var $;
             }
             return this.value + values.join('\n');
         }
+        /** Parses tree format. */
+        /** @deprecated Use $mol_tree2_from_string */
         static fromString(str, uri = 'unknown') {
             return $$.$mol_tree2_from_string(str, uri);
         }
+        /** Serializes to tree format. */
         toString() {
             return $$.$mol_tree2_to_string(this);
         }
+        /** Makes new tree with node overrided by path. */
         insert(value, ...path) {
             return this.update($mol_maybe(value), ...path)[0];
         }
+        /** Makes new tree with node overrided by path. */
         update(value, ...path) {
             if (path.length === 0)
                 return value;
@@ -1574,6 +1734,7 @@ var $;
                 return [this.clone(kids)];
             }
         }
+        /** Query nodes by path. */
         select(...path) {
             let next = [this];
             for (const type of path) {
@@ -1600,6 +1761,7 @@ var $;
             }
             return this.list(next);
         }
+        /** Filter kids by path or value. */
         filter(path, value) {
             const sub = this.kids.filter(item => {
                 var found = item.select(...path);
@@ -1627,9 +1789,11 @@ var $;
                 $mol_fail_hidden(error);
             }
         }
+        /** Transform tree through context with transformers */
         hack(belt, context = {}) {
             return [].concat(...this.kids.map(child => child.hack_self(belt, context)));
         }
+        /** Makes Error with node coordinates. */
         error(message, Class = Error) {
             return this.span.error(`${message}\n${this.clone([])}`, Class);
         }
@@ -1647,6 +1811,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Syntax error with cordinates and source line snippet. */
     class $mol_error_syntax extends SyntaxError {
         reason;
         line;
@@ -1665,6 +1830,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Parses tree format from string. */
     function $mol_tree2_from_string(str, uri = '?') {
         const span = $mol_span.entire(uri, str);
         var root = $mol_tree2.list([], span);
@@ -1674,6 +1840,7 @@ var $;
             var indent = 0;
             var line_start = pos;
             row++;
+            // read indent
             while (str.length > pos && str[pos] == '\t') {
                 indent++;
                 pos++;
@@ -1682,8 +1849,10 @@ var $;
                 min_indent = indent;
             }
             indent -= min_indent;
+            // invalid tab size
             if (indent < 0 || indent >= stack.length) {
                 const sp = span.span(row, 1, pos - line_start);
+                // skip error line
                 while (str.length > pos && str[pos] != '\n') {
                     pos++;
                 }
@@ -1698,7 +1867,9 @@ var $;
             }
             stack.length = indent + 1;
             var parent = stack[indent];
+            // parse types
             while (str.length > pos && str[pos] != '\\' && str[pos] != '\n') {
+                // type can not contain space and tab
                 var error_start = pos;
                 while (str.length > pos && (str[pos] == ' ' || str[pos] == '\t')) {
                     pos++;
@@ -1710,6 +1881,7 @@ var $;
                     const sp = span.span(row, error_start - line_start + 1, pos - error_start);
                     this.$mol_fail(new this.$mol_error_syntax(`Wrong nodes separator`, str.substring(line_start, line_end), sp));
                 }
+                // read type
                 var type_start = pos;
                 while (str.length > pos &&
                     str[pos] != '\\' &&
@@ -1724,10 +1896,12 @@ var $;
                     parent_kids.push(next);
                     parent = next;
                 }
+                // read one space if exists
                 if (str.length > pos && str[pos] == ' ') {
                     pos++;
                 }
             }
+            // read data
             if (str.length > pos && str[pos] == '\\') {
                 var data_start = pos;
                 while (str.length > pos && str[pos] != '\n') {
@@ -1738,6 +1912,7 @@ var $;
                 parent_kids.push(next);
                 parent = next;
             }
+            // now must be end of text
             if (str.length === pos && stack.length > 0) {
                 const sp = span.span(row, pos - line_start + 1, 1);
                 this.$mol_fail(new this.$mol_error_syntax(`Unexpected EOF, LF required`, str.substring(line_start, str.length), sp));
@@ -1830,6 +2005,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Module for working with terminal. Text coloring when output in terminal */
     class $mol_term_color {
         static reset = this.ansi(0, 0);
         static bold = this.ansi(1, 22);
@@ -1901,6 +2077,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** One-shot fiber */
     class $mol_wire_task extends $mol_wire_fiber {
         static getter(task) {
             return function $mol_wire_task_get(host, args) {
@@ -1910,12 +2087,12 @@ var $;
                 reuse: if (existen) {
                     if (!existen.temp)
                         break reuse;
-                    if (existen.task !== task) {
-                        cause = 'task';
-                        break reuse;
-                    }
                     if (existen.host !== host) {
                         cause = 'host';
+                        break reuse;
+                    }
+                    if (existen.task !== task) {
+                        cause = 'task';
                         break reuse;
                     }
                     if (!$mol_compare_deep(existen.args, args)) {
@@ -1926,6 +2103,7 @@ var $;
                 }
                 const key = (host?.[Symbol.toStringTag] ?? host) + ('.' + task.name + '<#>');
                 const next = new $mol_wire_task(key, task, host, args);
+                // Disabled because non-idempotency is required for try-catch
                 if (existen?.temp) {
                     $$.$mol_log3_warn({
                         place: '$mol_wire_task',
@@ -1958,7 +2136,7 @@ var $;
                     try {
                         next[Symbol.toStringTag] = this[Symbol.toStringTag];
                     }
-                    catch {
+                    catch { // Promises throw in strict mode
                         Object.defineProperty(next, Symbol.toStringTag, { value: this[Symbol.toStringTag] });
                     }
                 }
@@ -2011,6 +2189,10 @@ var $;
         props[field] = get_val;
         return get_val;
     }
+    /**
+     * Convert asynchronous (promise-based) API to synchronous by wrapping function and method calls in a fiber.
+     * @see https://mol.hyoo.ru/#!section=docs/=1fcpsq_1wh0h2
+     */
     function $mol_wire_sync(obj) {
         return new Proxy(obj, {
             get(obj, field) {
@@ -2165,7 +2347,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $.$mol_dom_context = new $node.jsdom.JSDOM('', { url: 'https://localhost/' }).window;
+    $.$mol_dom_context = new $node.jsdom.JSDOM('', { url: `http://${process.env.DOMAIN || 'localhost'}/` }).window;
 })($ || ($ = {}));
 
 ;
@@ -2252,6 +2434,10 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /**
+     * CSS Units
+     * @see https://mol.hyoo.ru/#!section=docs/=xwq9q5_f966fg
+     */
     class $mol_style_unit extends $mol_decor {
         literal;
         constructor(value, literal) {
@@ -2298,6 +2484,10 @@ var $;
 var $;
 (function ($) {
     const { per } = $mol_style_unit;
+    /**
+     * CSS Functions
+     * @see https://mol.hyoo.ru/#!section=docs/=xwq9q5_f966fg
+     */
     class $mol_style_func extends $mol_decor {
         name;
         constructor(name, value) {
@@ -2392,6 +2582,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Create record of CSS variables. */
     function $mol_style_prop(prefix, keys) {
         const record = keys.reduce((rec, key) => {
             rec[key] = $mol_style_func.vary(`--${prefix}_${key}`);
@@ -2406,6 +2597,10 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /**
+     * Theme css variables
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_textarea_demo
+     */
     $.$mol_theme = $mol_style_prop('mol_theme', [
         'back',
         'hover',
@@ -2420,6 +2615,8 @@ var $;
         'field',
         'image',
         'spirit',
+        'hue',
+        'hue_spread',
     ]);
 })($ || ($ = {}));
 
@@ -2427,16 +2624,23 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("mol/theme/theme.css", ":root {\n\t--mol_theme_hue: 240deg;\n\t--mol_theme_hue_spread: 90deg;\n\tcolor-scheme: dark light;\n}\n\n:root, :where([mol_theme]) {\n\tcolor: var(--mol_theme_text);\n\tfill: var(--mol_theme_text);\n\tbackground-color: var(--mol_theme_back);\n}\n\t\n:root, [mol_theme=\"$mol_theme_dark\"], :where([mol_theme=\"$mol_theme_dark\"]) [mol_theme]  {\n\n\t--mol_theme_luma: -1;\n\t--mol_theme_image: invert(1) hue-rotate( 180deg );\n\t--mol_theme_spirit: hsl( 0deg, 0%, 0%, .75 );\n\n\t--mol_theme_back: hsl( var(--mol_theme_hue), 20%, 10% );\n\t--mol_theme_card: hsl( var(--mol_theme_hue), 50%, 20%, .25 );\n\t--mol_theme_field: hsl( var(--mol_theme_hue), 50%, 8%, .25 );\n\t--mol_theme_hover: hsl( var(--mol_theme_hue), 0%, 50%, .1 );\n\t\n\t--mol_theme_text: hsl( var(--mol_theme_hue), 0%, 80% );\n\t--mol_theme_shade: hsl( var(--mol_theme_hue), 0%, 60%, 1 );\n\t--mol_theme_line: hsl( var(--mol_theme_hue), 0%, 50%, .25 );\n\t--mol_theme_focus: hsl( calc( var(--mol_theme_hue) + 180deg ), 100%, 65% );\n\t\n\t--mol_theme_control: hsl( var(--mol_theme_hue), 60%, 65% );\n\t--mol_theme_current: hsl( calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ), 60%, 65% );\n\t--mol_theme_special: hsl( calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ), 60%, 65% );\n\n} @supports( color: oklch( 0% 0 0deg ) ) {\n:root, [mol_theme=\"$mol_theme_dark\"], :where([mol_theme=\"$mol_theme_dark\"]) [mol_theme]  {\n\t\n\t--mol_theme_back: oklch( 20% .03 var(--mol_theme_hue) );\n\t--mol_theme_card: oklch( 30% .05 var(--mol_theme_hue) / .25 );\n\t--mol_theme_field: oklch( 15% 0 var(--mol_theme_hue) / .25 );\n\t--mol_theme_hover: oklch( 70% 0 var(--mol_theme_hue) / .1 );\n\t\n\t--mol_theme_text: oklch( 80% 0 var(--mol_theme_hue) );\n\t--mol_theme_shade: oklch( 60% 0 var(--mol_theme_hue) );\n\t--mol_theme_line: oklch( 60% 0 var(--mol_theme_hue) / .25 );\n\t--mol_theme_focus: oklch( 80% .2 calc( var(--mol_theme_hue) + 180deg ) );\n\t\n\t--mol_theme_control: oklch( 70% .1 var(--mol_theme_hue) );\n\t--mol_theme_current: oklch( 70% .2 calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ) );\n\t--mol_theme_special: oklch( 70% .2 calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ) );\n\n} }\n\n[mol_theme=\"$mol_theme_light\"], :where([mol_theme=\"$mol_theme_light\"]) [mol_theme] {\n\t\n\t--mol_theme_luma: 1;\n\t--mol_theme_image: none;\n\t--mol_theme_spirit: hsl( 0deg, 0%, 100%, .75 );\n\t\n\t--mol_theme_back: hsl( var(--mol_theme_hue), 20%, 92% );\n\t--mol_theme_card: hsl( var(--mol_theme_hue), 50%, 100%, .5 );\n\t--mol_theme_field: hsl( var(--mol_theme_hue), 50%, 100%, .75 );\n\t--mol_theme_hover: hsl( var(--mol_theme_hue), 0%, 50%, .1 );\n\t\n\t--mol_theme_text: hsl( var(--mol_theme_hue), 0%, 0% );\n\t--mol_theme_shade: hsl( var(--mol_theme_hue), 0%, 40%, 1 );\n\t--mol_theme_line: hsl( var(--mol_theme_hue), 0%, 50%, .25 );\n\t--mol_theme_focus: hsl( calc( var(--mol_theme_hue) + 180deg ), 100%, 40% );\n\t\n\t--mol_theme_control: hsl( var(--mol_theme_hue), 80%, 30% );\n\t--mol_theme_current: hsl( calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ), 80%, 30% );\n\t--mol_theme_special: hsl( calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ), 80%, 30% );\n\n} @supports( color: oklch( 0% 0 0deg ) ) {\n[mol_theme=\"$mol_theme_light\"], :where([mol_theme=\"$mol_theme_light\"]) [mol_theme] {\n\t--mol_theme_back: oklch( 92% .01 var(--mol_theme_hue) );\n\t--mol_theme_card: oklch( 99% .01 var(--mol_theme_hue) / .5 );\n\t--mol_theme_field: oklch( 100% 0 var(--mol_theme_hue) / .5 );\n\t--mol_theme_hover: oklch( 50% 0 var(--mol_theme_hue) / .1 );\n\t\n\t--mol_theme_text: oklch( 20% 0 var(--mol_theme_hue) );\n\t--mol_theme_shade: oklch( 60% 0 var(--mol_theme_hue) );\n\t--mol_theme_line: oklch( 50% 0 var(--mol_theme_hue) / .25 );\n\t--mol_theme_focus: oklch( 60% .2 calc( var(--mol_theme_hue) + 180deg ) );\n\t\n\t--mol_theme_control: oklch( 40% .15 var(--mol_theme_hue) );\n\t--mol_theme_current: oklch( 50% .2 calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ) );\n\t--mol_theme_special: oklch( 50% .2 calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ) );\n\n} }\n\n:where( :root, [mol_theme=\"$mol_theme_dark\"] ) [mol_theme=\"$mol_theme_base\"] {\n\t--mol_theme_back: oklch( 25% .075 var(--mol_theme_hue) );\n\t--mol_theme_card: oklch( 35% .1 var(--mol_theme_hue) / .25 );\n}\n:where( [mol_theme=\"$mol_theme_light\"] ) [mol_theme=\"$mol_theme_base\"] {\n\t--mol_theme_back: oklch( 85% .075 var(--mol_theme_hue) );\n\t--mol_theme_card: oklch( 98% .03 var(--mol_theme_hue) / .25 );\n}\n\n:where( :root, [mol_theme=\"$mol_theme_dark\"] ) [mol_theme=\"$mol_theme_current\"] {\n\t--mol_theme_back: oklch( 25% .05 calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ) );\n\t--mol_theme_card: oklch( 35% .1 calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ) / .25 );\n}\n:where( [mol_theme=\"$mol_theme_light\"] ) [mol_theme=\"$mol_theme_current\"] {\n\t--mol_theme_back: oklch( 85% .05 calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ) );\n\t--mol_theme_card: oklch( 98% .03 calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ) / .25 );\n}\n\n:where( :root, [mol_theme=\"$mol_theme_dark\"] ) [mol_theme=\"$mol_theme_special\"] {\n\t--mol_theme_back: oklch( 25% .05 calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ) );\n\t--mol_theme_card: oklch( 35% .1 calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ) / .25 );\n}\n:where( [mol_theme=\"$mol_theme_light\"] ) [mol_theme=\"$mol_theme_special\"] {\n\t--mol_theme_back: oklch( 85% .05 calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ) );\n\t--mol_theme_card: oklch( 98% .03 calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ) / .25 );\n}\n\n:where( :root, [mol_theme=\"$mol_theme_dark\"] ) [mol_theme=\"$mol_theme_accent\"] {\n\t--mol_theme_back: oklch( 35% .1 calc( var(--mol_theme_hue) + 180deg ) );\n\t--mol_theme_card: oklch( 45% .15 calc( var(--mol_theme_hue) + 180deg ) / .25 );\n}\n:where( [mol_theme=\"$mol_theme_light\"] ) [mol_theme=\"$mol_theme_accent\"] {\n\t--mol_theme_back: oklch( 83% .1 calc( var(--mol_theme_hue) + 180deg ) );\n\t--mol_theme_card: oklch( 98% .03 calc( var(--mol_theme_hue) + 180deg ) / .25 );\n}\n\n");
+    $mol_style_attach("mol/theme/theme.css", ":root {\n\t--mol_theme_hue: 240deg;\n\t--mol_theme_hue_spread: 90deg;\n\tcolor-scheme: dark light;\n}\n\nbody, :where([mol_theme]) {\n\tcolor: var(--mol_theme_text);\n\tfill: var(--mol_theme_text);\n\tbackground-color: var(--mol_theme_back);\n}\n\t\n:root, [mol_theme=\"$mol_theme_dark\"], :where([mol_theme=\"$mol_theme_dark\"]) [mol_theme]  {\n\n\t--mol_theme_luma: -1;\n\t--mol_theme_image: invert(1) hue-rotate( 180deg );\n\t--mol_theme_spirit: hsl( 0deg, 0%, 0%, .75 );\n\n\t--mol_theme_back: hsl( var(--mol_theme_hue), 20%, 10% );\n\t--mol_theme_card: hsl( var(--mol_theme_hue), 50%, 20%, .25 );\n\t--mol_theme_field: hsl( var(--mol_theme_hue), 50%, 8%, .25 );\n\t--mol_theme_hover: hsl( var(--mol_theme_hue), 0%, 50%, .1 );\n\t\n\t--mol_theme_text: hsl( var(--mol_theme_hue), 0%, 80% );\n\t--mol_theme_shade: hsl( var(--mol_theme_hue), 0%, 60%, 1 );\n\t--mol_theme_line: hsl( var(--mol_theme_hue), 0%, 50%, .25 );\n\t--mol_theme_focus: hsl( calc( var(--mol_theme_hue) + 180deg ), 100%, 65% );\n\t\n\t--mol_theme_control: hsl( var(--mol_theme_hue), 60%, 65% );\n\t--mol_theme_current: hsl( calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ), 60%, 65% );\n\t--mol_theme_special: hsl( calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ), 60%, 65% );\n\n} @supports( color: oklch( 0% 0 0deg ) ) {\n:root, [mol_theme=\"$mol_theme_dark\"], :where([mol_theme=\"$mol_theme_dark\"]) [mol_theme]  {\n\t\n\t--mol_theme_back: oklch( 20% .03 var(--mol_theme_hue) );\n\t--mol_theme_card: oklch( 30% .05 var(--mol_theme_hue) / .25 );\n\t--mol_theme_field: oklch( 15% 0 var(--mol_theme_hue) / .25 );\n\t--mol_theme_hover: oklch( 70% 0 var(--mol_theme_hue) / .1 );\n\t\n\t--mol_theme_text: oklch( 80% 0 var(--mol_theme_hue) );\n\t--mol_theme_shade: oklch( 60% 0 var(--mol_theme_hue) );\n\t--mol_theme_line: oklch( 60% 0 var(--mol_theme_hue) / .25 );\n\t--mol_theme_focus: oklch( 80% .2 calc( var(--mol_theme_hue) + 180deg ) );\n\t\n\t--mol_theme_control: oklch( 70% .1 var(--mol_theme_hue) );\n\t--mol_theme_current: oklch( 70% .2 calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ) );\n\t--mol_theme_special: oklch( 70% .2 calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ) );\n\n} }\n\n[mol_theme=\"$mol_theme_light\"], :where([mol_theme=\"$mol_theme_light\"]) [mol_theme] {\n\t\n\t--mol_theme_luma: 1;\n\t--mol_theme_image: none;\n\t--mol_theme_spirit: hsl( 0deg, 0%, 100%, .75 );\n\t\n\t--mol_theme_back: hsl( var(--mol_theme_hue), 20%, 92% );\n\t--mol_theme_card: hsl( var(--mol_theme_hue), 50%, 100%, .5 );\n\t--mol_theme_field: hsl( var(--mol_theme_hue), 50%, 100%, .75 );\n\t--mol_theme_hover: hsl( var(--mol_theme_hue), 0%, 50%, .1 );\n\t\n\t--mol_theme_text: hsl( var(--mol_theme_hue), 0%, 0% );\n\t--mol_theme_shade: hsl( var(--mol_theme_hue), 0%, 40%, 1 );\n\t--mol_theme_line: hsl( var(--mol_theme_hue), 0%, 50%, .25 );\n\t--mol_theme_focus: hsl( calc( var(--mol_theme_hue) + 180deg ), 100%, 40% );\n\t\n\t--mol_theme_control: hsl( var(--mol_theme_hue), 80%, 30% );\n\t--mol_theme_current: hsl( calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ), 80%, 30% );\n\t--mol_theme_special: hsl( calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ), 80%, 30% );\n\n} @supports( color: oklch( 0% 0 0deg ) ) {\n[mol_theme=\"$mol_theme_light\"], :where([mol_theme=\"$mol_theme_light\"]) [mol_theme] {\n\t--mol_theme_back: oklch( 92% .01 var(--mol_theme_hue) );\n\t--mol_theme_card: oklch( 99% .01 var(--mol_theme_hue) / .5 );\n\t--mol_theme_field: oklch( 100% 0 var(--mol_theme_hue) / .5 );\n\t--mol_theme_hover: oklch( 50% 0 var(--mol_theme_hue) / .1 );\n\t\n\t--mol_theme_text: oklch( 20% 0 var(--mol_theme_hue) );\n\t--mol_theme_shade: oklch( 60% 0 var(--mol_theme_hue) );\n\t--mol_theme_line: oklch( 50% 0 var(--mol_theme_hue) / .25 );\n\t--mol_theme_focus: oklch( 60% .2 calc( var(--mol_theme_hue) + 180deg ) );\n\t\n\t--mol_theme_control: oklch( 40% .15 var(--mol_theme_hue) );\n\t--mol_theme_current: oklch( 50% .2 calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ) );\n\t--mol_theme_special: oklch( 50% .2 calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ) );\n\n} }\n\n:where( :root, [mol_theme=\"$mol_theme_dark\"] ) [mol_theme=\"$mol_theme_base\"] {\n\t--mol_theme_back: oklch( 25% .075 var(--mol_theme_hue) );\n\t--mol_theme_card: oklch( 35% .1 var(--mol_theme_hue) / .25 );\n}\n:where( [mol_theme=\"$mol_theme_light\"] ) [mol_theme=\"$mol_theme_base\"] {\n\t--mol_theme_back: oklch( 85% .075 var(--mol_theme_hue) );\n\t--mol_theme_card: oklch( 98% .03 var(--mol_theme_hue) / .25 );\n}\n\n:where( :root, [mol_theme=\"$mol_theme_dark\"] ) [mol_theme=\"$mol_theme_current\"] {\n\t--mol_theme_back: oklch( 25% .05 calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ) );\n\t--mol_theme_card: oklch( 35% .1 calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ) / .25 );\n}\n:where( [mol_theme=\"$mol_theme_light\"] ) [mol_theme=\"$mol_theme_current\"] {\n\t--mol_theme_back: oklch( 85% .05 calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ) );\n\t--mol_theme_card: oklch( 98% .03 calc( var(--mol_theme_hue) - var(--mol_theme_hue_spread) ) / .25 );\n}\n\n:where( :root, [mol_theme=\"$mol_theme_dark\"] ) [mol_theme=\"$mol_theme_special\"] {\n\t--mol_theme_back: oklch( 25% .05 calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ) );\n\t--mol_theme_card: oklch( 35% .1 calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ) / .25 );\n}\n:where( [mol_theme=\"$mol_theme_light\"] ) [mol_theme=\"$mol_theme_special\"] {\n\t--mol_theme_back: oklch( 85% .05 calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ) );\n\t--mol_theme_card: oklch( 98% .03 calc( var(--mol_theme_hue) + var(--mol_theme_hue_spread) ) / .25 );\n}\n\n:where( :root, [mol_theme=\"$mol_theme_dark\"] ) [mol_theme=\"$mol_theme_accent\"] {\n\t--mol_theme_back: oklch( 35% .1 calc( var(--mol_theme_hue) + 180deg ) );\n\t--mol_theme_card: oklch( 45% .15 calc( var(--mol_theme_hue) + 180deg ) / .25 );\n}\n:where( [mol_theme=\"$mol_theme_light\"] ) [mol_theme=\"$mol_theme_accent\"] {\n\t--mol_theme_back: oklch( 83% .1 calc( var(--mol_theme_hue) + 180deg ) );\n\t--mol_theme_card: oklch( 98% .03 calc( var(--mol_theme_hue) + 180deg ) / .25 );\n}\n\n");
 })($ || ($ = {}));
 
 ;
 "use strict";
+// namespace $ {
+// 	$mol_style_attach( '$mol_theme_lights', `:root { --mol_theme_back: oklch( ${ $$.$mol_lights() ? 92 : 20 }% .01 var(--mol_theme_hue) ) }` )
+// }
 
 ;
 "use strict";
 var $;
 (function ($) {
+    /**
+     * Gap in CSS
+     * @see https://page.hyoo.ru/#!=msdb74_bm7nsq
+     */
     $.$mol_gap = $mol_style_prop('mol_gap', [
         'page',
         'block',
@@ -2526,6 +2730,12 @@ var $;
         createDocumentFragment: () => $mol_dom_context.document.createDocumentFragment(),
     };
     $.$mol_jsx_frag = '';
+    /**
+     * JSX adapter that makes DOM tree.
+     * Generates global unique ids for every DOM-element by components tree with ids.
+     * Ensures all local ids are unique.
+     * Can reuse an existing nodes by GUIDs when used inside [`mol_jsx_attach`](https://github.com/hyoo-ru/mam_mol/tree/master/jsx/attach).
+     */
     function $mol_jsx(Elem, props, ...childNodes) {
         const id = props && props.id || '';
         const guid = id ? $.$mol_jsx_prefix ? $.$mol_jsx_prefix + '/' + id : id : $.$mol_jsx_prefix;
@@ -2654,6 +2864,7 @@ var $;
 var $;
 (function ($) {
     const TypedArray = Object.getPrototypeOf(Uint8Array);
+    /** Returns string key for any value. */
     function $mol_key(value) {
         primitives: {
             if (typeof value === 'bigint')
@@ -2661,9 +2872,9 @@ var $;
             if (typeof value === 'symbol')
                 return `Symbol(${value.description})`;
             if (!value)
-                return JSON.stringify(value);
+                return JSON.stringify(value); // 0, null, ""
             if (typeof value !== 'object' && typeof value !== 'function')
-                return JSON.stringify(value);
+                return JSON.stringify(value); // boolean, number, string
         }
         caching: {
             let key = $mol_key_store.get(value);
@@ -2740,6 +2951,9 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /**
+     * Decorates method to fiber to ensure it is executed only once inside other fiber.
+     */
     function $mol_wire_method(host, field, descr) {
         if (!descr)
             descr = Reflect.getOwnPropertyDescriptor(host, field);
@@ -2772,6 +2986,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Long-living fiber. */
     class $mol_wire_atom extends $mol_wire_fiber {
         static solo(host, task) {
             const field = task.name + '()';
@@ -2822,7 +3037,11 @@ var $;
             }
             $mol_wire_atom.watching.add(this);
         }
+        /**
+         * Update atom value through another temp fiber.
+         */
         resync(args) {
+            // enforce pulling tasks abort
             for (let cursor = this.pub_from; cursor < this.sub_from; cursor += 2) {
                 const pub = this.data[cursor];
                 if (pub && pub instanceof $mol_wire_task) {
@@ -2883,7 +3102,7 @@ var $;
                     try {
                         next[Symbol.toStringTag] = this[Symbol.toStringTag];
                     }
-                    catch {
+                    catch { // Promises throw in strict mode
                         Object.defineProperty(next, Symbol.toStringTag, { value: this[Symbol.toStringTag] });
                     }
                 }
@@ -2911,6 +3130,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Decorates solo object channel to [mol_wire_atom](../atom/atom.ts). */
     function $mol_wire_solo(host, field, descr) {
         if (!descr)
             descr = Reflect.getOwnPropertyDescriptor(host, field);
@@ -2949,6 +3169,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Reactive memoizing multiplexed property decorator. */
     function $mol_wire_plex(host, field, descr) {
         if (!descr)
             descr = Reflect.getOwnPropertyDescriptor(host, field);
@@ -2987,7 +3208,25 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /**
+     * Reactive memoizing solo property decorator from [mol_wire](../wire/README.md)
+     * @example
+     * '@' $mol_mem
+     * name(next?: string) {
+     * 	return next ?? 'default'
+     * }
+     * @see https://mol.hyoo.ru/#!section=docs/=qxmh6t_sinbmb
+     */
     $.$mol_mem = $mol_wire_solo;
+    /**
+     * Reactive memoizing multiplexed property decorator [mol_wire](../wire/README.md)
+     * @example
+     * '@' $mol_mem_key
+     * name(id: number, next?: string) {
+     *  return next ?? 'default'
+     * }
+     * @see https://mol.hyoo.ru/#!section=docs/=qxmh6t_sinbmb
+     */
     $.$mol_mem_key = $mol_wire_plex;
 })($ || ($ = {}));
 
@@ -3008,14 +3247,14 @@ var $;
     class $mol_view_selection extends $mol_object {
         static focused(next, notify) {
             const parents = [];
-            let element = next?.[0] ?? $mol_dom_context.document.activeElement;
+            let element = next?.[0] ?? $mol_dom.document.activeElement;
             while (element?.shadowRoot) {
                 element = element.shadowRoot.activeElement;
             }
             while (element) {
                 parents.push(element);
                 const parent = element.parentNode;
-                if (parent instanceof ShadowRoot)
+                if (parent instanceof $mol_dom.ShadowRoot)
                     element = parent.host;
                 else
                     element = parent;
@@ -3027,7 +3266,7 @@ var $;
                 if (element)
                     element.focus();
                 else
-                    $mol_dom_context.blur();
+                    $mol_dom.blur();
             });
             return parents;
         }
@@ -3084,10 +3323,10 @@ var $;
         static wrap(task) {
             const store = new WeakMap();
             const fun = function (next) {
-                if (next === undefined && store.has(this))
-                    return store.get(this);
+                if (next === undefined && store.has(this ?? fun))
+                    return store.get(this ?? fun);
                 const val = task.call(this, next) ?? next;
-                store.set(this, val);
+                store.set(this ?? fun, val);
                 return val;
             };
             Reflect.defineProperty(fun, 'name', { value: task.name + ' ' });
@@ -3111,6 +3350,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Run code without state changes */
     function $mol_wire_probe(task, def) {
         const warm = $mol_wire_fiber.warm;
         try {
@@ -3131,6 +3371,10 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /**
+     * Real-time refresh current atom.
+     * Don't use if possible. May reduce performance.
+     */
     function $mol_wire_watch() {
         const atom = $mol_wire_auto();
         if (atom instanceof $mol_wire_atom) {
@@ -3147,6 +3391,11 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /**
+     * Returns closure that returns constant value.
+     * @example
+     * const rnd = $mol_const( Math.random() )
+     */
     function $mol_const(value) {
         const getter = (() => value);
         getter['()'] = value;
@@ -3155,24 +3404,6 @@ var $;
         return getter;
     }
     $.$mol_const = $mol_const;
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    function $mol_wire_solid() {
-        let current = $mol_wire_auto();
-        if (current.temp)
-            current = current.host;
-        if (current.reap !== nothing) {
-            current?.sub_on(sub, sub.data.length);
-        }
-        current.reap = nothing;
-    }
-    $.$mol_wire_solid = $mol_wire_solid;
-    const nothing = () => { };
-    const sub = new $mol_wire_pub_sub;
 })($ || ($ = {}));
 
 ;
@@ -3264,6 +3495,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Convert a pseudo-synchronous (Suspense API) API to an explicit asynchronous one (for integrating with external systems). */
     function $mol_wire_async(obj) {
         let fiber;
         const temp = $mol_wire_task.getter(obj);
@@ -3300,11 +3532,12 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("mol/view/view/view.css", "@view-transition {\n\tnavigation: auto;\n}\n\n[mol_view] {\n\ttransition-property: height, width, min-height, min-width, max-width, max-height, transform, scale, translate, rotate;\n\ttransition-duration: .2s;\n\ttransition-timing-function: ease-out;\n\t-webkit-appearance: none;\n\tbox-sizing: border-box;\n\tdisplay: flex;\n\tflex-shrink: 0;\n\tcontain: style;\n\tscrollbar-color: var(--mol_theme_line) transparent;\n\tscrollbar-width: thin;\n}\t\n\n[mol_view]::selection {\n\tbackground: var(--mol_theme_line);\n}\t\n\n[mol_view]::-webkit-scrollbar {\n\twidth: .25rem;\n\theight: .25rem;\n}\n\n[mol_view]::-webkit-scrollbar-corner {\n\tbackground-color: var(--mol_theme_line);\n}\n\n[mol_view]::-webkit-scrollbar-track {\n\tbackground-color: transparent;\n}\n\n[mol_view]::-webkit-scrollbar-thumb {\n\tbackground-color: var(--mol_theme_line);\n\tborder-radius: var(--mol_gap_round);\n}\n\n[mol_view] > * {\n\tword-break: inherit;\n}\n\n[mol_view_root] {\n\tmargin: 0;\n\tpadding: 0;\n\twidth: 100%;\n\theight: 100%;\n\tbox-sizing: border-box;\n\tfont-family: system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;\n\tfont-size: 1rem;\n\tline-height: 1.5rem;\n\t/* background: var(--mol_theme_back);\n\tcolor: var(--mol_theme_text); */\n\tcontain: unset; /** Fixes bg ignoring when applied to body on Chrome */\n\ttab-size: 4;\n\t/*overscroll-behavior: contain; /** Disable navigation gestures **/\n}\n\n@media print {\n\t[mol_view_root] {\n\t\theight: auto;\n\t}\n}\n[mol_view][mol_view_error]:not([mol_view_error=\"Promise\"], [mol_view_error=\"$mol_promise_blocker\"]) {\n\tbackground-image: repeating-linear-gradient(\n\t\t-45deg,\n\t\t#f92323,\n\t\t#f92323 .5rem,\n\t\t#ff3d3d .5rem,\n\t\t#ff3d3d 1.5rem\n\t);\n\tcolor: black;\n\talign-items: center;\n\tjustify-content: center;\n}\n\n@keyframes mol_view_wait {\n\tfrom {\n\t\topacity: .25;\n\t}\n\t20% {\n\t\topacity: .75;\n\t}\n\tto {\n\t\topacity: .25;\n\t}\n}\n\n:where([mol_view][mol_view_error=\"$mol_promise_blocker\"]),\n:where([mol_view][mol_view_error=\"Promise\"]) {\n\tbackground: var(--mol_theme_hover);\n}\n\n[mol_view][mol_view_error=\"Promise\"] {\n\tanimation: mol_view_wait 1s steps(20,end) infinite;\n}\n");
+    $mol_style_attach("mol/view/view/view.css", "@view-transition {\n\tnavigation: auto;\n}\n\n[mol_view] {\n\ttransition-property: height, width, min-height, min-width, max-width, max-height, transform, scale, translate, rotate;\n\ttransition-duration: .2s;\n\ttransition-timing-function: ease-out;\n\t-webkit-appearance: none;\n\tbox-sizing: border-box;\n\tdisplay: flex;\n\tflex-shrink: 0;\n\tcontain: style;\n\tscrollbar-color: var(--mol_theme_line) transparent;\n\tscrollbar-width: thin;\n\t/* text-wrap-style: pretty; dont work in textarea */\n\tunicode-bidi: plaintext;\n}\n\n[mol_view]::selection {\n\tbackground: var(--mol_theme_line);\n}\t\n\n[mol_view]::-webkit-scrollbar {\n\twidth: .25rem;\n\theight: .25rem;\n}\n\n[mol_view]::-webkit-scrollbar-corner {\n\tbackground-color: var(--mol_theme_line);\n}\n\n[mol_view]::-webkit-scrollbar-track {\n\tbackground-color: transparent;\n}\n\n[mol_view]::-webkit-scrollbar-thumb {\n\tbackground-color: var(--mol_theme_line);\n\tborder-radius: var(--mol_gap_round);\n}\n\n[mol_view] > * {\n\tword-break: inherit;\n\tunicode-bidi: inherit;\n}\n\n[mol_view_root] {\n\tmargin: 0;\n\tpadding: 0;\n\twidth: 100%;\n\theight: 100%;\n\tbox-sizing: border-box;\n\tfont-family: system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;\n\tfont-size: 1rem;\n\tline-height: 1.5rem;\n\t/* background: var(--mol_theme_back);\n\tcolor: var(--mol_theme_text); */\n\tcontain: unset; /** Fixes bg ignoring when applied to body on Chrome */\n\ttab-size: 4;\n\t/*overscroll-behavior: contain; /** Disable navigation gestures **/\n}\n\n@media print {\n\t[mol_view_root] {\n\t\theight: auto;\n\t}\n}\n[mol_view][mol_view_error]:not([mol_view_error=\"Promise\"], [mol_view_error=\"$mol_promise_blocker\"]) {\n\tbackground-image: repeating-linear-gradient(\n\t\t-45deg,\n\t\t#f92323,\n\t\t#f92323 .5rem,\n\t\t#ff3d3d .5rem,\n\t\t#ff3d3d 1.5rem\n\t);\n\tcolor: black;\n\talign-items: center;\n\tjustify-content: center;\n}\n\n@keyframes mol_view_wait {\n\tfrom {\n\t\topacity: .25;\n\t}\n\t20% {\n\t\topacity: .75;\n\t}\n\tto {\n\t\topacity: .25;\n\t}\n}\n\n:where([mol_view][mol_view_error=\"$mol_promise_blocker\"]),\n:where([mol_view][mol_view_error=\"Promise\"]) {\n\tbackground: var(--mol_theme_hover);\n}\n\n[mol_view][mol_view_error=\"Promise\"] {\n\tanimation: mol_view_wait 1s steps(20,end) infinite;\n}\n");
 })($ || ($ = {}));
 
 ;
 "use strict";
+/** @jsx $mol_jsx */
 var $;
 (function ($) {
     function $mol_view_visible_width() {
@@ -3319,6 +3552,11 @@ var $;
         return suffix;
     }
     $.$mol_view_state_key = $mol_view_state_key;
+    /**
+     * The base class for all visual components. It provides the infrastructure for reactive lazy rendering, handling exceptions.
+     * @see https://mol.hyoo.ru/#!section=docs/=vv2nig_s5zr0f
+     */
+    /// Reactive statefull lazy ViewModel
     class $mol_view extends $mol_object {
         static Root(id) {
             return new this;
@@ -3383,16 +3621,22 @@ var $;
         state_key(suffix = '') {
             return this.$.$mol_view_state_key(suffix);
         }
+        /// Name of element that created when element not found in DOM
         dom_name() {
             return $mol_dom_qname(this.constructor.toString()) || 'div';
         }
+        /// NameSpace of element that created when element not found in DOM
         dom_name_space() { return 'http://www.w3.org/1999/xhtml'; }
+        /// Raw child views
         sub() {
             return [];
         }
+        /// Visible sub views with defined ambient context
+        /// Render all by default
         sub_visible() {
             return this.sub();
         }
+        /// Minimal width that used for lazy rendering
         minimal_width() {
             let min = 0;
             try {
@@ -3414,6 +3658,7 @@ var $;
         maximal_width() {
             return this.minimal_width();
         }
+        /// Minimal height that used for lazy rendering
         minimal_height() {
             let min = 0;
             try {
@@ -3433,11 +3678,11 @@ var $;
         view_rect() {
             if ($mol_wire_probe(() => this.view_rect()) === undefined) {
                 $mol_wire_watch();
-                return null;
+                return null; // don't touch DOM to prevent instant reflow
             }
             else {
                 const { width, height, left, right, top, bottom } = this.dom_node().getBoundingClientRect();
-                return { width, height, left, right, top, bottom };
+                return { width, height, left, right, top, bottom }; // pick to optimize compare
             }
         }
         dom_id() {
@@ -3451,7 +3696,7 @@ var $;
             return node;
         }
         dom_node(next) {
-            $mol_wire_solid();
+            // $mol_wire_solid()
             const node = this.dom_node_external(next);
             $mol_dom_render_attributes(node, this.attr_static());
             const events = this.event_async();
@@ -3627,6 +3872,7 @@ var $;
         [$mol_dev_format_head]() {
             return $mol_dev_format_span({}, $mol_dev_format_native(this));
         }
+        /** Deep search view by predicate. */
         *view_find(check, path = []) {
             if (path.length === 0 && check(this))
                 return yield [this];
@@ -3655,6 +3901,7 @@ var $;
                 $mol_fail_log(error);
             }
         }
+        /** Renders path of views to DOM. */
         force_render(path) {
             const kids = this.sub();
             const index = kids.findIndex(item => {
@@ -3669,6 +3916,7 @@ var $;
                 kids[index].force_render(path);
             }
         }
+        /** Renders view to DOM and scroll to it. */
         ensure_visible(view, align = "start") {
             const path = this.view_find(v => v === view).next().value;
             this.force_render(new Set(path));
@@ -3683,6 +3931,9 @@ var $;
             const win = this.$.$mol_dom_context;
             if (win.parent !== win.self && !win.document.hasFocus())
                 return;
+            // new this.$.$mol_after_frame( ()=> {
+            // 	this.dom_node().scrollIntoView({ block: 'start', inline: 'nearest' })
+            // } )
             new this.$.$mol_after_timeout(0, () => {
                 this.focused(true);
             });
@@ -3927,7 +4178,7 @@ var $;
                         }
                     }
                 }
-                else if (key === '@media') {
+                else if (key === '@media' || key === '@container' || key === '@supports') {
                     const media = config[key];
                     for (let query of Object.keys(media).reverse()) {
                         rules.push('}\n');
@@ -3966,6 +4217,11 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /**
+     * CSS in TS.
+     * Statically typed CSS style sheets. Following samples show which CSS code are generated from TS code.
+     * @see https://mol.hyoo.ru/#!section=docs/=xwq9q5_f966fg
+     */
     function $mol_style_define(Component, config) {
         return $mol_style_attach(Component.name, $mol_style_sheet(Component, config));
     }
@@ -3975,12 +4231,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Scrolling pane.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_scroll_demo
+         */
         class $mol_scroll extends $.$mol_scroll {
             scroll_top(next, cache) {
                 const el = this.dom_node();
@@ -4030,6 +4291,7 @@ var $;
                 direction: 'column',
                 grow: 1,
                 shrink: 1,
+                // basis: 0,
             },
             outline: 'none',
             align: {
@@ -4039,7 +4301,7 @@ var $;
             boxSizing: 'border-box',
             willChange: 'scroll-position',
             scroll: {
-                padding: [rem(.75), 0],
+                padding: ['2.5rem', 0],
             },
             maxHeight: per(100),
             maxWidth: per(100),
@@ -4047,6 +4309,7 @@ var $;
             contain: 'content',
             '>': {
                 $mol_view: {
+                    // transform: 'translateZ(0)', // enforce gpu scroll in all agents
                     gridArea: '1/1',
                 },
             },
@@ -4163,6 +4426,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Plugin is component without its own DOM element, but instead uses the owner DOM element */
     class $mol_plugin extends $mol_view {
         dom_node_external(next) {
             return next ?? $mol_owning_get(this).host.dom_node();
@@ -4176,6 +4440,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -4191,7 +4456,6 @@ var $;
                 basis: 'auto',
                 direction: 'column',
             },
-            position: 'relative',
             alignSelf: 'stretch',
             maxWidth: per(100),
             maxHeight: per(100),
@@ -4205,7 +4469,6 @@ var $;
                 flexWrap: 'wrap',
                 justifyContent: 'flex-end',
                 flex: 'none',
-                position: 'relative',
                 margin: 0,
                 minHeight: rem(4),
                 padding: $mol_gap.block,
@@ -4221,7 +4484,6 @@ var $;
                         [0, `0.5rem`, `0.5rem`, `-0.5rem`, hsla(0, 0, 0, .25)],
                     ],
                 },
-                zIndex: 2,
                 '@media': {
                     'print': {
                         box: {
@@ -4300,7 +4562,6 @@ var $;
                         [0, `0.5rem`, `0.5rem`, `-0.5rem`, hsla(0, 0, 0, .25)],
                     ],
                 },
-                zIndex: 1,
                 padding: $mol_gap.block,
                 ':empty': {
                     display: 'none',
@@ -4313,174 +4574,6 @@ var $;
 ;
 	($.$eve_page) = class $eve_page extends ($.$mol_page) {};
 
-
-;
-	($.$mol_svg) = class $mol_svg extends ($.$mol_view) {
-		dom_name(){
-			return "svg";
-		}
-		dom_name_space(){
-			return "http://www.w3.org/2000/svg";
-		}
-		font_size(){
-			return 16;
-		}
-		font_family(){
-			return "";
-		}
-		style_size(){
-			return {};
-		}
-	};
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    class $mol_state_time extends $mol_object {
-        static task(precision, reset) {
-            if (precision) {
-                return new $mol_after_timeout(precision, () => this.task(precision, null));
-            }
-            else {
-                return new $mol_after_frame(() => this.task(precision, null));
-            }
-        }
-        static now(precision) {
-            this.task(precision);
-            return Date.now();
-        }
-    }
-    __decorate([
-        $mol_mem_key
-    ], $mol_state_time, "task", null);
-    __decorate([
-        $mol_mem_key
-    ], $mol_state_time, "now", null);
-    $.$mol_state_time = $mol_state_time;
-})($ || ($ = {}));
-
-;
-"use strict";
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $mol_svg extends $.$mol_svg {
-            computed_style() {
-                const win = this.$.$mol_dom_context;
-                const style = win.getComputedStyle(this.dom_node());
-                if (!style['font-size'])
-                    $mol_state_time.now(0);
-                return style;
-            }
-            font_size() {
-                return parseInt(this.computed_style()['font-size']) || 16;
-            }
-            font_family() {
-                return this.computed_style()['font-family'];
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $mol_svg.prototype, "computed_style", null);
-        __decorate([
-            $mol_mem
-        ], $mol_svg.prototype, "font_size", null);
-        __decorate([
-            $mol_mem
-        ], $mol_svg.prototype, "font_family", null);
-        $$.$mol_svg = $mol_svg;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$mol_svg_root) = class $mol_svg_root extends ($.$mol_svg) {
-		view_box(){
-			return "0 0 100 100";
-		}
-		aspect(){
-			return "xMidYMid";
-		}
-		dom_name(){
-			return "svg";
-		}
-		attr(){
-			return {
-				...(super.attr()), 
-				"viewBox": (this.view_box()), 
-				"preserveAspectRatio": (this.aspect())
-			};
-		}
-	};
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_style_attach("mol/svg/root/root.view.css", "[mol_svg_root] {\n\toverflow: hidden;\n}\n");
-})($ || ($ = {}));
-
-;
-"use strict";
-
-;
-	($.$mol_svg_path) = class $mol_svg_path extends ($.$mol_svg) {
-		geometry(){
-			return "";
-		}
-		dom_name(){
-			return "path";
-		}
-		attr(){
-			return {...(super.attr()), "d": (this.geometry())};
-		}
-	};
-
-
-;
-"use strict";
-
-;
-	($.$mol_icon) = class $mol_icon extends ($.$mol_svg_root) {
-		path(){
-			return "";
-		}
-		Path(){
-			const obj = new this.$.$mol_svg_path();
-			(obj.geometry) = () => ((this.path()));
-			return obj;
-		}
-		view_box(){
-			return "0 0 24 24";
-		}
-		minimal_width(){
-			return 16;
-		}
-		minimal_height(){
-			return 16;
-		}
-		sub(){
-			return [(this.Path())];
-		}
-	};
-	($mol_mem(($.$mol_icon.prototype), "Path"));
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_style_attach("mol/icon/icon.view.css", "[mol_icon] {\n\tfill: currentColor;\n\tstroke: none;\n\twidth: 1em;\n\theight: 1.5em;\n\tflex: 0 0 auto;\n\tvertical-align: top;\n\tdisplay: inline-block;\n\tfilter: drop-shadow(0px 1px 1px var(--mol_theme_back));\n\ttransform-origin: center;\n}\n\n[mol_icon_path] {\n\ttransform-origin: center;\n}\n");
-})($ || ($ = {}));
-
-;
-"use strict";
 
 ;
 	($.$eve_surface) = class $eve_surface extends ($.$mol_view) {
@@ -4516,11 +4609,739 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("eve/surface/theme.css", "/* TODO: обсудить ресеты этих значений */\n[mol_icon] {\n\t/* mol/icon/icon.view.css */\n\tfilter: none;\n\theight: fit-content;\n}\n\n:root {\n\t/* Inherit base hue configuration from mol_theme */\n\t/* --mol_theme_hue and --mol_theme_hue_spread are defined in mol/theme/theme.css */\n\n\t--eve_theme_hue: 210deg;\n\n\t/* Surface semantic color hues */\n\t--eve_surface_primary_hue: var(--eve_theme_hue);\n\t--eve_surface_secondary_hue: calc(var(--eve_theme_hue) + 30deg);\n\t--eve_surface_tertiary_hue: calc(var(--eve_theme_hue) + 60deg);\n\t--eve_surface_accent_hue: calc(var(--eve_theme_hue) + 180deg);\n\n\t/* Semantic status colors (fixed hues for consistency) */\n\t--eve_surface_danger_hue: 0deg; /* Red */\n\t--eve_surface_warning_hue: 45deg; /* Orange/Yellow */\n\t--eve_surface_success_hue: 145deg; /* Green */\n\t--eve_surface_info_hue: 200deg; /* Blue */\n}\n\n/* =============================================================================\n   DARK THEME (default)\n   ============================================================================= */\n\n:root,\n[mol_theme=\"$mol_theme_dark\"],\n:where([mol_theme=\"$mol_theme_dark\"]) [mol_theme] {\n\t/* =========================================================================\n\t   PRIMARY COLOR\n\t   ========================================================================= */\n\n\t/* Solid variant: filled background, high contrast text */\n\t--eve_surface_primary_solid_bg_enabled: hsl(var(--eve_surface_primary_hue), 60%, 50%);\n\t--eve_surface_primary_solid_bg_hovered: hsl(var(--eve_surface_primary_hue), 60%, 55%);\n\t--eve_surface_primary_solid_bg_pressed: hsl(var(--eve_surface_primary_hue), 60%, 45%);\n\t--eve_surface_primary_solid_bg_disabled: hsl(var(--eve_surface_primary_hue), 20%, 30%);\n\t--eve_surface_primary_solid_text_enabled: hsl(var(--eve_surface_primary_hue), 0%, 100%);\n\t--eve_surface_primary_solid_text_disabled: hsl(var(--eve_surface_primary_hue), 0%, 60%);\n\n\t/* Soft variant: tinted background, colored text */\n\t--eve_surface_primary_soft_bg_enabled: hsl(var(--eve_surface_primary_hue), 60%, 50%);\n\t--eve_surface_primary_soft_bg_hovered: hsl(var(--eve_surface_primary_hue), 60%, 50%);\n\t--eve_surface_primary_soft_bg_pressed: hsl(var(--eve_surface_primary_hue), 60%, 50%);\n\t--eve_surface_primary_soft_bg_disabled: hsl(var(--eve_surface_primary_hue), 20%, 50%);\n\t--eve_surface_primary_soft_text_enabled: hsl(var(--eve_surface_primary_hue), 70%, 70%);\n\t--eve_surface_primary_soft_text_disabled: hsl(var(--eve_surface_primary_hue), 0%, 50%);\n\n\t/* Outline variant: transparent bg, colored border and text */\n\t--eve_surface_primary_outline_bg_enabled: transparent;\n\t--eve_surface_primary_outline_bg_hovered: hsl(var(--eve_surface_primary_hue), 60%, 50%, 0.1);\n\t--eve_surface_primary_outline_bg_pressed: hsl(var(--eve_surface_primary_hue), 60%, 50%, 0.2);\n\t--eve_surface_primary_outline_disabled_border: hsl(var(--eve_surface_primary_hue), 0%, 50%, 0.3);\n\t--eve_surface_primary_outline_text_enabled: hsl(var(--eve_surface_primary_hue), 70%, 70%);\n\t--eve_surface_primary_outline_text_disabled: hsl(var(--eve_surface_primary_hue), 0%, 50%);\n\n\t/* Ghost variant: fully transparent, minimal visual weight */\n\t--eve_surface_primary_ghost_bg_enabled: transparent;\n\t--eve_surface_primary_ghost_bg_hovered: hsl(var(--eve_surface_primary_hue), 60%, 50%, 0.1);\n\t--eve_surface_primary_ghost_bg_pressed: hsl(var(--eve_surface_primary_hue), 60%, 50%, 0.2);\n\t--eve_surface_primary_ghost_text_enabled: hsl(var(--eve_surface_primary_hue), 70%, 70%);\n\t--eve_surface_primary_ghost_text_disabled: hsl(var(--eve_surface_primary_hue), 0%, 50%);\n}\n@supports (color: oklch(0% 0 0deg)) {\n\t:root,\n\t[mol_theme=\"$mol_theme_dark\"],\n\t:where([mol_theme=\"$mol_theme_dark\"]) [mol_theme] {\n\t\t/* PRIMARY - OKLCH */\n\n\t\t--eve_surface_primary_solid_bg_enabled: oklch(55% 0.15 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_solid_bg_hovered: oklch(60% 0.15 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_solid_bg_pressed: oklch(50% 0.15 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_solid_bg_disabled: oklch(35% 0.05 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_solid_text_enabled: oklch(100% 0 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_solid_text_disabled: oklch(60% 0 var(--eve_surface_primary_hue));\n\n\t\t--eve_surface_primary_soft_bg_enabled: oklch(55% 0.15 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_soft_text_enabled: oklch(75% 0.12 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_soft_bg_hovered: oklch(55% 0.15 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_soft_bg_pressed: oklch(55% 0.15 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_soft_bg_disabled: oklch(50% 0.05 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_soft_text_disabled: oklch(55% 0 var(--eve_surface_primary_hue));\n\n\t\t--eve_surface_primary_outline_bg_enabled: transparent;\n\t\t--eve_surface_primary_outline_bg_hovered: transparent;\n\t\t--eve_surface_primary_outline_bg_pressed: transparent;\n\t\t--eve_surface_primary_outline_disabled_border: oklch(50% 0 var(--eve_surface_primary_hue) / 0.3);\n\t\t--eve_surface_primary_outline_text_enabled: oklch(75% 0.12 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_outline_text_disabled: oklch(55% 0 var(--eve_surface_primary_hue));\n\n\t\t--eve_surface_primary_ghost_bg_enabled: transparent;\n\t\t--eve_surface_primary_ghost_bg_hovered: oklch(55% 0.15 var(--eve_surface_primary_hue) / 0.1);\n\t\t--eve_surface_primary_ghost_bg_pressed: oklch(55% 0.15 var(--eve_surface_primary_hue) / 0.2);\n\t\t--eve_surface_primary_ghost_text_enabled: oklch(75% 0.12 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_ghost_text_disabled: oklch(55% 0 var(--eve_surface_primary_hue));\n\n\t\t/* PRIMARY - TEXT (always transparent bg, only text color) */\n\t\t--eve_surface_primary_text_bg_enabled: transparent;\n\t\t--eve_surface_primary_text_bg_hovered: transparent;\n\t\t--eve_surface_primary_text_bg_pressed: transparent;\n\t\t--eve_surface_primary_text_bg_disabled: transparent;\n\t\t--eve_surface_primary_text_text_enabled: oklch(75% 0.12 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_text_text_hovered: oklch(80% 0.13 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_text_text_pressed: oklch(70% 0.11 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_text_text_disabled: oklch(55% 0 var(--eve_surface_primary_hue));\n\n\t\t/* =========================================================================\n\t   SECONDARY COLOR\n\t   ========================================================================= */\n\n\t\t--eve_surface_secondary_solid_bg_enabled: oklch(55% 0.15 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_solid_bg_hovered: oklch(60% 0.15 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_solid_bg_pressed: oklch(50% 0.15 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_solid_bg_disabled: oklch(35% 0.05 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_solid_text_enabled: oklch(100% 0 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_solid_text_disabled: oklch(60% 0 var(--eve_surface_secondary_hue));\n\n\t\t--eve_surface_secondary_soft_bg_enabled: oklch(55% 0.15 var(--eve_surface_secondary_hue) / 0.15);\n\t\t--eve_surface_secondary_soft_bg_hovered: oklch(55% 0.15 var(--eve_surface_secondary_hue) / 0.25);\n\t\t--eve_surface_secondary_soft_bg_pressed: oklch(55% 0.15 var(--eve_surface_secondary_hue) / 0.35);\n\t\t--eve_surface_secondary_soft_bg_disabled: oklch(50% 0.05 var(--eve_surface_secondary_hue) / 0.08);\n\t\t--eve_surface_secondary_soft_text_enabled: oklch(75% 0.12 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_soft_text_disabled: oklch(55% 0 var(--eve_surface_secondary_hue));\n\n\t\t--eve_surface_secondary_outline_bg_enabled: transparent;\n\t\t--eve_surface_secondary_outline_bg_hovered: transparent;\n\t\t--eve_surface_secondary_outline_bg_pressed: transparent;\n\t\t--eve_surface_secondary_outline_text_enabled: oklch(75% 0.12 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_outline_text_disabled: oklch(55% 0 var(--eve_surface_secondary_hue));\n\n\t\t--eve_surface_secondary_ghost_bg_enabled: transparent;\n\t\t--eve_surface_secondary_ghost_bg_hovered: oklch(55% 0.15 var(--eve_surface_secondary_hue) / 0.1);\n\t\t--eve_surface_secondary_ghost_bg_pressed: oklch(55% 0.15 var(--eve_surface_secondary_hue) / 0.2);\n\t\t--eve_surface_secondary_ghost_text_enabled: oklch(75% 0.12 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_ghost_text_disabled: oklch(55% 0 var(--eve_surface_secondary_hue));\n\n\t\t/* SECONDARY - TEXT */\n\t\t--eve_surface_secondary_text_bg_enabled: transparent;\n\t\t--eve_surface_secondary_text_bg_hovered: transparent;\n\t\t--eve_surface_secondary_text_bg_pressed: transparent;\n\t\t--eve_surface_secondary_text_bg_disabled: transparent;\n\t\t--eve_surface_secondary_text_text_enabled: oklch(75% 0.12 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_text_text_hovered: oklch(80% 0.13 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_text_text_pressed: oklch(70% 0.11 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_text_text_disabled: oklch(55% 0 var(--eve_surface_secondary_hue));\n\n\t\t/* =========================================================================\n\t   TERTIARY COLOR\n\t   ========================================================================= */\n\n\t\t--eve_surface_tertiary_solid_bg_enabled: oklch(55% 0.15 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_solid_bg_hovered: oklch(60% 0.15 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_solid_bg_pressed: oklch(50% 0.15 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_solid_bg_disabled: oklch(35% 0.05 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_solid_text_enabled: oklch(100% 0 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_solid_text_disabled: oklch(60% 0 var(--eve_surface_tertiary_hue));\n\n\t\t--eve_surface_tertiary_soft_bg_enabled: oklch(55% 0.15 var(--eve_surface_tertiary_hue) / 0.15);\n\t\t--eve_surface_tertiary_soft_bg_hovered: oklch(55% 0.15 var(--eve_surface_tertiary_hue) / 0.25);\n\t\t--eve_surface_tertiary_soft_bg_pressed: oklch(55% 0.15 var(--eve_surface_tertiary_hue) / 0.35);\n\t\t--eve_surface_tertiary_soft_bg_disabled: oklch(50% 0.05 var(--eve_surface_tertiary_hue) / 0.08);\n\t\t--eve_surface_tertiary_soft_text_enabled: oklch(75% 0.12 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_soft_text_disabled: oklch(55% 0 var(--eve_surface_tertiary_hue));\n\n\t\t--eve_surface_tertiary_outline_bg_enabled: transparent;\n\t\t--eve_surface_tertiary_outline_bg_hovered: transparent;\n\t\t--eve_surface_tertiary_outline_bg_pressed: transparent;\n\t\t--eve_surface_tertiary_outline_disabled_border: oklch(50% 0 var(--eve_surface_tertiary_hue) / 0.3);\n\t\t--eve_surface_tertiary_outline_text_enabled: oklch(75% 0.12 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_outline_text_disabled: oklch(55% 0 var(--eve_surface_tertiary_hue));\n\n\t\t--eve_surface_tertiary_ghost_bg_enabled: transparent;\n\t\t--eve_surface_tertiary_ghost_text_enabled: oklch(75% 0.12 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_ghost_bg_hovered: oklch(55% 0.15 var(--eve_surface_tertiary_hue) / 0.1);\n\t\t--eve_surface_tertiary_ghost_bg_pressed: oklch(55% 0.15 var(--eve_surface_tertiary_hue) / 0.2);\n\t\t--eve_surface_tertiary_ghost_text_disabled: oklch(55% 0 var(--eve_surface_tertiary_hue));\n\n\t\t/* =========================================================================\n\t   DANGER COLOR (Semantic)\n\t   ========================================================================= */\n\n\t\t--eve_surface_danger_solid_bg_enabled: oklch(55% 0.2 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_solid_bg_hovered: oklch(60% 0.2 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_solid_bg_pressed: oklch(50% 0.2 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_solid_bg_disabled: oklch(35% 0.08 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_solid_text_enabled: oklch(100% 0 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_solid_text_disabled: oklch(60% 0 var(--eve_surface_danger_hue));\n\n\t\t--eve_surface_danger_soft_bg_enabled: oklch(55% 0.2 var(--eve_surface_danger_hue) / 0.15);\n\t\t--eve_surface_danger_soft_bg_hovered: oklch(55% 0.2 var(--eve_surface_danger_hue) / 0.25);\n\t\t--eve_surface_danger_soft_bg_pressed: oklch(55% 0.2 var(--eve_surface_danger_hue) / 0.35);\n\t\t--eve_surface_danger_soft_bg_disabled: oklch(50% 0.08 var(--eve_surface_danger_hue) / 0.08);\n\t\t--eve_surface_danger_soft_text_enabled: oklch(75% 0.16 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_soft_text_disabled: oklch(55% 0 var(--eve_surface_danger_hue));\n\n\t\t--eve_surface_danger_outline_bg_enabled: transparent;\n\t\t--eve_surface_danger_outline_bg_hovered: transparent;\n\t\t--eve_surface_danger_outline_bg_pressed: transparent;\n\t\t--eve_surface_danger_outline_text_enabled: oklch(75% 0.16 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_outline_text_disabled: oklch(55% 0 var(--eve_surface_danger_hue));\n\n\t\t--eve_surface_danger_ghost_bg_enabled: transparent;\n\t\t--eve_surface_danger_ghost_bg_hovered: oklch(55% 0.2 var(--eve_surface_danger_hue) / 0.1);\n\t\t--eve_surface_danger_ghost_bg_pressed: oklch(55% 0.2 var(--eve_surface_danger_hue) / 0.2);\n\t\t--eve_surface_danger_ghost_text_enabled: oklch(75% 0.16 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_ghost_text_disabled: oklch(55% 0 var(--eve_surface_danger_hue));\n\n\t\t/* =========================================================================\n\t   WARNING COLOR (Semantic)\n\t   ========================================================================= */\n\n\t\t--eve_surface_warning_solid_bg_enabled: oklch(70% 0.15 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_solid_bg_hovered: oklch(75% 0.15 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_solid_bg_pressed: oklch(65% 0.15 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_solid_bg_disabled: oklch(50% 0.05 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_solid_text_enabled: oklch(20% 0.05 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_solid_text_disabled: oklch(60% 0 var(--eve_surface_warning_hue));\n\n\t\t--eve_surface_warning_soft_bg_enabled: oklch(70% 0.15 var(--eve_surface_warning_hue) / 0.15);\n\t\t--eve_surface_warning_soft_bg_hovered: oklch(70% 0.15 var(--eve_surface_warning_hue) / 0.25);\n\t\t--eve_surface_warning_soft_bg_pressed: oklch(70% 0.15 var(--eve_surface_warning_hue) / 0.35);\n\t\t--eve_surface_warning_soft_bg_disabled: oklch(50% 0.05 var(--eve_surface_warning_hue) / 0.08);\n\t\t--eve_surface_warning_soft_text_enabled: oklch(80% 0.13 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_soft_text_disabled: oklch(60% 0 var(--eve_surface_warning_hue));\n\n\t\t--eve_surface_warning_outline_bg_enabled: transparent;\n\t\t--eve_surface_warning_outline_bg_hovered: transparent;\n\t\t--eve_surface_warning_outline_bg_pressed: transparent;\n\t\t--eve_surface_warning_outline_text_enabled: oklch(80% 0.13 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_outline_text_disabled: oklch(60% 0 var(--eve_surface_warning_hue));\n\n\t\t--eve_surface_warning_ghost_bg_enabled: transparent;\n\t\t--eve_surface_warning_ghost_bg_hovered: oklch(70% 0.15 var(--eve_surface_warning_hue) / 0.1);\n\t\t--eve_surface_warning_ghost_bg_pressed: oklch(70% 0.15 var(--eve_surface_warning_hue) / 0.2);\n\t\t--eve_surface_warning_ghost_text_enabled: oklch(80% 0.13 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_ghost_text_disabled: oklch(60% 0 var(--eve_surface_warning_hue));\n\n\t\t/* =========================================================================\n\t   SUCCESS COLOR (Semantic)\n\t   ========================================================================= */\n\n\t\t--eve_surface_success_solid_bg_enabled: oklch(60% 0.16 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_solid_bg_hovered: oklch(65% 0.16 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_solid_bg_pressed: oklch(55% 0.16 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_solid_bg_disabled: oklch(40% 0.06 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_solid_text_enabled: oklch(100% 0 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_solid_text_disabled: oklch(60% 0 var(--eve_surface_success_hue));\n\n\t\t--eve_surface_success_soft_bg_enabled: oklch(60% 0.16 var(--eve_surface_success_hue) / 0.15);\n\t\t--eve_surface_success_soft_bg_hovered: oklch(60% 0.16 var(--eve_surface_success_hue) / 0.25);\n\t\t--eve_surface_success_soft_bg_pressed: oklch(60% 0.16 var(--eve_surface_success_hue) / 0.35);\n\t\t--eve_surface_success_soft_bg_disabled: oklch(50% 0.06 var(--eve_surface_success_hue) / 0.08);\n\t\t--eve_surface_success_soft_text_enabled: oklch(75% 0.14 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_soft_text_disabled: oklch(55% 0 var(--eve_surface_success_hue));\n\n\t\t--eve_surface_success_outline_bg_enabled: transparent;\n\t\t--eve_surface_success_outline_bg_hovered: transparent;\n\t\t--eve_surface_success_outline_bg_pressed: transparent;\n\t\t--eve_surface_success_outline_text_enabled: oklch(75% 0.14 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_outline_text_disabled: oklch(55% 0 var(--eve_surface_success_hue));\n\n\t\t--eve_surface_success_ghost_bg_enabled: transparent;\n\t\t--eve_surface_success_ghost_bg_hovered: oklch(60% 0.16 var(--eve_surface_success_hue) / 0.1);\n\t\t--eve_surface_success_ghost_bg_pressed: oklch(60% 0.16 var(--eve_surface_success_hue) / 0.2);\n\t\t--eve_surface_success_ghost_text_enabled: oklch(75% 0.14 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_ghost_text_disabled: oklch(55% 0 var(--eve_surface_success_hue));\n\n\t\t/* =========================================================================\n\t   INFO COLOR (Semantic)\n\t   ========================================================================= */\n\n\t\t--eve_surface_info_solid_bg_enabled: oklch(55% 0.14 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_solid_bg_hovered: oklch(60% 0.14 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_solid_bg_pressed: oklch(50% 0.14 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_solid_bg_disabled: oklch(35% 0.05 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_solid_text_enabled: oklch(100% 0 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_solid_text_disabled: oklch(60% 0 var(--eve_surface_info_hue));\n\n\t\t--eve_surface_info_soft_bg_enabled: oklch(55% 0.14 var(--eve_surface_info_hue) / 0.4);\n\t\t--eve_surface_info_soft_bg_hovered: oklch(55% 0.14 var(--eve_surface_info_hue) / 0.5);\n\t\t--eve_surface_info_soft_bg_pressed: oklch(55% 0.14 var(--eve_surface_info_hue) / 0.6);\n\t\t--eve_surface_info_soft_bg_disabled: oklch(50% 0.05 var(--eve_surface_info_hue) / 0.08);\n\t\t--eve_surface_info_soft_text_enabled: oklch(75% 0.12 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_soft_text_disabled: oklch(55% 0 var(--eve_surface_info_hue));\n\n\t\t--eve_surface_info_outline_bg_enabled: transparent;\n\t\t--eve_surface_info_outline_bg_hovered: transparent;\n\t\t--eve_surface_info_outline_bg_pressed: transparent;\n\t\t--eve_surface_info_outline_text_enabled: oklch(75% 0.12 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_outline_text_disabled: oklch(55% 0 var(--eve_surface_info_hue));\n\n\t\t--eve_surface_info_ghost_bg_enabled: transparent;\n\t\t--eve_surface_info_ghost_bg_hovered: oklch(55% 0.14 var(--eve_surface_info_hue) / 0.1);\n\t\t--eve_surface_info_ghost_bg_pressed: oklch(55% 0.14 var(--eve_surface_info_hue) / 0.2);\n\t\t--eve_surface_info_ghost_text_enabled: oklch(75% 0.12 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_ghost_text_disabled: oklch(55% 0 var(--eve_surface_info_hue));\n\n\t\t/* =========================================================================\n\t   SURFACE LEVELS\n\t   ========================================================================= */\n\n\t\t/* LOWEST level */\n\n\t\t--eve_surface_lowest_solid_bg_enabled: oklch(0 0 0);\n\t\t--eve_surface_lowest_solid_bg_hovered: oklch(0.18 0 0);\n\t\t--eve_surface_lowest_solid_bg_pressed: oklch(0.2 0 0);\n\t\t--eve_surface_lowest_solid_bg_disabled: oklch(0.2 0 0);\n\t\t--eve_surface_lowest_solid_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_lowest_solid_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_lowest_outline_bg_enabled: transparent;\n\t\t--eve_surface_lowest_outline_bg_hovered: transparent;\n\t\t--eve_surface_lowest_outline_bg_pressed: transparent;\n\t\t--eve_surface_lowest_outline_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_lowest_outline_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_lowest_soft_bg_enabled: oklch(0 0 0 / 0.15);\n\t\t--eve_surface_lowest_soft_bg_hovered: oklch(0.18 0 0 / 0.2);\n\t\t--eve_surface_lowest_soft_bg_pressed: oklch(0.2 0 0 / 0.25);\n\t\t--eve_surface_lowest_soft_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_lowest_soft_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_lowest_ghost_bg_enabled: transparent;\n\t\t--eve_surface_lowest_ghost_bg_hovered: oklch(0.18 0 0 / 0.08);\n\t\t--eve_surface_lowest_ghost_bg_pressed: oklch(0.2 0 0 / 0.15);\n\t\t--eve_surface_lowest_ghost_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_lowest_ghost_text_disabled: oklch(0.5 0 0);\n\n\t\t/* LOW level */\n\t\t--eve_surface_low_solid_bg_enabled: oklch(0.2 0 0);\n\t\t--eve_surface_low_solid_bg_hovered: oklch(0.2 0 0);\n\t\t--eve_surface_low_solid_bg_pressed: oklch(0.21 0 0);\n\t\t--eve_surface_low_solid_bg_disabled: oklch(0.22 0 0);\n\t\t--eve_surface_low_solid_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_low_solid_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_low_soft_bg_enabled: oklch(0.2 0 0 / 0.15);\n\t\t--eve_surface_low_soft_bg_hovered: oklch(0.2 0 0 / 0.2);\n\t\t--eve_surface_low_soft_bg_pressed: oklch(0.2 0 0 / 0.25);\n\t\t--eve_surface_low_soft_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_low_soft_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_low_outline_bg_enabled: transparent;\n\t\t--eve_surface_low_outline_bg_hovered: oklch(0.2 0 0 / 0.08);\n\t\t--eve_surface_low_outline_bg_pressed: oklch(0.2 0 0 / 0.15);\n\t\t--eve_surface_low_outline_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_low_outline_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_low_ghost_bg_enabled: transparent;\n\t\t--eve_surface_low_ghost_bg_hovered: oklch(0.2 0 0 / 0.08);\n\t\t--eve_surface_low_ghost_bg_pressed: oklch(0.2 0 0 / 0.15);\n\t\t--eve_surface_low_ghost_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_low_ghost_text_disabled: oklch(0.5 0 0);\n\n\t\t/* MEDIUM level */\n\n\t\t--eve_surface_medium_solid_bg_enabled: oklch(0.23 0 0);\n\t\t--eve_surface_medium_solid_bg_hovered: oklch(0.24 0 0);\n\t\t--eve_surface_medium_solid_bg_pressed: oklch(0.25 0 0);\n\t\t--eve_surface_medium_solid_bg_disabled: oklch(0.31 0 0);\n\t\t--eve_surface_medium_solid_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_medium_solid_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_medium_outline_bg_enabled: transparent;\n\t\t--eve_surface_medium_outline_bg_hovered: transparent;\n\t\t--eve_surface_medium_outline_bg_pressed: transparent;\n\t\t--eve_surface_medium_outline_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_medium_outline_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_medium_soft_bg_enabled: oklch(0 0 0 / 0.15);\n\t\t--eve_surface_medium_soft_bg_hovered: oklch(0.18 0 0 / 0.2);\n\t\t--eve_surface_medium_soft_bg_pressed: oklch(0.2 0 0 / 0.25);\n\t\t--eve_surface_medium_soft_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_medium_soft_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_medium_ghost_bg_enabled: transparent;\n\t\t--eve_surface_medium_ghost_bg_hovered: oklch(0.18 0 0 / 0.08);\n\t\t--eve_surface_medium_ghost_bg_pressed: oklch(0.2 0 0 / 0.15);\n\t\t--eve_surface_medium_ghost_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_medium_ghost_text_disabled: oklch(0.5 0 0);\n\n\t\t/* HIGH level */\n\t\t\n\n\t\t--eve_surface_high_solid_bg_enabled: oklch(0.3 0 0);\n\t\t--eve_surface_high_solid_bg_hovered: oklch(0.35 0 0);\n\t\t--eve_surface_high_solid_bg_pressed: oklch(0.4 0 0);\n\t\t--eve_surface_high_solid_bg_disabled: oklch(0.4 0 0);\n\t\t--eve_surface_high_solid_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_high_solid_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_high_outline_bg_enabled: transparent;\n\t\t--eve_surface_high_outline_bg_hovered: transparent;\n\t\t--eve_surface_high_outline_bg_pressed: transparent;\n\t\t--eve_surface_high_outline_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_high_outline_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_high_soft_bg_enabled: oklch(0 0 0 / 0.15);\n\t\t--eve_surface_high_soft_bg_hovered: oklch(0.18 0 0 / 0.2);\n\t\t--eve_surface_high_soft_bg_pressed: oklch(0.2 0 0 / 0.25);\n\t\t--eve_surface_high_soft_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_high_soft_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_high_ghost_bg_enabled: transparent;\n\t\t--eve_surface_high_ghost_bg_hovered: oklch(0.18 0 0 / 0.08);\n\t\t--eve_surface_high_ghost_bg_pressed: oklch(0.2 0 0 / 0.15);\n\t\t--eve_surface_high_ghost_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_high_ghost_text_disabled: oklch(0.5 0 0);\n\n\t\t/* HIGHEST level */\n\t\t--eve_surface_highest_solid_bg_enabled: oklch(0.35 0 0);\n\t\t--eve_surface_highest_solid_bg_hovered: oklch(0.4 0 0);\n\t\t--eve_surface_highest_solid_bg_pressed: oklch(0.45 0 0);\n\t\t--eve_surface_highest_solid_bg_disabled: oklch(0.45 0 0);\n\t\t--eve_surface_highest_solid_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_highest_solid_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_highest_outline_bg_enabled: transparent;\n\t\t--eve_surface_highest_outline_bg_hovered: transparent;\n\t\t--eve_surface_highest_outline_bg_pressed: transparent;\n\t\t--eve_surface_highest_outline_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_highest_outline_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_highest_soft_bg_enabled: oklch(0 0 0 / 0.15);\n\t\t--eve_surface_highest_soft_bg_hovered: oklch(0.18 0 0 / 0.2);\n\t\t--eve_surface_highest_soft_bg_pressed: oklch(0.2 0 0 / 0.25);\n\t\t--eve_surface_highest_soft_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_highest_soft_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_highest_ghost_bg_enabled: transparent;\n\t\t--eve_surface_highest_ghost_bg_hovered: oklch(0.18 0 0 / 0.08);\n\t\t--eve_surface_highest_ghost_bg_pressed: oklch(0.2 0 0 / 0.15);\n\t\t--eve_surface_highest_ghost_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_highest_ghost_text_disabled: oklch(0.5 0 0);\n\n\t\t/* =========================================================================\n\t\t   TEXT VARIANT - ALL COLORS (Dark theme)\n\t\t   Always transparent background, only text color changes\n\t\t   ========================================================================= */\n\n\t\t/* TERTIARY - TEXT */\n\t\t--eve_surface_tertiary_text_bg_enabled: transparent;\n\t\t--eve_surface_tertiary_text_bg_hovered: transparent;\n\t\t--eve_surface_tertiary_text_bg_pressed: transparent;\n\t\t--eve_surface_tertiary_text_bg_disabled: transparent;\n\t\t--eve_surface_tertiary_text_text_enabled: oklch(75% 0.12 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_text_text_hovered: oklch(80% 0.13 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_text_text_pressed: oklch(70% 0.11 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_text_text_disabled: oklch(55% 0 var(--eve_surface_tertiary_hue));\n\n\t\t/* DANGER - TEXT */\n\t\t--eve_surface_danger_text_bg_enabled: transparent;\n\t\t--eve_surface_danger_text_bg_hovered: transparent;\n\t\t--eve_surface_danger_text_bg_pressed: transparent;\n\t\t--eve_surface_danger_text_bg_disabled: transparent;\n\t\t--eve_surface_danger_text_text_enabled: oklch(75% 0.12 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_text_text_hovered: oklch(80% 0.13 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_text_text_pressed: oklch(70% 0.11 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_text_text_disabled: oklch(55% 0 var(--eve_surface_danger_hue));\n\n\t\t/* WARNING - TEXT */\n\t\t--eve_surface_warning_text_bg_enabled: transparent;\n\t\t--eve_surface_warning_text_bg_hovered: transparent;\n\t\t--eve_surface_warning_text_bg_pressed: transparent;\n\t\t--eve_surface_warning_text_bg_disabled: transparent;\n\t\t--eve_surface_warning_text_text_enabled: oklch(80% 0.12 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_text_text_hovered: oklch(85% 0.13 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_text_text_pressed: oklch(75% 0.11 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_text_text_disabled: oklch(60% 0 var(--eve_surface_warning_hue));\n\n\t\t/* SUCCESS - TEXT */\n\t\t--eve_surface_success_text_bg_enabled: transparent;\n\t\t--eve_surface_success_text_bg_hovered: transparent;\n\t\t--eve_surface_success_text_bg_pressed: transparent;\n\t\t--eve_surface_success_text_bg_disabled: transparent;\n\t\t--eve_surface_success_text_text_enabled: oklch(75% 0.12 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_text_text_hovered: oklch(80% 0.13 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_text_text_pressed: oklch(70% 0.11 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_text_text_disabled: oklch(55% 0 var(--eve_surface_success_hue));\n\n\t\t/* INFO - TEXT */\n\t\t--eve_surface_info_text_bg_enabled: transparent;\n\t\t--eve_surface_info_text_bg_hovered: transparent;\n\t\t--eve_surface_info_text_bg_pressed: transparent;\n\t\t--eve_surface_info_text_bg_disabled: transparent;\n\t\t--eve_surface_info_text_text_enabled: oklch(75% 0.12 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_text_text_hovered: oklch(80% 0.13 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_text_text_pressed: oklch(70% 0.11 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_text_text_disabled: oklch(55% 0 var(--eve_surface_info_hue));\n\n\t\t/* SURFACE LEVELS - TEXT (dark theme uses light text) */\n\t\t--eve_surface_lowest_text_bg_enabled: transparent;\n\t\t--eve_surface_lowest_text_bg_hovered: transparent;\n\t\t--eve_surface_lowest_text_bg_pressed: transparent;\n\t\t--eve_surface_lowest_text_bg_disabled: transparent;\n\t\t--eve_surface_lowest_text_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_lowest_text_text_hovered: oklch(0.9 0 0);\n\t\t--eve_surface_lowest_text_text_pressed: oklch(0.8 0 0);\n\t\t--eve_surface_lowest_text_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_low_text_bg_enabled: transparent;\n\t\t--eve_surface_low_text_bg_hovered: transparent;\n\t\t--eve_surface_low_text_bg_pressed: transparent;\n\t\t--eve_surface_low_text_bg_disabled: transparent;\n\t\t--eve_surface_low_text_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_low_text_text_hovered: oklch(0.9 0 0);\n\t\t--eve_surface_low_text_text_pressed: oklch(0.8 0 0);\n\t\t--eve_surface_low_text_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_medium_text_bg_enabled: transparent;\n\t\t--eve_surface_medium_text_bg_hovered: transparent;\n\t\t--eve_surface_medium_text_bg_pressed: transparent;\n\t\t--eve_surface_medium_text_bg_disabled: transparent;\n\t\t--eve_surface_medium_text_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_medium_text_text_hovered: oklch(0.9 0 0);\n\t\t--eve_surface_medium_text_text_pressed: oklch(0.8 0 0);\n\t\t--eve_surface_medium_text_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_high_text_bg_enabled: transparent;\n\t\t--eve_surface_high_text_bg_hovered: transparent;\n\t\t--eve_surface_high_text_bg_pressed: transparent;\n\t\t--eve_surface_high_text_bg_disabled: transparent;\n\t\t--eve_surface_high_text_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_high_text_text_hovered: oklch(0.9 0 0);\n\t\t--eve_surface_high_text_text_pressed: oklch(0.8 0 0);\n\t\t--eve_surface_high_text_text_disabled: oklch(0.5 0 0);\n\n\t\t--eve_surface_highest_text_bg_enabled: transparent;\n\t\t--eve_surface_highest_text_bg_hovered: transparent;\n\t\t--eve_surface_highest_text_bg_pressed: transparent;\n\t\t--eve_surface_highest_text_bg_disabled: transparent;\n\t\t--eve_surface_highest_text_text_enabled: oklch(0.85 0 0);\n\t\t--eve_surface_highest_text_text_hovered: oklch(0.9 0 0);\n\t\t--eve_surface_highest_text_text_pressed: oklch(0.8 0 0);\n\t\t--eve_surface_highest_text_text_disabled: oklch(0.5 0 0);\n\n\t}\n}\n\n/* =============================================================================\n   LIGHT THEME\n   ============================================================================= */\n\n[mol_theme=\"$mol_theme_light\"],\n:where([mol_theme=\"$mol_theme_light\"]) [mol_theme] {\n\t/* Light theme uses hsl fallbacks */\n\n\t--eve_surface_primary_solid_bg_enabled: hsl(var(--eve_surface_primary_hue), 60%, 50%);\n\t--eve_surface_primary_solid_text: hsl(var(--eve_surface_primary_hue), 0%, 100%);\n\t--eve_surface_primary_solid_bg_hovered: hsl(var(--eve_surface_primary_hue), 60%, 45%);\n\t--eve_surface_primary_solid_bg_pressed: hsl(var(--eve_surface_primary_hue), 60%, 55%);\n\t--eve_surface_primary_solid_bg_disabled: hsl(var(--eve_surface_primary_hue), 20%, 75%);\n\t--eve_surface_primary_solid_text_disabled: hsl(var(--eve_surface_primary_hue), 0%, 50%);\n\n\t--eve_surface_primary_soft_bg_enabled: hsl(var(--eve_surface_primary_hue), 60%, 50%, 0.12);\n\t--eve_surface_primary_soft_text: hsl(var(--eve_surface_primary_hue), 70%, 35%);\n\t--eve_surface_primary_soft_bg_hovered: hsl(var(--eve_surface_primary_hue), 60%, 50%, 0.2);\n\t--eve_surface_primary_soft_bg_pressed: hsl(var(--eve_surface_primary_hue), 60%, 50%, 0.28);\n}\n@supports (color: oklch(0% 0 0deg)) {\n\t[mol_theme=\"$mol_theme_light\"],\n\t:where([mol_theme=\"$mol_theme_light\"]) [mol_theme] {\n\t\t/* PRIMARY - OKLCH Light */\n\n\t\t--eve_surface_primary_solid_bg_enabled: oklch(50% 0.18 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_solid_bg_hovered: oklch(45% 0.18 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_solid_bg_pressed: oklch(55% 0.18 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_solid_bg_disabled: oklch(75% 0.05 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_solid_text_enabled: oklch(100% 0 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_solid_text_disabled: oklch(50% 0 var(--eve_surface_primary_hue));\n\n\t\t--eve_surface_primary_soft_bg_enabled: oklch(50% 0.18 var(--eve_surface_primary_hue) / 0.12);\n\t\t--eve_surface_primary_soft_bg_hovered: oklch(50% 0.18 var(--eve_surface_primary_hue) / 0.2);\n\t\t--eve_surface_primary_soft_bg_pressed: oklch(50% 0.18 var(--eve_surface_primary_hue) / 0.28);\n\t\t--eve_surface_primary_soft_bg_disabled: oklch(50% 0.05 var(--eve_surface_primary_hue) / 0.06);\n\t\t--eve_surface_primary_soft_text: oklch(35% 0.15 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_soft_text_disabled: oklch(70% 0 var(--eve_surface_primary_hue));\n\n\t\t--eve_surface_primary_outline_bg_enabled: transparent;\n\t\t--eve_surface_primary_outline_bg_hovered: transparent;\n\t\t--eve_surface_primary_outline_bg_pressed: transparent;\n\t\t--eve_surface_primary_outline_text: oklch(35% 0.15 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_outline_text_disabled: oklch(70% 0 var(--eve_surface_primary_hue));\n\n\t\t--eve_surface_primary_ghost_bg_enabled: transparent;\n\t\t--eve_surface_primary_ghost_bg_hovered: oklch(50% 0.18 var(--eve_surface_primary_hue) / 0.08);\n\t\t--eve_surface_primary_ghost_bg_pressed: oklch(50% 0.18 var(--eve_surface_primary_hue) / 0.15);\n\t\t--eve_surface_primary_ghost_text: oklch(35% 0.15 var(--eve_surface_primary_hue));\n\t\t--eve_surface_primary_ghost_text_disabled: oklch(70% 0 var(--eve_surface_primary_hue));\n\n\t\t/* SECONDARY - OKLCH Light */\n\n\t\t--eve_surface_secondary_solid_bg_enabled: oklch(50% 0.18 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_solid_bg_hovered: oklch(45% 0.18 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_solid_bg_pressed: oklch(55% 0.18 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_solid_bg_disabled: oklch(75% 0.05 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_solid_text_enabled: oklch(100% 0 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_solid_text_disabled: oklch(50% 0 var(--eve_surface_secondary_hue));\n\n\t\t--eve_surface_secondary_soft_bg_enabled: oklch(50% 0.18 var(--eve_surface_secondary_hue) / 0.12);\n\t\t--eve_surface_secondary_soft_bg_hovered: oklch(50% 0.18 var(--eve_surface_secondary_hue) / 0.2);\n\t\t--eve_surface_secondary_soft_bg_pressed: oklch(50% 0.18 var(--eve_surface_secondary_hue) / 0.28);\n\t\t--eve_surface_secondary_soft_bg_disabled: oklch(50% 0.05 var(--eve_surface_secondary_hue) / 0.06);\n\t\t--eve_surface_secondary_soft_text: oklch(35% 0.15 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_soft_text_disabled: oklch(70% 0 var(--eve_surface_secondary_hue));\n\n\t\t--eve_surface_secondary_outline_bg_enabled: transparent;\n\t\t--eve_surface_secondary_outline_bg_hovered: transparent;\n\t\t--eve_surface_secondary_outline_bg_pressed: transparent;\n\t\t--eve_surface_secondary_outline_text: oklch(35% 0.15 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_outline_text_disabled: oklch(70% 0 var(--eve_surface_secondary_hue));\n\n\t\t--eve_surface_secondary_ghost_bg_enabled: transparent;\n\t\t--eve_surface_secondary_ghost_bg_hovered: oklch(50% 0.18 var(--eve_surface_secondary_hue) / 0.08);\n\t\t--eve_surface_secondary_ghost_bg_pressed: oklch(50% 0.18 var(--eve_surface_secondary_hue) / 0.15);\n\t\t--eve_surface_secondary_ghost_text: oklch(35% 0.15 var(--eve_surface_secondary_hue));\n\t\t--eve_surface_secondary_ghost_text_disabled: oklch(70% 0 var(--eve_surface_secondary_hue));\n\n\t\t/* TERTIARY - OKLCH Light */\n\t\t--eve_surface_tertiary_solid_bg_enabled: oklch(50% 0.18 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_solid_bg_hovered: oklch(45% 0.18 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_solid_bg_pressed: oklch(55% 0.18 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_solid_bg_disabled: oklch(75% 0.05 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_solid_text_enabled: oklch(100% 0 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_solid_text_disabled: oklch(50% 0 var(--eve_surface_tertiary_hue));\n\n\t\t--eve_surface_tertiary_soft_bg_enabled: oklch(50% 0.18 var(--eve_surface_tertiary_hue) / 0.12);\n\t\t--eve_surface_tertiary_soft_bg_hovered: oklch(50% 0.18 var(--eve_surface_tertiary_hue) / 0.2);\n\t\t--eve_surface_tertiary_soft_bg_pressed: oklch(50% 0.18 var(--eve_surface_tertiary_hue) / 0.28);\n\t\t--eve_surface_tertiary_soft_bg_disabled: oklch(50% 0.05 var(--eve_surface_tertiary_hue) / 0.06);\n\t\t--eve_surface_tertiary_soft_text: oklch(35% 0.15 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_soft_text_disabled: oklch(70% 0 var(--eve_surface_tertiary_hue));\n\n\t\t--eve_surface_tertiary_outline_bg_enabled: transparent;\n\t\t--eve_surface_tertiary_outline_bg_hovered: transparent;\n\t\t--eve_surface_tertiary_outline_bg_pressed: transparent;\n\t\t--eve_surface_tertiary_outline_text: oklch(35% 0.15 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_outline_text_disabled: oklch(70% 0 var(--eve_surface_tertiary_hue));\n\n\t\t--eve_surface_tertiary_ghost_bg_enabled: transparent;\n\t\t--eve_surface_tertiary_ghost_bg_hovered: oklch(50% 0.18 var(--eve_surface_tertiary_hue) / 0.08);\n\t\t--eve_surface_tertiary_ghost_bg_pressed: oklch(50% 0.18 var(--eve_surface_tertiary_hue) / 0.15);\n\t\t--eve_surface_tertiary_ghost_text: oklch(35% 0.15 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_ghost_text_disabled: oklch(70% 0 var(--eve_surface_tertiary_hue));\n\n\t\t/* DANGER - OKLCH Light */\n\n\t\t--eve_surface_danger_solid_bg_enabled: oklch(55% 0.22 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_solid_bg_hovered: oklch(50% 0.22 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_solid_bg_pressed: oklch(60% 0.22 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_solid_bg_disabled: oklch(75% 0.08 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_solid_text_enabled: oklch(100% 0 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_solid_text_disabled: oklch(50% 0 var(--eve_surface_danger_hue));\n\n\t\t--eve_surface_danger_soft_bg_enabled: oklch(55% 0.22 var(--eve_surface_danger_hue) / 0.12);\n\t\t--eve_surface_danger_soft_bg_hovered: oklch(55% 0.22 var(--eve_surface_danger_hue) / 0.2);\n\t\t--eve_surface_danger_soft_bg_pressed: oklch(55% 0.22 var(--eve_surface_danger_hue) / 0.28);\n\t\t--eve_surface_danger_soft_bg_disabled: oklch(50% 0.08 var(--eve_surface_danger_hue) / 0.06);\n\t\t--eve_surface_danger_soft_text: oklch(40% 0.18 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_soft_text_disabled: oklch(70% 0 var(--eve_surface_danger_hue));\n\n\t\t--eve_surface_danger_outline_bg_enabled: transparent;\n\t\t--eve_surface_danger_outline_bg_hovered: transparent;\n\t\t--eve_surface_danger_outline_bg_pressed: transparent;\n\t\t--eve_surface_danger_outline_text: oklch(40% 0.18 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_outline_text_disabled: oklch(70% 0 var(--eve_surface_danger_hue));\n\n\t\t--eve_surface_danger_ghost_bg_enabled: transparent;\n\t\t--eve_surface_danger_ghost_bg_hovered: oklch(55% 0.22 var(--eve_surface_danger_hue) / 0.08);\n\t\t--eve_surface_danger_ghost_bg_pressed: oklch(55% 0.22 var(--eve_surface_danger_hue) / 0.15);\n\t\t--eve_surface_danger_ghost_text: oklch(40% 0.18 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_ghost_text_disabled: oklch(70% 0 var(--eve_surface_danger_hue));\n\n\t\t/* WARNING - OKLCH Light */\n\n\t\t--eve_surface_warning_solid_bg_enabled: oklch(75% 0.14 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_solid_bg_hovered: oklch(70% 0.14 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_solid_bg_pressed: oklch(80% 0.14 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_solid_bg_disabled: oklch(85% 0.05 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_solid_text_enabled: oklch(20% 0.05 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_solid_text_disabled: oklch(60% 0 var(--eve_surface_warning_hue));\n\n\t\t--eve_surface_warning_soft_bg_enabled: oklch(75% 0.14 var(--eve_surface_warning_hue) / 0.15);\n\t\t--eve_surface_warning_soft_bg_hovered: oklch(75% 0.14 var(--eve_surface_warning_hue) / 0.22);\n\t\t--eve_surface_warning_soft_bg_pressed: oklch(75% 0.14 var(--eve_surface_warning_hue) / 0.3);\n\t\t--eve_surface_warning_soft_bg_disabled: oklch(75% 0.05 var(--eve_surface_warning_hue) / 0.06);\n\t\t--eve_surface_warning_soft_text: oklch(40% 0.12 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_soft_text_disabled: oklch(70% 0 var(--eve_surface_warning_hue));\n\n\t\t--eve_surface_warning_outline_bg_enabled: transparent;\n\t\t--eve_surface_warning_outline_bg_hovered: transparent;\n\t\t--eve_surface_warning_outline_bg_pressed: transparent;\n\t\t--eve_surface_warning_outline_text: oklch(40% 0.12 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_outline_text_disabled: oklch(75% 0 var(--eve_surface_warning_hue));\n\n\t\t--eve_surface_warning_ghost_bg_enabled: transparent;\n\t\t--eve_surface_warning_ghost_text: oklch(40% 0.12 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_ghost_bg_hovered: oklch(75% 0.14 var(--eve_surface_warning_hue) / 0.1);\n\t\t--eve_surface_warning_ghost_bg_pressed: oklch(75% 0.14 var(--eve_surface_warning_hue) / 0.18);\n\t\t--eve_surface_warning_ghost_text_disabled: oklch(75% 0 var(--eve_surface_warning_hue));\n\n\t\t/* SUCCESS - OKLCH Light */\n\t\t--eve_surface_success_solid_bg_enabled: oklch(55% 0.16 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_solid_bg_hovered: oklch(50% 0.16 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_solid_bg_pressed: oklch(60% 0.16 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_solid_bg_disabled: oklch(75% 0.06 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_solid_text_enabled: oklch(100% 0 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_solid_text_disabled: oklch(55% 0 var(--eve_surface_success_hue));\n\n\t\t--eve_surface_success_soft_bg_enabled: oklch(55% 0.16 var(--eve_surface_success_hue) / 0.12);\n\t\t--eve_surface_success_soft_bg_hovered: oklch(55% 0.16 var(--eve_surface_success_hue) / 0.2);\n\t\t--eve_surface_success_soft_bg_pressed: oklch(55% 0.16 var(--eve_surface_success_hue) / 0.28);\n\t\t--eve_surface_success_soft_bg_disabled: oklch(50% 0.06 var(--eve_surface_success_hue) / 0.06);\n\t\t--eve_surface_success_soft_text: oklch(35% 0.14 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_soft_text_disabled: oklch(70% 0 var(--eve_surface_success_hue));\n\n\t\t--eve_surface_success_outline_bg_enabled: transparent;\n\t\t--eve_surface_success_outline_bg_hovered: transparent;\n\t\t--eve_surface_success_outline_bg_pressed: transparent;\n\t\t--eve_surface_success_outline_text: oklch(35% 0.14 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_outline_text_disabled: oklch(70% 0 var(--eve_surface_success_hue));\n\n\t\t--eve_surface_success_ghost_bg_enabled: transparent;\n\t\t--eve_surface_success_ghost_bg_hovered: oklch(55% 0.16 var(--eve_surface_success_hue) / 0.08);\n\t\t--eve_surface_success_ghost_bg_pressed: oklch(55% 0.16 var(--eve_surface_success_hue) / 0.15);\n\t\t--eve_surface_success_ghost_text: oklch(35% 0.14 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_ghost_text_disabled: oklch(70% 0 var(--eve_surface_success_hue));\n\n\t\t/* INFO - OKLCH Light */\n\n\t\t--eve_surface_info_solid_bg_enabled: oklch(50% 0.16 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_solid_bg_hovered: oklch(45% 0.16 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_solid_bg_pressed: oklch(55% 0.16 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_solid_bg_disabled: oklch(75% 0.05 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_solid_text_enabled: oklch(100% 0 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_solid_text_disabled: oklch(50% 0 var(--eve_surface_info_hue));\n\n\t\t--eve_surface_info_soft_bg_enabled: oklch(50% 0.16 var(--eve_surface_info_hue) / 0.12);\n\t\t--eve_surface_info_soft_bg_hovered: oklch(50% 0.16 var(--eve_surface_info_hue) / 0.2);\n\t\t--eve_surface_info_soft_bg_pressed: oklch(50% 0.16 var(--eve_surface_info_hue) / 0.28);\n\t\t--eve_surface_info_soft_bg_disabled: oklch(50% 0.05 var(--eve_surface_info_hue) / 0.06);\n\t\t--eve_surface_info_soft_text: oklch(35% 0.14 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_soft_text_disabled: oklch(70% 0 var(--eve_surface_info_hue));\n\n\t\t--eve_surface_info_outline_bg_enabled: transparent;\n\t\t--eve_surface_info_outline_bg_hovered: transparent;\n\t\t--eve_surface_info_outline_bg_pressed: transparent;\n\t\t--eve_surface_info_outline_text: oklch(35% 0.14 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_outline_text_disabled: oklch(70% 0 var(--eve_surface_info_hue));\n\n\t\t--eve_surface_info_ghost_bg_enabled: transparent;\n\t\t--eve_surface_info_ghost_bg_hovered: oklch(50% 0.16 var(--eve_surface_info_hue) / 0.08);\n\t\t--eve_surface_info_ghost_bg_pressed: oklch(50% 0.16 var(--eve_surface_info_hue) / 0.15);\n\t\t--eve_surface_info_ghost_text: oklch(35% 0.14 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_ghost_text_disabled: oklch(70% 0 var(--eve_surface_info_hue));\n\n\t\t/* SURFACE LOWEST LEVEL Light */\n\n\t\t--eve_surface_lowest_solid_bg_enabled: oklch(98% 0.005 var(--eve_theme_hue));\n\t\t--eve_surface_lowest_solid_bg_hovered: oklch(96% 0.007 var(--eve_theme_hue));\n\t\t--eve_surface_lowest_solid_bg_pressed: oklch(94% 0.009 var(--eve_theme_hue));\n\t\t--eve_surface_lowest_solid_bg_disabled: oklch(92% 0.012 var(--eve_theme_hue));\n\t\t--eve_surface_lowest_solid_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_lowest_solid_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_lowest_soft_bg_enabled: oklch(98% 0.005 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_lowest_soft_bg_hovered: oklch(96% 0.007 var(--eve_theme_hue) / 0.2);\n\t\t--eve_surface_lowest_soft_bg_pressed: oklch(94% 0.009 var(--eve_theme_hue) / 0.25);\n\t\t--eve_surface_lowest_soft_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_lowest_soft_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_lowest_outline_bg_enabled: transparent;\n\t\t--eve_surface_lowest_outline_bg_hovered: oklch(98% 0.005 var(--eve_theme_hue) / 0.08);\n\t\t--eve_surface_lowest_outline_bg_pressed: oklch(94% 0.009 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_lowest_outline_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_lowest_outline_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_lowest_ghost_bg_enabled: transparent;\n\t\t--eve_surface_lowest_ghost_bg_hovered: oklch(98% 0.005 var(--eve_theme_hue) / 0.08);\n\t\t--eve_surface_lowest_ghost_bg_pressed: oklch(94% 0.009 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_lowest_ghost_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_lowest_ghost_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t/* SURFACE LOW LEVEL Light */\n\t\t--eve_surface_low_solid_bg_enabled: oklch(96% 0.008 var(--eve_theme_hue));\n\t\t--eve_surface_low_solid_bg_hovered: oklch(94% 0.01 var(--eve_theme_hue));\n\t\t--eve_surface_low_solid_bg_pressed: oklch(92% 0.012 var(--eve_theme_hue));\n\t\t--eve_surface_low_solid_bg_disabled: oklch(90% 0.014 var(--eve_theme_hue));\n\t\t--eve_surface_low_solid_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_low_solid_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_low_soft_bg_enabled: oklch(96% 0.008 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_low_soft_bg_hovered: oklch(94% 0.01 var(--eve_theme_hue) / 0.2);\n\t\t--eve_surface_low_soft_bg_pressed: oklch(92% 0.012 var(--eve_theme_hue) / 0.25);\n\t\t--eve_surface_low_soft_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_low_soft_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_low_outline_bg_enabled: transparent;\n\t\t--eve_surface_low_outline_bg_hovered: oklch(94% 0.01 var(--eve_theme_hue) / 0.08);\n\t\t--eve_surface_low_outline_bg_pressed: oklch(92% 0.012 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_low_outline_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_low_outline_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_low_ghost_bg_enabled: transparent;\n\t\t--eve_surface_low_ghost_bg_hovered: oklch(94% 0.01 var(--eve_theme_hue) / 0.08);\n\t\t--eve_surface_low_ghost_bg_pressed: oklch(92% 0.012 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_low_ghost_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_low_ghost_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t/* SURFACE MEDIUM LEVEL Light */\n\t\t--eve_surface_medium_solid_bg_enabled: oklch(93% 0.01 var(--eve_theme_hue));\n\t\t--eve_surface_medium_solid_bg_hovered: oklch(91% 0.012 var(--eve_theme_hue));\n\t\t--eve_surface_medium_solid_bg_pressed: oklch(89% 0.014 var(--eve_theme_hue));\n\t\t--eve_surface_medium_solid_bg_disabled: oklch(87% 0.016 var(--eve_theme_hue));\n\t\t--eve_surface_medium_solid_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_medium_solid_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_medium_soft_bg_enabled: oklch(93% 0.01 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_medium_soft_bg_hovered: oklch(91% 0.012 var(--eve_theme_hue) / 0.2);\n\t\t--eve_surface_medium_soft_bg_pressed: oklch(89% 0.014 var(--eve_theme_hue) / 0.25);\n\t\t--eve_surface_medium_soft_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_medium_soft_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\t\t\n\n\t\t--eve_surface_medium_outline_bg_enabled: transparent;\n\t\t--eve_surface_medium_outline_bg_hovered: oklch(93% 0.01 var(--eve_theme_hue) / 0.08);\n\t\t--eve_surface_medium_outline_bg_pressed: oklch(89% 0.014 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_medium_outline_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_medium_outline_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_medium_ghost_bg_enabled: transparent;\n\t\t--eve_surface_medium_ghost_bg_hovered: oklch(93% 0.01 var(--eve_theme_hue) / 0.08);\n\t\t--eve_surface_medium_ghost_bg_pressed: oklch(89% 0.014 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_medium_ghost_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_medium_ghost_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t/* HIGH level */\n\n\t\t--eve_surface_high_solid_bg_enabled: oklch(88% 0.015 var(--eve_theme_hue));\n\t\t--eve_surface_high_solid_bg_hovered: oklch(86% 0.017 var(--eve_theme_hue));\n\t\t--eve_surface_high_solid_bg_pressed: oklch(84% 0.019 var(--eve_theme_hue));\n\t\t--eve_surface_high_solid_bg_disabled: oklch(82% 0.021 var(--eve_theme_hue));\n\t\t--eve_surface_high_solid_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_high_solid_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_high_soft_bg_enabled: oklch(88% 0.015 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_high_soft_bg_hovered: oklch(86% 0.017 var(--eve_theme_hue) / 0.2);\n\t\t--eve_surface_high_soft_bg_pressed: oklch(84% 0.019 var(--eve_theme_hue) / 0.25);\n\t\t--eve_surface_high_soft_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_high_soft_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_high_outline_bg_enabled: transparent;\n\t\t--eve_surface_high_outline_bg_hovered: oklch(88% 0.015 var(--eve_theme_hue) / 0.08);\n\t\t--eve_surface_high_outline_bg_pressed: oklch(84% 0.019 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_high_outline_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_high_outline_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_high_ghost_bg_enabled: transparent;\n\t\t--eve_surface_high_ghost_bg_hovered: oklch(88% 0.015 var(--eve_theme_hue) / 0.08);\n\t\t--eve_surface_high_ghost_bg_pressed: oklch(84% 0.019 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_high_ghost_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_high_ghost_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t/* HIGHEST level */\n\n\t\t--eve_surface_highest_solid_bg_enabled: oklch(82% 0.02 var(--eve_theme_hue));\n\t\t--eve_surface_highest_solid_bg_hovered: oklch(80% 0.022 var(--eve_theme_hue));\n\t\t--eve_surface_highest_solid_bg_pressed: oklch(78% 0.024 var(--eve_theme_hue));\n\t\t--eve_surface_highest_solid_bg_disabled: oklch(76% 0.026 var(--eve_theme_hue));\n\t\t--eve_surface_highest_solid_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_highest_solid_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_highest_soft_bg_enabled: oklch(82% 0.02 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_highest_soft_bg_hovered: oklch(80% 0.022 var(--eve_theme_hue) / 0.2);\n\t\t--eve_surface_highest_soft_bg_pressed: oklch(78% 0.024 var(--eve_theme_hue) / 0.25);\n\t\t--eve_surface_highest_soft_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_highest_soft_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_highest_outline_bg_enabled: transparent;\n\t\t--eve_surface_highest_outline_bg_hovered: oklch(82% 0.02 var(--eve_theme_hue) / 0.08);\n\t\t--eve_surface_highest_outline_bg_pressed: oklch(78% 0.024 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_highest_outline_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_highest_outline_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_highest_ghost_bg_enabled: transparent;\n\t\t--eve_surface_highest_ghost_bg_hovered: oklch(82% 0.02 var(--eve_theme_hue) / 0.08);\n\t\t--eve_surface_highest_ghost_bg_pressed: oklch(78% 0.024 var(--eve_theme_hue) / 0.15);\n\t\t--eve_surface_highest_ghost_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_highest_ghost_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t/* =========================================================================\n\t\t   TEXT VARIANT - ALL COLORS (Light theme)\n\t\t   Always transparent background, only text color changes\n\t\t   ========================================================================= */\n\n\t\t/* TERTIARY - TEXT */\n\t\t--eve_surface_tertiary_text_bg_enabled: transparent;\n\t\t--eve_surface_tertiary_text_bg_hovered: transparent;\n\t\t--eve_surface_tertiary_text_bg_pressed: transparent;\n\t\t--eve_surface_tertiary_text_bg_disabled: transparent;\n\t\t--eve_surface_tertiary_text_text_enabled: oklch(35% 0.15 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_text_text_hovered: oklch(30% 0.16 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_text_text_pressed: oklch(40% 0.14 var(--eve_surface_tertiary_hue));\n\t\t--eve_surface_tertiary_text_text_disabled: oklch(70% 0 var(--eve_surface_tertiary_hue));\n\n\t\t/* DANGER - TEXT */\n\t\t--eve_surface_danger_text_bg_enabled: transparent;\n\t\t--eve_surface_danger_text_bg_hovered: transparent;\n\t\t--eve_surface_danger_text_bg_pressed: transparent;\n\t\t--eve_surface_danger_text_bg_disabled: transparent;\n\t\t--eve_surface_danger_text_text_enabled: oklch(35% 0.15 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_text_text_hovered: oklch(30% 0.16 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_text_text_pressed: oklch(40% 0.14 var(--eve_surface_danger_hue));\n\t\t--eve_surface_danger_text_text_disabled: oklch(70% 0 var(--eve_surface_danger_hue));\n\n\t\t/* WARNING - TEXT */\n\t\t--eve_surface_warning_text_bg_enabled: transparent;\n\t\t--eve_surface_warning_text_bg_hovered: transparent;\n\t\t--eve_surface_warning_text_bg_pressed: transparent;\n\t\t--eve_surface_warning_text_bg_disabled: transparent;\n\t\t--eve_surface_warning_text_text_enabled: oklch(40% 0.12 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_text_text_hovered: oklch(35% 0.13 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_text_text_pressed: oklch(45% 0.11 var(--eve_surface_warning_hue));\n\t\t--eve_surface_warning_text_text_disabled: oklch(75% 0 var(--eve_surface_warning_hue));\n\n\t\t/* SUCCESS - TEXT */\n\t\t--eve_surface_success_text_bg_enabled: transparent;\n\t\t--eve_surface_success_text_bg_hovered: transparent;\n\t\t--eve_surface_success_text_bg_pressed: transparent;\n\t\t--eve_surface_success_text_bg_disabled: transparent;\n\t\t--eve_surface_success_text_text_enabled: oklch(35% 0.15 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_text_text_hovered: oklch(30% 0.16 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_text_text_pressed: oklch(40% 0.14 var(--eve_surface_success_hue));\n\t\t--eve_surface_success_text_text_disabled: oklch(70% 0 var(--eve_surface_success_hue));\n\n\t\t/* INFO - TEXT */\n\t\t--eve_surface_info_text_bg_enabled: transparent;\n\t\t--eve_surface_info_text_bg_hovered: transparent;\n\t\t--eve_surface_info_text_bg_pressed: transparent;\n\t\t--eve_surface_info_text_bg_disabled: transparent;\n\t\t--eve_surface_info_text_text_enabled: oklch(35% 0.15 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_text_text_hovered: oklch(30% 0.16 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_text_text_pressed: oklch(40% 0.14 var(--eve_surface_info_hue));\n\t\t--eve_surface_info_text_text_disabled: oklch(70% 0 var(--eve_surface_info_hue));\n\n\t\t/* SURFACE LEVELS - TEXT (light theme uses dark text) */\n\t\t--eve_surface_lowest_text_bg_enabled: transparent;\n\t\t--eve_surface_lowest_text_bg_hovered: transparent;\n\t\t--eve_surface_lowest_text_bg_pressed: transparent;\n\t\t--eve_surface_lowest_text_bg_disabled: transparent;\n\t\t--eve_surface_lowest_text_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_lowest_text_text_hovered: oklch(20% 0.06 var(--eve_theme_hue));\n\t\t--eve_surface_lowest_text_text_pressed: oklch(30% 0.04 var(--eve_theme_hue));\n\t\t--eve_surface_lowest_text_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_low_text_bg_enabled: transparent;\n\t\t--eve_surface_low_text_bg_hovered: transparent;\n\t\t--eve_surface_low_text_bg_pressed: transparent;\n\t\t--eve_surface_low_text_bg_disabled: transparent;\n\t\t--eve_surface_low_text_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_low_text_text_hovered: oklch(20% 0.06 var(--eve_theme_hue));\n\t\t--eve_surface_low_text_text_pressed: oklch(30% 0.04 var(--eve_theme_hue));\n\t\t--eve_surface_low_text_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_medium_text_bg_enabled: transparent;\n\t\t--eve_surface_medium_text_bg_hovered: transparent;\n\t\t--eve_surface_medium_text_bg_pressed: transparent;\n\t\t--eve_surface_medium_text_bg_disabled: transparent;\n\t\t--eve_surface_medium_text_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_medium_text_text_hovered: oklch(20% 0.06 var(--eve_theme_hue));\n\t\t--eve_surface_medium_text_text_pressed: oklch(30% 0.04 var(--eve_theme_hue));\n\t\t--eve_surface_medium_text_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_high_text_bg_enabled: transparent;\n\t\t--eve_surface_high_text_bg_hovered: transparent;\n\t\t--eve_surface_high_text_bg_pressed: transparent;\n\t\t--eve_surface_high_text_bg_disabled: transparent;\n\t\t--eve_surface_high_text_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_high_text_text_hovered: oklch(20% 0.06 var(--eve_theme_hue));\n\t\t--eve_surface_high_text_text_pressed: oklch(30% 0.04 var(--eve_theme_hue));\n\t\t--eve_surface_high_text_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\n\t\t--eve_surface_highest_text_bg_enabled: transparent;\n\t\t--eve_surface_highest_text_bg_hovered: transparent;\n\t\t--eve_surface_highest_text_bg_pressed: transparent;\n\t\t--eve_surface_highest_text_bg_disabled: transparent;\n\t\t--eve_surface_highest_text_text_enabled: oklch(25% 0.05 var(--eve_theme_hue));\n\t\t--eve_surface_highest_text_text_hovered: oklch(20% 0.06 var(--eve_theme_hue));\n\t\t--eve_surface_highest_text_text_pressed: oklch(30% 0.04 var(--eve_theme_hue));\n\t\t--eve_surface_highest_text_text_disabled: oklch(55% 0.02 var(--eve_theme_hue));\n\t}\n}\n\n/* =============================================================================\n   SIZE TOKENS\n   ============================================================================= */\n\n:root {\n\t/* Padding (horizontal) */\n\t--eve_surface_size_xs_padding: 0.5rem;\n\t--eve_surface_size_s_padding: 0.75rem;\n\t--eve_surface_size_m_padding: 1rem;\n\t--eve_surface_size_l_padding: 1.25rem;\n\t--eve_surface_size_xl_padding: 1.5rem;\n\n\t/* Height */\n\t--eve_surface_size_xs_height: 1.75rem; /* 28px */\n\t--eve_surface_size_s_height: 2rem; /* 32px */\n\t--eve_surface_size_m_height: 2.5rem; /* 40px */\n\t--eve_surface_size_l_height: 3rem; /* 48px */\n\t--eve_surface_size_xl_height: 3.5rem; /* 56px */\n\n\t/* Border radius */\n\t/* In ideal world it should be min(height, width) / X, where X is a preferred number */\n\t--eve_surface_radius_xs: calc(var(--eve_surface_size_xs_height) / 4); /* 4px */\n\t--eve_surface_radius_s: calc(var(--eve_surface_size_s_height) / 4); /* 6px */\n\t--eve_surface_radius_m: calc(var(--eve_surface_size_m_height) / 4); /* 8px */\n\t--eve_surface_radius_l: calc(var(--eve_surface_size_l_height) / 4); /* 10px */\n\t--eve_surface_radius_xl: calc(var(--eve_surface_size_xl_height) / 4); /* 12px */\n\n\t/* Font size */\n\t--eve_surface_size_xs_font: 0.75rem; /* 12px */\n\t--eve_surface_size_s_font: 0.875rem; /* 14px */\n\t--eve_surface_size_m_font: 1rem; /* 16px */\n\t--eve_surface_size_l_font: 1.125rem; /* 18px */\n\t--eve_surface_size_xl_font: 1.25rem; /* 20px */\n\n\t/* Border width */\n\t--eve_surface_border_width: 1px;\n\t--eve_surface_size_xs_border: 1px;\n\t--eve_surface_size_s_border: 1px;\n\t--eve_surface_size_m_border: 1px;\n\t--eve_surface_size_l_border: 1px;\n\t--eve_surface_size_xl_border: 1px;\n\n\t/* TODO: подумать над type-safe обращениями к токенам анимаций в css.ts + синк между ts и theme.css */\n\t/* Animations */\n\t--eve_a_slide_duration: 0.3s;\n\t--eve_a_slide_timing_func: ease-out;\n\t--eve_a_fade_duration: 0.3s;\n\t--eve_a_fade_timing_func: ease-out;\n\t--eve_a_scale_duration: 0.3s;\n\t--eve_a_scale_timing_func: ease-out;\n}\n");
+    /**
+     * Цветовая математика палитры Eve.
+     *
+     * Все цвета живут в OKLCH и только при выводе в CSS приводятся к охвату sRGB.
+     * Хрома никогда не задаётся руками: она берётся как доля от максимально
+     * возможной для данного тона и светлоты, поэтому цвета остаются насыщенными
+     * и перцептивно равномерными во всём круге тонов.
+     */
+    /** Белые чернила для контента поверх цветных заливок */
+    $.$eve_palette_ink_light = { l: 1, c: 0, h: 0 };
+    /** Почти чёрные чернила для контента поверх светлых заливок */
+    $.$eve_palette_ink_dark = { l: 0.15, c: 0.012, h: 285 };
+    /** Нейтральный серый токен состояния disabled */
+    $.$eve_palette_neutral = { l: 0.55, c: 0, h: 0 };
+    const deg = Math.PI / 180;
+    const rad = 180 / Math.PI;
+    function to_linear(val) {
+        return val <= 0.04045 ? val / 12.92 : Math.pow((val + 0.055) / 1.055, 2.4);
+    }
+    function from_linear(val) {
+        return val <= 0.0031308 ? val * 12.92 : 1.055 * Math.pow(val, 1 / 2.4) - 0.055;
+    }
+    function $eve_palette_round(val, digits = 3) {
+        const pow = Math.pow(10, digits);
+        return Math.round(val * pow) / pow;
+    }
+    $.$eve_palette_round = $eve_palette_round;
+    /** OKLCH -> sRGB (каналы 0..1, альфа 1) */
+    function $eve_palette_oklch_rgb(col) {
+        const h = col.h * deg;
+        const a = col.c * Math.cos(h);
+        const b = col.c * Math.sin(h);
+        const l_ = col.l + 0.3963377774 * a + 0.2158037573 * b;
+        const m_ = col.l - 0.1055613458 * a - 0.0638541728 * b;
+        const s_ = col.l - 0.0894841775 * a - 1.2914855480 * b;
+        const l = l_ * l_ * l_;
+        const m = m_ * m_ * m_;
+        const s = s_ * s_ * s_;
+        const r = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+        const g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+        const bb = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+        return {
+            r: from_linear(r),
+            g: from_linear(g),
+            b: from_linear(bb),
+            a: 1,
+        };
+    }
+    $.$eve_palette_oklch_rgb = $eve_palette_oklch_rgb;
+    /** sRGB (0..1) -> OKLCH */
+    function $eve_palette_rgb_oklch(col) {
+        const r = to_linear(col.r);
+        const g = to_linear(col.g);
+        const b = to_linear(col.b);
+        const l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b;
+        const m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b;
+        const s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b;
+        const l_ = Math.cbrt(l);
+        const m_ = Math.cbrt(m);
+        const s_ = Math.cbrt(s);
+        const L = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_;
+        const A = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_;
+        const B = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_;
+        return {
+            l: L,
+            c: Math.sqrt(A * A + B * B),
+            h: (Math.atan2(B, A) * rad + 360) % 360,
+        };
+    }
+    $.$eve_palette_rgb_oklch = $eve_palette_rgb_oklch;
+    /** Цвет помещается в охват sRGB */
+    function $eve_palette_in_gamut(col) {
+        const eps = 1e-4;
+        return col.r >= -eps && col.r <= 1 + eps
+            && col.g >= -eps && col.g <= 1 + eps
+            && col.b >= -eps && col.b <= 1 + eps;
+    }
+    $.$eve_palette_in_gamut = $eve_palette_in_gamut;
+    /**
+     * Приведение к охвату sRGB снижением хромы: тон и светлота сохраняются,
+     * поэтому ряд тонов остаётся ровным и ничего не «выгорает» в серый.
+     */
+    function $eve_palette_clip(col) {
+        if (col.l <= 0)
+            return { l: 0, c: 0, h: col.h };
+        if (col.l >= 1)
+            return { l: 1, c: 0, h: col.h };
+        if ($eve_palette_in_gamut($eve_palette_oklch_rgb(col)))
+            return col;
+        let low = 0;
+        let high = col.c;
+        for (let i = 0; i < 24; ++i) {
+            const mid = (low + high) / 2;
+            if ($eve_palette_in_gamut($eve_palette_oklch_rgb({ l: col.l, c: mid, h: col.h }))) {
+                low = mid;
+            }
+            else {
+                high = mid;
+            }
+        }
+        return { l: col.l, c: low, h: col.h };
+    }
+    $.$eve_palette_clip = $eve_palette_clip;
+    /** Максимальная хрома для заданных светлоты и тона внутри охвата sRGB */
+    function $eve_palette_chroma_max(col) {
+        if (col.l <= 0 || col.l >= 1)
+            return 0;
+        const hi_test = { l: col.l, c: 0.6, h: col.h };
+        if ($eve_palette_in_gamut($eve_palette_oklch_rgb(hi_test)))
+            return 0.6;
+        let low = 0;
+        let high = 0.6;
+        for (let i = 0; i < 24; ++i) {
+            const mid = (low + high) / 2;
+            if ($eve_palette_in_gamut($eve_palette_oklch_rgb({ l: col.l, c: mid, h: col.h }))) {
+                low = mid;
+            }
+            else {
+                high = mid;
+            }
+        }
+        return low;
+    }
+    $.$eve_palette_chroma_max = $eve_palette_chroma_max;
+    /**
+     * Тон палитры: светлота + доля от максимально возможной хромы.
+     * sat = 1 даёт самый насыщенный доступный цвет, sat = 0.3 приглушённый.
+     */
+    function $eve_palette_tone(h, l, sat) {
+        const chroma = $eve_palette_chroma_max({ l: l, c: 0, h: h }) * sat;
+        return $eve_palette_clip({ l: l, c: chroma, h: h });
+    }
+    $.$eve_palette_tone = $eve_palette_tone;
+    /** Нормализация тона в диапазон 0..360 */
+    function $eve_palette_hue_norm(h) {
+        return (h % 360 + 360) % 360;
+    }
+    $.$eve_palette_hue_norm = $eve_palette_hue_norm;
+    /** Запись цвета в CSS: oklch(L% C Hdeg) или с альфой */
+    function $eve_palette_css(col, alpha = 1) {
+        const l = $eve_palette_round(col.l * 100, 2);
+        const c = $eve_palette_round(col.c, 4);
+        const h = $eve_palette_round($eve_palette_hue_norm(col.h), 2);
+        const a = $eve_palette_round(alpha, 3);
+        const base = `oklch(${l}% ${c} ${h}deg)`;
+        return a >= 1 ? base : `oklch(${l}% ${c} ${h}deg / ${a})`;
+    }
+    $.$eve_palette_css = $eve_palette_css;
+    /** Наложение цвета с альфой поверх подложки (как это делает браузер) */
+    function $eve_palette_over(fore, back) {
+        const a = fore.a;
+        return {
+            r: fore.r * a + back.r * (1 - a),
+            g: fore.g * a + back.g * (1 - a),
+            b: fore.b * a + back.b * (1 - a),
+            a: 1,
+        };
+    }
+    $.$eve_palette_over = $eve_palette_over;
+    /** Относительная светимость WCAG */
+    function $eve_palette_luma(col) {
+        return 0.2126 * to_linear(col.r)
+            + 0.7152 * to_linear(col.g)
+            + 0.0722 * to_linear(col.b);
+    }
+    $.$eve_palette_luma = $eve_palette_luma;
+    /** Контраст WCAG: 1..21 */
+    function $eve_palette_contrast(a, b) {
+        const la = $eve_palette_luma(a);
+        const lb = $eve_palette_luma(b);
+        const hi = Math.max(la, lb) + 0.05;
+        const low = Math.min(la, lb) + 0.05;
+        return hi / low;
+    }
+    $.$eve_palette_contrast = $eve_palette_contrast;
+    /**
+     * Выбор чернил для контента поверх заливки: берутся белые или почти чёрные
+     * в зависимости от того, что даёт больший контраст.
+     */
+    function $eve_palette_readable_on(bg) {
+        const light = $eve_palette_contrast($eve_palette_oklch_rgb($.$eve_palette_ink_light), bg);
+        const dark = $eve_palette_contrast($eve_palette_oklch_rgb($.$eve_palette_ink_dark), bg);
+        return light >= dark ? $.$eve_palette_ink_light : $.$eve_palette_ink_dark;
+    }
+    $.$eve_palette_readable_on = $eve_palette_readable_on;
+    function $eve_palette_rgb_css(col) {
+        const r = $eve_palette_round(col.r * 255);
+        const g = $eve_palette_round(col.g * 255);
+        const b = $eve_palette_round(col.b * 255);
+        return `rgb(${r} ${g} ${b})`;
+    }
+    $.$eve_palette_rgb_css = $eve_palette_rgb_css;
+    /** Порядок ступеней растяжки */
+    $.$eve_palette_step_names = [
+        '050', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950',
+    ];
+    /** Шкала растяжки: имя ступени -> светлота */
+    $.$eve_palette_steps = {
+        '050': 0.97,
+        '100': 0.93,
+        '200': 0.86,
+        '300': 0.77,
+        '400': 0.68,
+        '500': 0.58,
+        '600': 0.49,
+        '700': 0.40,
+        '800': 0.31,
+        '900': 0.22,
+        '950': 0.15,
+    };
+    /**
+     * Полная растяжка тона: светлота идёт по шагам шкалы, а хрома следует
+     * куполообразной кривой с пиком в середине, как у естественных палитр.
+     */
+    function $eve_palette_ramp(h, sat, peak_l = 0.58) {
+        const ramp = {};
+        for (const key of $.$eve_palette_step_names) {
+            const l = $.$eve_palette_steps[key];
+            const dist = (l - peak_l) / 0.5;
+            const curve = Math.max(0.15, 1 - 0.6 * dist * dist);
+            ramp[key] = $eve_palette_tone(h, l, sat * curve);
+        }
+        return ramp;
+    }
+    $.$eve_palette_ramp = $eve_palette_ramp;
+    /**
+     * Генератор токенов темы Eve.
+     *
+     * Все значения токенов поверхностей считаются математикой палитры,
+     * а не перечисляются руками. Грамматика имён токенов живёт здесь же,
+     * поэтому генератор и потребители не могут разойтись.
+     */
+    // ===============================
+    // Грамматика осей
+    // ===============================
+    $.$eve_palette_colors = [
+        'primary',
+        'secondary',
+        'tertiary',
+        'danger',
+        'warning',
+        'success',
+        'info',
+        'lowest',
+        'low',
+        'medium',
+        'high',
+        'highest',
+    ];
+    $.$eve_palette_levels = [
+        'lowest', 'low', 'medium', 'high', 'highest',
+    ];
+    $.$eve_palette_variants = [
+        'solid', 'outline', 'soft', 'ghost', 'text',
+    ];
+    $.$eve_palette_parts = [
+        'bg', 'text', 'border',
+    ];
+    $.$eve_palette_states = [
+        'enabled', 'hovered', 'pressed', 'selected', 'disabled', 'loading',
+    ];
+    // ===============================
+    // Грамматика имён токенов
+    // ===============================
+    /** --eve_surface_{color}_{variant}_{part}_{state} */
+    function $eve_palette_token(color, variant, part, state = 'enabled') {
+        return `--eve_surface_${color}_${variant}_${part}_${state}`;
+    }
+    $.$eve_palette_token = $eve_palette_token;
+    function $eve_palette_token_hue(color) {
+        return `--eve_surface_${color}_hue`;
+    }
+    $.$eve_palette_token_hue = $eve_palette_token_hue;
+    function $eve_palette_token_size(size, property) {
+        return `--eve_surface_size_${size}_${property}`;
+    }
+    $.$eve_palette_token_size = $eve_palette_token_size;
+    function $eve_palette_token_radius(size) {
+        return `--eve_surface_radius_${size}`;
+    }
+    $.$eve_palette_token_radius = $eve_palette_token_radius;
+    function $eve_palette_token_border(size) {
+        return size
+            ? $eve_palette_token_size(size, 'border')
+            : '--eve_surface_border_width';
+    }
+    $.$eve_palette_token_border = $eve_palette_token_border;
+    function $eve_palette_token_property(property) {
+        return `--eve_surface_${property}`;
+    }
+    $.$eve_palette_token_property = $eve_palette_token_property;
+    // ===============================
+    // Пресеты тем
+    // ===============================
+    /** Классическая тема мол: прохладный сине-серый фон, синие контролы */
+    $.$eve_palette_theme_dark = {
+        name: 'mol_dark',
+        title: '$mol dark',
+        names: ['$mol_theme_dark', '$eve_theme_mol_dark'],
+        root: true,
+        mode: 'dark',
+        hue: 281,
+        spread: 70,
+        sat: 1,
+        neutral_hue: 282,
+        neutral_sat: 0.30,
+        back_l: 0.20,
+        radius_ratio: 4,
+    };
+    $.$eve_palette_theme_light = {
+        name: 'mol_light',
+        title: '$mol light',
+        names: ['$mol_theme_light', '$eve_theme_mol_light'],
+        mode: 'light',
+        hue: 281,
+        spread: 70,
+        sat: 1,
+        neutral_hue: 282,
+        neutral_sat: 0.10,
+        back_l: 0.95,
+        radius_ratio: 4,
+    };
+    /** Vercel Geist: почти чистые нейтрали, холодный акцент */
+    $.$eve_palette_theme_geist_dark = {
+        name: 'geist_dark',
+        title: 'Vercel Geist dark',
+        names: ['$eve_theme_geist_dark'],
+        mode: 'dark',
+        hue: 258,
+        spread: 55,
+        sat: 1,
+        neutral_hue: 260,
+        neutral_sat: 0.04,
+        back_l: 0.02,
+        radius_ratio: 6,
+    };
+    $.$eve_palette_theme_geist_light = {
+        name: 'geist_light',
+        title: 'Vercel Geist light',
+        names: ['$eve_theme_geist_light'],
+        mode: 'light',
+        hue: 258,
+        spread: 55,
+        sat: 1,
+        neutral_hue: 260,
+        neutral_sat: 0.04,
+        back_l: 1,
+        radius_ratio: 6,
+    };
+    /** Gruvbox: тёплые приглушённые цвета ретро-терминала */
+    $.$eve_palette_theme_gruvbox_dark = {
+        name: 'gruvbox_dark',
+        title: 'Gruvbox dark',
+        names: ['$eve_theme_gruvbox_dark'],
+        mode: 'dark',
+        hue: 46,
+        spread: 45,
+        sat: 0.8,
+        neutral_hue: 90,
+        neutral_sat: 0.12,
+        back_l: 0.277,
+        radius_ratio: 4,
+    };
+    $.$eve_palette_theme_gruvbox_light = {
+        name: 'gruvbox_light',
+        title: 'Gruvbox light',
+        names: ['$eve_theme_gruvbox_light'],
+        mode: 'light',
+        hue: 46,
+        spread: 45,
+        sat: 0.8,
+        neutral_hue: 90,
+        neutral_sat: 0.35,
+        back_l: 0.94,
+        radius_ratio: 4,
+    };
+    /** Wildberries (Default): фиолетовый бренд #a73afd (H 304.6) + оранжевый secondary #ff8533 (H 50.1), нейтраль MO #18181b/#242429 */
+    $.$eve_palette_theme_wb_dark = {
+        name: 'wb_dark',
+        title: 'Wildberries dark',
+        names: ['$eve_theme_wb_dark'],
+        mode: 'dark',
+        hue: 304.6,
+        spread: 105.4,
+        sat: 0.9,
+        neutral_hue: 286,
+        neutral_sat: 0.055,
+        back_l: 0.21,
+        radius_ratio: 5,
+    };
+    /** Wildberries (Default): фиолетовый бренд #a73afd (H 304.6) + оранжевый secondary #ff8533 (H 50.1), нейтраль MO #ffffff/#f6f6f9 */
+    $.$eve_palette_theme_wb_light = {
+        name: 'wb_light',
+        title: 'Wildberries light',
+        names: ['$eve_theme_wb_light'],
+        mode: 'light',
+        hue: 304.6,
+        spread: 105.4,
+        sat: 1,
+        neutral_hue: 286,
+        neutral_sat: 0.35,
+        back_l: 1,
+        radius_ratio: 5,
+    };
+    /** VK: синий акцент, нейтральный фон */
+    $.$eve_palette_theme_vk_dark = {
+        name: 'vk_dark',
+        title: 'VK dark',
+        names: ['$eve_theme_vk_dark'],
+        mode: 'dark',
+        hue: 258,
+        spread: 60,
+        sat: 1,
+        neutral_hue: 260,
+        neutral_sat: 0.05,
+        back_l: 0.214,
+        radius_ratio: 5,
+    };
+    $.$eve_palette_theme_vk_light = {
+        name: 'vk_light',
+        title: 'VK light',
+        names: ['$eve_theme_vk_light'],
+        mode: 'light',
+        hue: 258,
+        spread: 60,
+        sat: 1,
+        neutral_hue: 260,
+        neutral_sat: 0.05,
+        back_l: 0.946,
+        radius_ratio: 5,
+    };
+    /** Все пресеты в порядке применения: корневая тема первой */
+    $.$eve_palette_theme_presets = [
+        $.$eve_palette_theme_dark,
+        $.$eve_palette_theme_light,
+        $.$eve_palette_theme_geist_dark,
+        $.$eve_palette_theme_geist_light,
+        $.$eve_palette_theme_gruvbox_dark,
+        $.$eve_palette_theme_gruvbox_light,
+        $.$eve_palette_theme_wb_dark,
+        $.$eve_palette_theme_wb_light,
+        $.$eve_palette_theme_vk_dark,
+        $.$eve_palette_theme_vk_light,
+    ];
+    const sizes = {
+        xs: { padding: '0.5rem', height: '1.75rem', font: '0.75rem', border: '1px' },
+        s: { padding: '0.75rem', height: '2rem', font: '0.875rem', border: '1px' },
+        m: { padding: '1rem', height: '2.5rem', font: '1rem', border: '1px' },
+        l: { padding: '1.25rem', height: '3rem', font: '1.125rem', border: '1px' },
+        xl: { padding: '1.5rem', height: '3.5rem', font: '1.25rem', border: '1px' },
+    };
+    const animations = {
+        'slide': ['0.3s', 'ease-out'],
+        'fade': ['0.3s', 'ease-out'],
+        'scale': ['0.3s', 'ease-out'],
+    };
+    /** Селекторы применения темы: атрибут на узле и его наследование */
+    function theme_selectors(theme) {
+        const parts = [];
+        if (theme.root)
+            parts.push(':root');
+        for (const name of theme.names) {
+            parts.push(`[mol_theme="${name}"]`);
+            parts.push(`:where( [mol_theme="${name}"] ) [mol_theme]`);
+        }
+        return parts.join(', ');
+    }
+    // ===============================
+    // Формулы значений
+    // ===============================
+    function hue(theme, color) {
+        switch (color) {
+            case 'primary': return theme.hue;
+            case 'secondary': return theme.hue + theme.spread;
+            case 'tertiary': return theme.hue - theme.spread;
+            case 'danger': return 27;
+            case 'warning': return 80;
+            case 'success': return 152;
+            case 'info': return 245;
+            default: return theme.hue;
+        }
+    }
+    function is_level(color) {
+        return $.$eve_palette_levels.indexOf(color) >= 0;
+    }
+    /**
+     * Все токены темы. Значения вычисляются по небольшому числу формул:
+     * заливки, отмывки и чернила выводятся из тонов палитры и правил
+     * прозрачности, поэтому настройка одного параметра перекрашивает всё.
+     */
+    function $eve_palette_theme_vars(theme) {
+        const dark = theme.mode === 'dark';
+        const vars = {};
+        // Фон страницы и его тонированный нейтральный
+        const back_l = theme.back_l;
+        const back = $eve_palette_tone(theme.neutral_hue, back_l, theme.neutral_sat);
+        // Уровни поверхности — лестница вокруг фона
+        const level_shift = dark
+            ? { lowest: -0.03, low: 0.02, medium: 0.06, high: 0.11, highest: 0.15 }
+            : { lowest: 0.02, low: -0.02, medium: -0.06, high: -0.10, highest: -0.14 };
+        const level_l = {};
+        let level_name;
+        for (level_name in level_shift) {
+            level_l[level_name] = Math.min(1, Math.max(0, back_l + level_shift[level_name]));
+        }
+        // Правила прозрачности: отмывки состояний вместо дискретных серых.
+        // Выбранность — устойчивое состояние: её отмывки постоянные и сильнее
+        // наведения, но мягче нажатия.
+        const wash = dark
+            ? {
+                hover: 0.10, press: 0.25,
+                selected: 0.16, selected_soft: 0.08,
+                soft: 0.18, soft_hover: 0.28, soft_selected: 0.34, soft_press: 0.40,
+            }
+            : {
+                hover: 0.08, press: 0.18,
+                selected: 0.12, selected_soft: 0.06,
+                soft: 0.12, soft_hover: 0.18, soft_selected: 0.24, soft_press: 0.28,
+            };
+        // Подложка страницы в RGB — база для расчёта контраста отмывок
+        const back_rgb = $eve_palette_oklch_rgb(back);
+        // Предпочтительные светлоты контента по состояниям
+        const prefer = {
+            enabled: dark ? 0.82 : 0.30,
+            hovered: dark ? 0.88 : 0.25,
+            pressed: dark ? 0.76 : 0.36,
+            selected: dark ? 0.79 : 0.33,
+            disabled: dark ? 0.55 : 0.62,
+            loading: dark ? 0.82 : 0.30,
+        };
+        // Контентный тон: светлота шагает в сторону от подложки, пока
+        // контраст не достигнет целевого значения. Так темы с разным фоном
+        // (включая светлый Gruvbox и чёрный Geist) гарантированно читаемы.
+        const content_tone = (h, sat_ratio, bg, state) => {
+            const sat = sat_ratio * theme.sat;
+            const bg_l = $eve_palette_rgb_oklch({ ...bg, a: 1 }).l;
+            const step = prefer[state] >= bg_l ? 0.01 : -0.01;
+            let l = prefer[state];
+            for (let i = 0; i < 24; ++i) {
+                const col = $eve_palette_tone(h, l, sat);
+                if ($eve_palette_contrast($eve_palette_oklch_rgb(col), bg) >= 4.6)
+                    return col;
+                l += step;
+            }
+            return $eve_palette_tone(h, l, sat);
+        };
+        // Приглушённый контент состояния disabled
+        const muted = (h) => $eve_palette_tone(h, dark ? 0.55 : 0.62, 0.12 * theme.sat);
+        // Наложение тона с альфой поверх фона страницы
+        const over_back = (col, alpha) => alpha
+            ? $eve_palette_over({ ...$eve_palette_oklch_rgb(col), a: alpha }, back_rgb)
+            : back_rgb;
+        const set = (color, variant, part, state, value) => {
+            vars[$eve_palette_token(color, variant, part, state)] = value;
+        };
+        const transparent = 'transparent';
+        // Гарантия AA: заливка сдвигается по светлоте, пока пара чернил
+        // к ней не даст контраст 4.5 и выше
+        const safe_bg = (bg, state) => {
+            let best = bg;
+            if (state === 'disabled')
+                return best;
+            for (let i = 0; i < 16; ++i) {
+                const ink = $eve_palette_readable_on($eve_palette_oklch_rgb(best));
+                const ratio = $eve_palette_contrast($eve_palette_oklch_rgb(ink), $eve_palette_oklch_rgb(best));
+                if (ratio >= 4.5)
+                    return best;
+                best = { ...best, l: best.l + (dark ? -0.01 : 0.01) };
+            }
+            return best;
+        };
+        const solid_bg_of = (h, l, sat, state) => {
+            const sat_final = sat * theme.sat;
+            switch (state) {
+                case 'hovered': return safe_bg($eve_palette_tone(h, l + (dark ? 0.04 : -0.04), sat_final), state);
+                case 'pressed': return safe_bg($eve_palette_tone(h, l + (dark ? -0.06 : -0.09), sat_final), state);
+                case 'selected': return safe_bg($eve_palette_tone(h, l + (dark ? -0.03 : -0.05), sat_final), state);
+                case 'disabled': return $eve_palette_tone(h, dark ? 0.32 : 0.86, sat_final * 0.25);
+                default: return safe_bg($eve_palette_tone(h, l, sat_final), state);
+            }
+        };
+        const ink_on = (bg, state) => {
+            if (state === 'disabled')
+                return $.$eve_palette_neutral;
+            return $eve_palette_readable_on($eve_palette_oklch_rgb(bg));
+        };
+        for (const color of $.$eve_palette_colors) {
+            const level = is_level(color) ? color : null;
+            const h = level ? theme.neutral_hue : hue(theme, color);
+            // Светлота и насыщенность роли
+            const main_l = level
+                ? level_l[level]
+                : (dark ? 0.57 : 0.52);
+            const main_sat = level ? theme.neutral_sat : 1;
+            // ===============================
+            // solid: плотная заливка, контрастные чернила
+            // ===============================
+            const solid_bg = {
+                enabled: solid_bg_of(h, main_l, main_sat, 'enabled'),
+                hovered: solid_bg_of(h, main_l, main_sat, 'hovered'),
+                pressed: solid_bg_of(h, main_l, main_sat, 'pressed'),
+                selected: solid_bg_of(h, main_l, main_sat, 'selected'),
+                disabled: solid_bg_of(h, main_l, main_sat, 'disabled'),
+                loading: solid_bg_of(h, main_l, main_sat, 'loading'),
+            };
+            for (const state of $.$eve_palette_states) {
+                set(color, 'solid', 'bg', state, $eve_palette_css(solid_bg[state]));
+                set(color, 'solid', 'text', state, $eve_palette_css(ink_on(solid_bg[state], state)));
+                set(color, 'solid', 'border', state, transparent);
+            }
+            // ===============================
+            // soft: тонированная отмывка и цветной текст
+            // ===============================
+            const soft_alpha = {
+                enabled: wash.soft,
+                hovered: wash.soft_hover,
+                pressed: wash.soft_press,
+                selected: wash.soft_selected,
+                disabled: wash.soft * 0.35,
+                loading: wash.soft,
+            };
+            // Текст подбирается против самого плотного состояния отмывки
+            const main = $eve_palette_tone(h, main_l, main_sat * theme.sat);
+            const soft_text = content_tone(h, level ? 0.35 : 0.85, over_back(main, wash.soft_press), 'enabled');
+            for (const state of $.$eve_palette_states) {
+                const text = state === 'disabled'
+                    ? muted(h)
+                    : soft_text;
+                set(color, 'soft', 'bg', state, $eve_palette_css(main, soft_alpha[state]));
+                set(color, 'soft', 'text', state, $eve_palette_css(text));
+                set(color, 'soft', 'border', state, transparent);
+            }
+            // ===============================
+            // outline: прозрачно, обводка и текст цветом роли
+            // ===============================
+            for (const state of $.$eve_palette_states) {
+                const bg_alpha = state === 'hovered'
+                    ? wash.hover
+                    : state === 'pressed' ? wash.press
+                        : state === 'selected' ? wash.selected_soft : 0;
+                const text = state === 'disabled'
+                    ? muted(h)
+                    : content_tone(h, level ? 0.35 : 0.9, over_back(main, bg_alpha), state);
+                // У выбранности обводка усиливается: чистый плотный тон роли
+                // вместо смягчённого контентного, плюс мягкая подложка сверху прозрачного
+                const border = state === 'selected' ? main : text;
+                set(color, 'outline', 'bg', state, bg_alpha ? $eve_palette_css(main, bg_alpha) : transparent);
+                set(color, 'outline', 'text', state, $eve_palette_css(text));
+                set(color, 'outline', 'border', state, $eve_palette_css(border));
+            }
+            // ===============================
+            // ghost: отмывки состояний, как у контентных элементов
+            // ===============================
+            for (const state of $.$eve_palette_states) {
+                const bg_alpha = state === 'hovered'
+                    ? wash.hover
+                    : state === 'pressed' ? wash.press
+                        : state === 'selected' ? wash.selected : 0;
+                const text = state === 'disabled'
+                    ? muted(h)
+                    : content_tone(h, level ? 0.35 : 0.9, over_back(main, bg_alpha), state);
+                // Выбранность ghost — заметная устойчивая отмывка
+                set(color, 'ghost', 'bg', state, bg_alpha ? $eve_palette_css(main, bg_alpha) : transparent);
+                set(color, 'ghost', 'text', state, $eve_palette_css(text));
+                set(color, 'ghost', 'border', state, transparent);
+            }
+            // ===============================
+            // text: только контент, фон прозрачен всегда
+            // ===============================
+            for (const state of $.$eve_palette_states) {
+                const text = state === 'disabled'
+                    ? muted(h)
+                    // Выбранность текстового варианта живёт только контентом: хрома полнее
+                    : content_tone(h, level ? (state === 'selected' ? 0.45 : 0.35) : (state === 'selected' ? 1 : 0.9), back_rgb, state);
+                set(color, 'text', 'bg', state, transparent);
+                set(color, 'text', 'text', state, $eve_palette_css(text));
+                set(color, 'text', 'border', state, transparent);
+            }
+            vars[$eve_palette_token_hue(color)] = `${$eve_palette_round($eve_palette_hue_norm(h), 2)}deg`;
+        }
+        // ===============================
+        // Общие токены
+        // ===============================
+        vars['--eve_theme_hue'] = `${$eve_palette_round($eve_palette_hue_norm(theme.hue), 2)}deg`;
+        vars['--eve_surface_accent_hue'] = `${$eve_palette_round($eve_palette_hue_norm(theme.hue + 180), 2)}deg`;
+        vars['--eve_surface_back'] = $eve_palette_css(back);
+        vars[$eve_palette_token_property('border_width')] = '1px';
+        vars[$eve_palette_token_property('transition_duration')] = '0.3s';
+        vars[$eve_palette_token_property('transition_easing')] = 'ease-out';
+        let size;
+        for (size in sizes) {
+            const preset = sizes[size];
+            vars[$eve_palette_token_size(size, 'padding')] = preset.padding;
+            vars[$eve_palette_token_size(size, 'height')] = preset.height;
+            vars[$eve_palette_token_size(size, 'font')] = preset.font;
+            vars[$eve_palette_token_size(size, 'border')] = preset.border;
+            vars[$eve_palette_token_radius(size)] = `calc(var(${$eve_palette_token_size(size, 'height')}) / ${theme.radius_ratio ?? 4})`;
+        }
+        let anim;
+        for (anim in animations) {
+            const [duration, easing] = animations[anim];
+            vars[`--eve_a_${anim}_duration`] = duration;
+            vars[`--eve_a_${anim}_timing_func`] = easing;
+        }
+        return vars;
+    }
+    $.$eve_palette_theme_vars = $eve_palette_theme_vars;
+    /** Текст CSS со всеми темами. Корневая тема идёт первой и работает по умолчанию */
+    function $eve_palette_theme_css(themes = $.$eve_palette_theme_presets) {
+        return themes.map(theme => {
+            const vars = $eve_palette_theme_vars(theme);
+            const names = Object.keys(vars).sort();
+            const body = names.map(name => `\t${name}: ${vars[name]};`).join('\n');
+            return `${theme_selectors(theme)} {\n${body}\n}`;
+        }).join('\n\n');
+    }
+    $.$eve_palette_theme_css = $eve_palette_theme_css;
+    $mol_style_attach('eve/palette/theme.css', $eve_palette_theme_css());
 })($ || ($ = {}));
 
 ;
 "use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        $$.$eve_selection_attr = "[eve_selected]";
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+
 
 ;
 "use strict";
@@ -4529,13 +5350,23 @@ var $;
     var $$;
     (function ($$) {
         class $eve_surface extends $.$eve_surface {
+            /**
+             * Foundations: basic state modifiers
+             */
             static STATE_MODIFIERS = [
                 'enabled',
                 'hovered',
                 'pressed',
+                'selected',
                 'disabled',
                 'loading'
             ];
+            // ===============================
+            // Foundations: colors palette
+            // ===============================
+            /**
+             * Foundations: brand colors
+             */
             static COLORS_BRAND = [
                 'primary',
                 'secondary',
@@ -4545,6 +5376,9 @@ var $;
                 'success',
                 'info',
             ];
+            /**
+             * Foundations: surface levels
+             */
             static COLORS_SURFACE_LEVELS = [
                 'lowest',
                 'low',
@@ -4552,10 +5386,17 @@ var $;
                 'high',
                 'highest'
             ];
+            /**
+             * Foundations: all colors
+             */
             static COLORS = [
                 ...$eve_surface.COLORS_BRAND,
                 ...$eve_surface.COLORS_SURFACE_LEVELS
             ];
+            // ===============================
+            /**
+             * Foundations: sizes presets
+             */
             static SIZES = [
                 'xs',
                 's',
@@ -4563,13 +5404,18 @@ var $;
                 'l',
                 'xl'
             ];
+            /**
+             * Foundations: appearances palette
+             */
             static VARIANTS = [
                 'solid',
                 'outline',
-                'soft',
-                'ghost',
-                'text'
+                'soft', // antd 'filled' аналог. soft - куда более понятно. Мягкий background, немного прозрачная поверхность
+                'ghost', // transparent enabled, но при hover и pressed что-то вроде soft
+                'text' // всегда прозрачный фон, только цветной текст (как antd text button)
             ];
+            // ===============================
+            // Возможно в выгрузке тогда и мапки с дефолтами надо будет делать
             attr() {
                 const fqnPrefix = 'eve_surface_';
                 const attrs = {
@@ -4591,9 +5437,14 @@ var $;
             variant(next) {
                 return next ?? 'solid';
             }
+            /**
+             * Whether the surface is interactive. If true, the surface will be visually clickable and will have a hover & pressed states.
+             */
             interactive(next) {
                 return next;
             }
+            // Возможно это будет лучше вынести в какой-нибудь компонент Controls,
+            // но пока не видно нужды в его выделении. 
             size(next) {
                 return next;
             }
@@ -4624,56 +5475,128 @@ var $;
     var $$;
     (function ($$) {
         const { rem } = $mol_style_unit;
+        /**
+         * Surface styling system using CSS custom properties from theme.css
+         *
+         * Theme variables follow the pattern:
+         * --eve_surface_{color}_{variant}_{part}_{modifier}
+         *
+         * Examples:
+         * - --eve_surface_primary_solid_bg_enabled
+         * - --eve_surface_primary_solid_bg_hovered
+         * - --eve_surface_primary_solid_text_disabled
+         */
+        /** Design system token prefix */
         const TOKEN_PREFIX = '--eve_';
+        /**
+         * Generate token name for any design system component
+         * @param component - Component namespace (e.g., 'surface', 'button')
+         * @param color - Color name (e.g., 'primary', 'danger')
+         * @param variant - Variant name (e.g., 'solid', 'outline')
+         * @param part - Part name (e.g., 'bg', 'text', 'border')
+         * @param modifier - State modifier (e.g., 'enabled', 'hovered', 'pressed', 'disabled')
+         * @returns Token name string
+         */
         function get_token(component, color, variant, part, modifier = 'enabled') {
             return `${TOKEN_PREFIX}${component}_${color}_${variant}_${part}_${modifier}`;
         }
         $$.get_token = get_token;
+        /**
+         * Generate surface token name (shorthand for getToken with component='surface')
+         * @param color - Color name (e.g., 'primary', 'danger')
+         * @param variant - Variant name (e.g., 'solid', 'outline')
+         * @param part - Part name (e.g., 'bg', 'text')
+         * @param modifier - State modifier (default: 'enabled')
+         * @returns Surface token name string
+         */
         function $eve_surface_get_token_surface(color, variant, part, modifier = 'enabled') {
-            return get_token('surface', color, variant, part, modifier);
+            return $eve_palette_token(color, variant, part, modifier);
         }
         $$.$eve_surface_get_token_surface = $eve_surface_get_token_surface;
+        /**
+         * Generate surface level token name with variant support
+         * Now supports all variants: solid, soft, outline, ghost
+         * @param level - Level name (e.g., 'lowest', 'low', 'medium')
+         * @param variant - Variant name (default: 'solid')
+         * @param part - Part name (default: 'bg')
+         * @param modifier - State modifier (default: 'enabled')
+         * @returns Surface level token name string
+         */
         function $eve_surface_get_token_surface_level(level, variant = 'solid', part = 'bg', modifier = 'enabled') {
             return $eve_surface_get_token_surface(level, variant, part, modifier);
         }
         $$.$eve_surface_get_token_surface_level = $eve_surface_get_token_surface_level;
+        /**
+         * Generate var(...) wrapped surface level token
+         * @param level - Level name (e.g., 'lowest', 'low', 'medium')
+         * @param variant - Variant name (default: 'solid')
+         * @param part - Part name (default: 'bg')
+         * @param modifier - State modifier (default: 'enabled')
+         * @returns var(...) wrapped token
+         */
         function $eve_surface_get_token_surface_level_var(level, variant = 'solid', part = 'bg', modifier = 'enabled') {
             return var_token($eve_surface_get_token_surface_level(level, variant, part, modifier));
         }
         $$.$eve_surface_get_token_surface_level_var = $eve_surface_get_token_surface_level_var;
+        /**
+         * Generate size token name
+         * @param size - Size name (e.g., 'xs', 's', 'm', 'l', 'xl')
+         * @param property - Property name (e.g., 'height', 'padding', 'font')
+         */
         function get_token_size(size, property) {
-            return `${TOKEN_PREFIX}surface_size_${size}_${property}`;
+            return $eve_palette_token_size(size, property);
         }
         $$.get_token_size = get_token_size;
+        /**
+         * Generate radius token name
+         * @param size - Size name (e.g., 'xs', 'sm', 'md')
+         */
         function get_token_radius(size) {
-            return `${TOKEN_PREFIX}surface_radius_${size}`;
+            return $eve_palette_token_radius(size);
         }
         $$.get_token_radius = get_token_radius;
+        /**
+         * Generate border-width token name for specific size
+         * Falls back to generic border_width if size not provided
+         * @param size - Size name (e.g., 'xs', 'sm', 'md')
+         */
         function get_token_border(size) {
-            return size
-                ? `${TOKEN_PREFIX}surface_size_${size}_border`
-                : `${TOKEN_PREFIX}surface_border_width`;
+            return $eve_palette_token_border(size);
         }
         $$.get_token_border = get_token_border;
+        /**
+         * Generate generic surface token (for border, transition, etc.)
+         * @param property - Property name (e.g., 'border_width', 'transition_duration')
+         */
         function get_token_surface_property(property) {
-            return `${TOKEN_PREFIX}surface_${property}`;
+            return $eve_palette_token_property(property);
         }
         $$.get_token_surface_property = get_token_surface_property;
+        /**
+         * Wrap token in CSS var() with optional fallback
+         */
         function var_token(token, fallback) {
             return fallback ? `var(${token}, ${fallback})` : `var(${token})`;
         }
         $$.var_token = var_token;
+        // Состояние selected устойчиво живёт на атрибуте выбора, как в selection
+        const selected_marker = ':is(' + $eve_selection_attr + ')';
+        // Выключенный вид: нативный флаг и атрибут доступности стилизуются одинаково
+        const off_marker = ':is(:disabled, [aria-disabled="true"])';
+        // Helper to generate color + variant + state styles
         function generate_surface_styles() {
             const colors = $eve_surface.COLORS;
             const variants = $eve_surface.VARIANTS;
             const states = $eve_surface.STATE_MODIFIERS;
             const colorStyles = {};
             for (const color of colors) {
+                // All colors (brand + surface levels) now support all variants!
                 const variant_styles = {};
                 for (const variant of variants) {
                     const state_styles = {};
                     for (const state of states) {
                         if (state === 'enabled') {
+                            // Enabled is the base state, handled outside
                             continue;
                         }
                         const bg_token = $eve_surface_get_token_surface(color, variant, 'bg', state);
@@ -4686,13 +5609,16 @@ var $;
                             },
                             color: var_token(text_token, var_token(base_text_token)),
                         };
+                        // Only outline variant gets border color change in states
                         if (variant === 'outline') {
+                            // Border uses solid variant bg color (base color)
                             const border_token = $eve_surface_get_token_surface(color, 'solid', 'bg', state);
                             const base_border_token = $eve_surface_get_token_surface(color, 'solid', 'bg', 'enabled');
                             style.border = {
                                 color: var_token(border_token, var_token(base_border_token)),
                             };
                         }
+                        // Note: other variants inherit border: none from base styles
                         state_styles[state] = style;
                     }
                     const bg_token = $eve_surface_get_token_surface(color, variant, 'bg', 'enabled');
@@ -4703,29 +5629,65 @@ var $;
                         },
                         color: var_token(text_token),
                     };
+                    // Only outline variant gets border, others have none
                     if (variant === 'outline') {
+                        // Border uses solid variant bg color (base color)
                         const border_token = $eve_surface_get_token_surface(color, 'solid', 'bg', 'enabled');
                         base_styles.border = {
-                            width: var_token(get_token_border()),
+                            width: var_token(get_token_border()), // Will be overridden by size-specific border
                             style: 'solid',
                             color: var_token(border_token),
                         };
                     }
                     else {
+                        // Explicitly set border to none for other variants
                         base_styles.border = 'none';
                     }
+                    const selected_style = state_styles['selected'] || {};
+                    const disabled_style = state_styles['disabled'] || {};
+                    // У outline выбранность усиливает обводку: чистый тон роли
+                    // и удвоенный вес штриха тенью, чтобы не сдвигать геометрию
+                    const border_selected_token = $eve_surface_get_token_surface(color, 'outline', 'border', 'selected');
+                    const selected_extra = variant === 'outline' ? {
+                        border: {
+                            color: var_token(border_selected_token),
+                        },
+                        boxShadow: `inset 0 0 0 ${var_token(get_token_border())} ${var_token(border_selected_token)}`,
+                    } : {};
+                    // Облик выбранности держится и под наведением
+                    const selected_look = {
+                        ...selected_style,
+                        ...selected_extra,
+                    };
                     variant_styles[variant] = {
                         ...base_styles,
                         transition: `all ${var_token(get_token_surface_property('transition_duration'))} ${var_token(get_token_surface_property('transition_easing'))}`,
                         '@': {
+                            // Native CSS pseudo-classes for interactive elements
                             eve_surface_interactive: {
                                 true: {
                                     ':hover': state_styles['hovered'] || {},
                                     ':active': state_styles['pressed'] || {},
-                                    ':disabled': state_styles['disabled'] || {},
+                                    [off_marker]: disabled_style,
+                                    [':is(:hover, :active)' + off_marker]: disabled_style,
                                 },
                             },
+                            // Programmatic states via attributes
                             eve_surface_state: state_styles,
+                        },
+                        // Выбор: устойчивое состояние на атрибуте выбора. Нажатие
+                        // сильнее выбора, выключение приглушает и выбор тоже,
+                        // комбинации селекторов держат приоритет своей специфичностью
+                        // и не зависят от порядка правил в стиле
+                        [selected_marker]: {
+                            ...selected_look,
+                            ':hover': selected_look,
+                            ':active': state_styles['pressed'] || {},
+                            ':hover:active': state_styles['pressed'] || {},
+                            [off_marker]: disabled_style,
+                            [':hover' + off_marker]: disabled_style,
+                            [':active' + off_marker]: disabled_style,
+                            [':hover:active' + off_marker]: disabled_style,
                         },
                     };
                 }
@@ -4741,13 +5703,16 @@ var $;
             boxSizing: 'border-box',
             outline: 'none',
             '@': {
+                // Interactive surfaces get pointer cursor
                 eve_surface_interactive: {
                     true: {
                         cursor: 'pointer',
                         userSelect: 'none',
                     },
                 },
+                // Color + Variant combinations
                 eve_surface_color: generate_surface_styles(),
+                // Size presets
                 eve_surface_size: {
                     xs: {
                         minHeight: var_token(get_token_size('xs', 'height')),
@@ -4798,6 +5763,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -4832,11 +5798,34 @@ var $;
 
 ;
 "use strict";
+var $;
+(function ($) {
+    class $mol_media extends $mol_object2 {
+        static match(query, next) {
+            if (next !== undefined)
+                return next;
+            const res = this.$.$mol_dom_context.matchMedia?.(query) ?? {};
+            res.onchange = () => this.match(query, res.matches);
+            return res.matches;
+        }
+    }
+    __decorate([
+        $mol_mem_key
+    ], $mol_media, "match", null);
+    $.$mol_media = $mol_media;
+})($ || ($ = {}));
+
+;
+"use strict";
 
 ;
 "use strict";
 var $;
 (function ($) {
+    /**
+     * Decorates method to fiber to ensure it is executed only once inside other fiber from [mol_wire](../wire/README.md)
+     * @see https://mol.hyoo.ru/#!section=docs/=1fcpsq_1wh0h2
+     */
     $.$mol_action = $mol_wire_method;
 })($ || ($ = {}));
 
@@ -4844,6 +5833,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** State of arguments like `foo=bar xxx` */
     class $mol_state_arg extends $mol_object {
         prefix;
         static prolog = '';
@@ -4939,19 +5929,63 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    class $mol_media extends $mol_object2 {
-        static match(query, next) {
-            if (next !== undefined)
-                return next;
-            const res = this.$.$mol_dom_context.matchMedia?.(query) ?? {};
-            res.onchange = () => this.match(query, res.matches);
-            return res.matches;
+    class $mol_storage extends $mol_object2 {
+        /** Is storage a long term. */
+        static persisted(next) {
+            return false;
+        }
+        /** Total storage quota in bytes. */
+        static total() {
+            return 0;
+        }
+        /** Total storage usage in bytes. */
+        static used() {
+            return 0;
+        }
+        /** Minimum available free space in bytes. */
+        static free() {
+            return this.total() - this.used();
+        }
+        /** Fulfillness of storage. */
+        static portion() {
+            const total = this.total();
+            if (!total)
+                return 1;
+            return this.used() / total;
+        }
+        /**
+         * Fulfillness logarithmic level.
+         * `0` - empty
+         * `1` - half free
+         * `2` - quart free
+         * `Infinity` - fulfilled
+         */
+        static level() {
+            return Math.floor(-Math.log2(1 - this.portion()));
         }
     }
-    __decorate([
-        $mol_mem_key
-    ], $mol_media, "match", null);
-    $.$mol_media = $mol_media;
+    $.$mol_storage = $mol_storage;
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    /**
+     * Disable reaping of current subscriber
+     */
+    function $mol_wire_solid() {
+        let current = $mol_wire_auto();
+        if (current.temp)
+            current = current.host;
+        if (current.reap !== nothing) {
+            current?.sub_on(sub, sub.data.length);
+        }
+        current.reap = nothing;
+    }
+    $.$mol_wire_solid = $mol_wire_solid;
+    const nothing = () => { };
+    const sub = new $mol_wire_pub_sub;
 })($ || ($ = {}));
 
 ;
@@ -4965,71 +5999,67 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $.$mol_mem_cached = $mol_wire_probe;
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    function $mol_wait_user_async() {
-        return new Promise(done => $mol_dom.addEventListener('click', function onclick() {
-            $mol_dom.removeEventListener('click', onclick);
-            done(null);
-        }));
-    }
-    $.$mol_wait_user_async = $mol_wait_user_async;
-    function $mol_wait_user() {
-        return this.$mol_wire_sync(this).$mol_wait_user_async();
-    }
-    $.$mol_wait_user = $mol_wait_user;
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    class $mol_storage extends $mol_object2 {
-        static native() {
-            return this.$.$mol_dom_context.navigator.storage ?? {
-                persisted: async () => false,
-                persist: async () => false,
-                estimate: async () => ({}),
-                getDirectory: async () => null,
-            };
-        }
-        static persisted(next, cache) {
-            $mol_mem_persist();
-            if (cache)
-                return Boolean(next);
-            const native = this.native();
-            if (next && !$mol_mem_cached(() => this.persisted())) {
-                this.$.$mol_wait_user_async()
-                    .then(() => native.persist())
-                    .then(actual => {
-                    setTimeout(() => this.persisted(actual, 'cache'), 5000);
-                    if (actual)
-                        this.$.$mol_log3_done({ place: `$mol_storage`, message: `Persist: Yes` });
-                    else
-                        this.$.$mol_log3_fail({ place: `$mol_storage`, message: `Persist: No` });
-                });
+    /** State of time moment */
+    class $mol_state_time extends $mol_object {
+        static task(precision, reset) {
+            if (precision) {
+                return new $mol_after_timeout(precision, () => this.task(precision, null));
             }
-            return next ?? $mol_wire_sync(native).persisted();
+            else {
+                return new $mol_after_frame(() => this.task(precision, null));
+            }
         }
-        static estimate() {
-            return $mol_wire_sync(this.native() ?? {}).estimate();
+        static now(precision) {
+            this.task(precision);
+            return Date.now();
         }
-        static dir() {
-            return $mol_wire_sync(this.native()).getDirectory();
+    }
+    __decorate([
+        $mol_mem_key
+    ], $mol_state_time, "task", null);
+    __decorate([
+        $mol_mem_key
+    ], $mol_state_time, "now", null);
+    $.$mol_state_time = $mol_state_time;
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    class $mol_storage_node extends $mol_storage {
+        static persisted() {
+            return true;
+        }
+        static stats() {
+            $mol_mem_persist();
+            $mol_state_time.now(1000);
+            return $node.fs.statfsSync('.');
+        }
+        static total() {
+            const { blocks, bsize } = this.stats();
+            return blocks * bsize;
+        }
+        static used() {
+            const { blocks, bfree, bsize } = this.stats();
+            return (blocks - bfree) * bsize;
+        }
+        static free() {
+            const { bfree, bsize } = this.stats();
+            return bfree * bsize;
+        }
+        static portion() {
+            const { blocks, bfree } = this.stats();
+            if (!blocks)
+                return 1;
+            return (blocks - bfree) / blocks;
         }
     }
     __decorate([
         $mol_mem
-    ], $mol_storage, "native", null);
-    __decorate([
-        $mol_mem
-    ], $mol_storage, "persisted", null);
-    $.$mol_storage = $mol_storage;
+    ], $mol_storage_node, "stats", null);
+    $.$mol_storage_node = $mol_storage_node;
+    $.$mol_storage = $.$mol_storage_node;
 })($ || ($ = {}));
 
 ;
@@ -5129,6 +6159,13 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    $.$mol_mem_cached = $mol_wire_probe;
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
     function $mol_compare_array(a, b) {
         if (a === b)
             return true;
@@ -5165,7 +6202,8 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    let buf = new Uint8Array(2 ** 12);
+    let buf = new Uint8Array(2 ** 12); // 4KB Mem Page
+    /** Temporary buffer. Recursive usage isn't supported. */
     function $mol_charset_buffer(size) {
         if (buf.byteLength < size)
             buf = new Uint8Array(size);
@@ -5187,19 +6225,19 @@ var $;
         let pos = from;
         for (let i = 0; i < str.length; i++) {
             let code = str.charCodeAt(i);
-            if (code < 0x80) {
+            if (code < 0x80) { // ASCII - 1 octet
                 buf[pos++] = code;
             }
-            else if (code < 0x800) {
+            else if (code < 0x800) { // 2 octet
                 buf[pos++] = 0xc0 | (code >> 6);
                 buf[pos++] = 0x80 | (code & 0x3f);
             }
-            else if (code < 0xd800 || code >= 0xe000) {
+            else if (code < 0xd800 || code >= 0xe000) { // 3 octet
                 buf[pos++] = 0xe0 | (code >> 12);
                 buf[pos++] = 0x80 | ((code >> 6) & 0x3f);
                 buf[pos++] = 0x80 | (code & 0x3f);
             }
-            else {
+            else { // surrogate pair
                 const point = ((code - 0xd800) << 10) + str.charCodeAt(++i) + 0x2400;
                 buf[pos++] = 0xf0 | (point >> 18);
                 buf[pos++] = 0x80 | ((point >> 12) & 0x3f);
@@ -5263,12 +6301,16 @@ var $;
 (function ($) {
     let file_modes;
     (function (file_modes) {
+        /** create if it doesn't already exist */
         file_modes[file_modes["create"] = $node.fs.constants.O_CREAT] = "create";
+        /** truncate to zero size if it already exists */
         file_modes[file_modes["exists_truncate"] = $node.fs.constants.O_TRUNC] = "exists_truncate";
+        /** throw exception if it already exists */
         file_modes[file_modes["exists_fail"] = $node.fs.constants.O_EXCL] = "exists_fail";
         file_modes[file_modes["read_only"] = $node.fs.constants.O_RDONLY] = "read_only";
         file_modes[file_modes["write_only"] = $node.fs.constants.O_WRONLY] = "write_only";
         file_modes[file_modes["read_write"] = $node.fs.constants.O_RDWR] = "read_write";
+        /** data will be appended to the end */
         file_modes[file_modes["append"] = $node.fs.constants.O_APPEND] = "append";
     })(file_modes || (file_modes = {}));
     function mode_mask(modes) {
@@ -5333,28 +6375,54 @@ var $;
         root() {
             const path = this.path();
             const base = this.constructor.base;
+            // Если путь выше или равен base или если parent такойже как и this - считаем это корнем
             return base.startsWith(path) || this == this.parent();
         }
         stat(next, virt) {
             const path = this.path();
-            const parent = this.parent();
-            if (!this.root()) {
-                parent.version();
-            }
-            parent.watcher();
+            // Отслеживать проверку наличия родительской папки не стоит до корня диска, только до root
+            // a/b
+            // rm -rf a; mkdir a # watcher пересоздался, у детей сбросился stat
+            // новый вотчер - всегда сброс stat у всех дочерних
+            // вотчер меняется, только когда parent пересоздается или восстанавливается после ошибки
+            if (!this.root())
+                this.parent().watcher();
             if (virt)
                 return next ?? null;
-            return next ?? this.info(path);
+            if (next)
+                return next;
+            return this.info(path);
         }
-        static changed = new Set;
+        static changed = new Map;
         static frame = null;
+        static watching = true;
+        // type: 'unknown' - надо отресетить path и все его дочерние, т.к. вотчер точно не смог определить
+        // path - полный путь к измененной папке, всегда с unix слешами, на конце слеша нет
         static changed_add(type, path) {
-            if (/([\/\\]\.|___$)/.test(path))
-                return;
-            const file = this.relative(path.at(-1) === '/' ? path.slice(0, -1) : path);
-            this.changed.add(file);
+            const file = this.relative(path);
+            // add (change): добавился файл - у parent надо обновить список sub, если он был заюзан
+            // change, unlink (rename): обновился или удалился файл - ресетим
+            // addDir (change), добавилась папка, у parent обновляем список директорий в sub
+            // дочерние ресетим
+            // unlinkDir (rename), удалилась папка, ресетим ее
+            // stat у всех дочерних обновится сам, т.к. связан с parent.version()
+            let next_type = this.changed.get(file) ?? type;
+            // приоритет: change < rename < unknown
+            // нельзя затереть тип с высшим приоритетом, если уже был записан в changed
+            if (next_type === 'change' && type !== 'change')
+                next_type = type;
+            if (next_type === 'rename' && type === 'unknown')
+                next_type = type;
+            this.changed.set(file, next_type);
             if (!this.watching)
                 return;
+            // Если каждый watch_debounce приходит хотя бы одно сообщение от вотчера,
+            // то flush никогда не выполнится, игнорим этот случай
+            //
+            // Однако, если тут сделать throttle и просто каждый 500 мс флашить - будут лишние рефреши,
+            // например, когда большой проект пулится внешней (внутренние вызовы юзают unwatched и в них нет такой проблемы)
+            // командой из гита и не консистентен
+            // Бандл будет пытаться пересобираться, в браузере будут рефреши и ошибки от сборки
             this.frame?.destructor();
             this.frame = new this.$.$mol_after_timeout(this.watch_debounce(), () => {
                 if (!this.watching)
@@ -5363,32 +6431,67 @@ var $;
                 $mol_wire_async(this).flush();
             });
         }
+        /**
+         * Должно быть больше, чем время между событиями от вотчера при записи внешним процессом.
+         * Иначе запуск ресетов паралельно с изменением может привести к неконсистентности.
+         */
         static watch_debounce() { return 500; }
         static flush() {
-            for (const file of this.changed) {
+            // Пока flush работает, вотчер сюда не заходит, но может добавлять новые изменения
+            // на каждом перезапуске они применятся
+            // Пока unwatched выполняется, изменения накапливаются, в конце unwatched вызывается flush
+            // Пока применяются изменения, unwatched должен ожидать конца flush
+            const parents = new Set();
+            for (const [file, type] of this.changed) {
+                // если type === unknown, то file - это parent, в котором непонятно что поменялось
+                // одного reset недостаточно, надо сбросить stat у всех чилдов,
+                // для этого достаточно сбросить parent.watcher(null) от которого зависят childs stat, child version апнется 100%
+                if (type === 'unknown') {
+                    file.watcher(null);
+                    continue;
+                }
+                file.reset();
+                if (type === 'change')
+                    continue;
+                // type: rename, unknown - создание, удаление, переименование
                 const parent = file.parent();
-                try {
-                    if ($mol_wire_probe(() => parent.sub()))
-                        parent.sub(null);
-                    file.reset();
-                }
-                catch (error) {
-                    if ($mol_fail_catch(error))
-                        $mol_fail_log(error);
-                }
+                // если sub не юзается никем, то probe вернет undefined
+                if (!$mol_wire_probe(() => parent.sub()))
+                    continue;
+                // надо parent-у сбросить version (sub сбросится автоматом), watcher останется прежним
+                // parent-ы могут повторяться, поэтому пишем в set и ресетим отдельным циклом,
+                // также потому, что надо сперва ресетить чилдов, что б sub получил актуальные exists
+                parents.add(parent);
             }
+            // если файл добавили, а parent.sub где-то вытянули ранее, то parent никак не узнает про этот kid
+            // сброс версии сбросит и parent.sub
+            for (const parent of parents)
+                parent.reset();
             this.changed.clear();
             this.watching = true;
         }
-        static watching = true;
         static lock = new $mol_lock;
         static watch_off(path) {
             this.watching = false;
+            // run должен ожидать конца flush
             this.flush();
             this.watching = false;
-            this.changed.add(this.absolute(path));
+            /*
+            watch запаздывает и событие может прилететь через 3 сек после окончания сайд эффекта
+            поэтому добавляем папку, которую меняет side_effect
+            Когда дойдет до выполнения flush, он ресетнет ее
+            
+            Иначе будут лишние срабатывания
+            Например, удалили hyoo/board, watch ресетит и exists начинает отдавать false, срабатывает git clone
+            Сразу после него событие addDir еще не успело прийти,
+            на следующем перезапуске вызывается git pull, т.к.
+            с точки зрения реактивной системы hyoo/board еще не существует.
+            */
+            this.changed.set(this.absolute(path), 'rename');
         }
+        // protected static watch_wd = null as null | $mol_after_timeout
         static unwatched(side_effect, affected_dir) {
+            // ждем, пока выполнится предыдущий unwatched
             const unlock = this.lock.grab();
             this.watch_off(affected_dir);
             try {
@@ -5405,13 +6508,61 @@ var $;
                 $mol_fail_hidden(e);
             }
         }
-        reset() {
-            this.stat(null);
+        created() {
+            const stat = this.stat();
+            if (!stat)
+                return null;
+            // в linux ctime - change time, типа mtime, только без возможности повлиять со стороны юзера
+            // в других фс, где нет btime, юзаем ctime, скорее всего это время создания
+            // допускаем, что теряется точность btime
+            return new Date(Number(stat.created));
         }
-        modified() { return this.stat()?.mtime ?? null; }
-        version() {
-            const next = this.stat()?.mtime.getTime().toString(36).toUpperCase() ?? '';
-            return next;
+        modified() {
+            const stat = this.stat();
+            if (!stat)
+                return null;
+            // допускаем, что теряется точность mtime
+            return new Date(Number(stat.modified));
+        }
+        // version нужен, что б перечитывать buffer у файла, если данные поменялись
+        // перечитывать папку, если добавились/удалились файлы в ней (возможен промах, если файл только изменился)
+        // reset = null - явно апаем версию, это скорее всего сброс от вотчера в результате rename или change
+        version(reset) {
+            const prev = $mol_wire_probe(() => this.version());
+            const stat = this.stat(reset);
+            const next = stat?.modified ? this.version_make(stat.modified) : '';
+            // mkdir -p a/b, watcher на a
+            // t1 = b.mtime
+            // mkdir a/b; rm -r a/b
+            // t2 = b.mtime
+            // может ли t1 === t2?
+            // может, не доверяем mtime (modified), смена содержимого каталога или файла != смена mtime
+            // разрешение у mtime: exfat - 10ms, fat32 - 2s, hfs+, ext3 - 1s
+            if (!prev)
+                return next;
+            if (prev < next)
+                return next;
+            // если mtime не поменялся и мы не ресетим - возвращаем mtime version
+            if (reset === undefined && prev == next)
+                return next;
+            // не допускаем понижения версии
+            // если ранее версию меняли через reset: null, то она может быть > mtime,
+            // сломаются вычисления, зависящие от version, типа sub
+            // т.к. версия может смениться на прежнюю old -> new -> old
+            return this.version_make();
+        }
+        version_make(time = Date.now()) {
+            return time.toString(36).toUpperCase();
+        }
+        reset() {
+            try {
+                this.version(null);
+            }
+            catch (error) {
+                if ($mol_promise_like(error))
+                    $mol_fail_hidden(error);
+                $mol_fail_log(error);
+            }
         }
         info(path) { return null; }
         ensure() { }
@@ -5428,15 +6579,19 @@ var $;
         writable(opts) {
             return new WritableStream;
         }
+        // open( ... modes: readonly $mol_file_mode[] ) { return 0 }
         buffer(next) {
+            // Если версия пустая - возвращаем пустой буфер
             let readed = new Uint8Array();
             if (next === undefined) {
+                // Если меняется версия файла, буфер надо перечитать
                 if (this.version())
                     readed = this.read();
             }
             const prev = $mol_mem_cached(() => this.buffer());
             const changed = prev === undefined || !$mol_compare_array(prev, next ?? readed);
             if (prev !== undefined && changed) {
+                // Логируем, если повторно читаем/пишем и буфер поменялся
                 this.$.$mol_log3_rise({
                     place: `$mol_file_node.buffer()`,
                     message: 'Changed',
@@ -5445,6 +6600,11 @@ var $;
             }
             if (next === undefined)
                 return changed ? readed : prev;
+            // Если буфер при записи не поменялся и файл не удаляли перед этим - не записываем новую версию.
+            // Если записывать, это приведет к смене mtime и вотчер снова триггернется, даже если содержимое файла не поменялось.
+            // В этом алгоритме есть изъян.
+            // Если файл записали, потом отключили вотчер, кто-то из вне его поменял, потом включили вотчер, снова записали тот же буфер,
+            // то буфер не запишется на диск, т.к. кэш не консистентен с диском.
             if (!changed && this.exists())
                 return prev;
             this.parent().exists(true);
@@ -5452,14 +6612,12 @@ var $;
             this.write(next);
             return next;
         }
-        stat_make(size) {
-            const now = new Date();
+        stat_make(size, now = new Date().getTime()) {
             return {
                 type: 'file',
                 size,
-                atime: now,
-                mtime: now,
-                ctime: now,
+                modified: now,
+                created: now,
             };
         }
         clone(to) {
@@ -5480,13 +6638,12 @@ var $;
             }
             return null;
         }
-        watcher() {
-            return {
-                destructor() { }
-            };
+        watcher(reset) {
+            return null;
         }
         exists(next) {
             const exists = Boolean(this.stat());
+            // console.log('exists current', exists, 'next', next, this.path())
             if (next === undefined)
                 return exists;
             if (next === exists)
@@ -5512,6 +6669,10 @@ var $;
             return match ? match[1].substring(1) : '';
         }
         text(next, virt) {
+            // Если записываем text, и вотчер ресетнул записанный файл,
+            // то надо снова его обновить, вызвать логику, которая делала пуш в text.
+            // Например файл удалили, потом снова создали, версия поменялась - перезаписываем
+            // Если использовать version, то вновь созданный файл, через вотчер запустит свое пересоздание
             if (next !== undefined)
                 this.exists();
             return this.text_int(next, virt);
@@ -5530,12 +6691,27 @@ var $;
                 return next;
             }
         }
-        sub(reset) {
+        sub() {
             if (!this.exists())
                 return [];
             if (this.type() !== 'dir')
                 return [];
+            // смена version у папки - всегда перечитываем содержимое
+            // version меняется при rename событии от parent или rename от дочернего
+            // подготовка: mkdir a
+            // вытянули a.sub()
+            // mkdir a/b
+            // a.watcher: rename b -> b.reset -> b.parent.reset
             this.version();
+            // удерживаем свой watch, что б перевычислялся sub при добавлении файла
+            // было: mkdir -p a/b
+            // вытянули a.sub()[0].sub()
+            // создали: touch a/b/с
+            // b.watcher -> rename c -> c.reset -> c.parent.reset -> b.version changed -> sub
+            this.watcher();
+            // exists что б частично работало без watcher,
+            // пытаемся поддерживать работу и без вотчера, т.к. вотчер запаздывает и вообще может не запустится
+            // Если дочерний file удалился (exists станет false), список надо обновить
             return this.kids().filter(file => file.exists());
         }
         resolve(path) {
@@ -5585,6 +6761,9 @@ var $;
     __decorate([
         $mol_mem
     ], $mol_file_base.prototype, "stat", null);
+    __decorate([
+        $mol_mem
+    ], $mol_file_base.prototype, "created", null);
     __decorate([
         $mol_mem
     ], $mol_file_base.prototype, "modified", null);
@@ -5660,13 +6839,14 @@ var $;
         if (stat.isSymbolicLink())
             type = 'link';
         if (!type)
-            return $mol_fail(new Error(`Unsupported file type`));
+            return $mol_fail(new Error(`Unsupported file type`, { cause: { stat } }));
         return {
             type,
-            size: Number(stat.size),
-            atime: stat.atime,
-            mtime: stat.mtime,
-            ctime: stat.ctime
+            size: stat.size,
+            // на FAT32 mtimeMs — это счётчик с дискретностью 2с !
+            modified: stat.mtimeMs,
+            // на FAT32 birthtimeMs — это счётчик с дискретностью 10/100 мс
+            created: stat.birthtimeMs || stat.ctimeMs,
         };
     }
     function $mol_file_node_buffer_normalize(buf) {
@@ -5677,42 +6857,75 @@ var $;
         static relative(path) {
             return this.absolute($node.path.resolve(this.base, path).replace(/\\/g, '/'));
         }
+        // reset = null - безусловно пересоздаем watcher
         watcher(reset) {
+            // watcher запускается только на папках из-за вызова через parent
+            // не бросает exception
+            const host = this.constructor;
             const path = this.path();
             const root = this.root();
-            if (!root && !this.exists())
-                return super.watcher();
+            const prev = $mol_wire_probe(() => this.watcher());
             let watcher;
+            let created = 0;
             try {
+                // вотчер надо менять при переименовании папки
+                // пересоздание вотчера на каждое изменение stat не желательно, т.к. приведет к сбросу stat дочерних папок
+                // смена mtime - не значит, что вотчер надо пересоздавать
+                // смена версии != переименование, т.к. она может смениться по событию от вотчера, когда на диске не поменялось (плохая фс)
+                //
+                // если явно не передали reset = null, переименование детектится по смене birthtimeMs в stat
+                const stat = this.stat(reset);
+                // если не нашли, делаем поведение как при watch ниже, что б реюзать логику в catch
+                if (!stat)
+                    throw Object.assign(new Error('Not found'), { code: 'ENOENT' });
+                created = stat.created;
+                // если reset - null, то точно надо пересоздавать вотчер, т.к. ресет от события самопереименования
+                // если created === 0 - ФС не отдаёт время создания (procfs, FUSE, NFS, ядро без statx), тоже надо пересоздавать
+                // стараемся лишний раз не пересоздавать watcher, что б stat не сбрасывался у множества детей
+                if (reset === undefined && created && prev?.created === created)
+                    return prev;
                 watcher = $node.fs.watch(path);
             }
             catch (error) {
-                if (!(error instanceof Error))
-                    error = new Error('Unknown watch error', { cause: error });
-                error.message += '\n' + path;
-                if (root || error.code !== 'ENOENT') {
+                error.message += '\n' + this.path();
+                if (root || error.code !== 'ENOENT')
                     this.$.$mol_fail_log(error);
-                }
+                // для рута при ошибке - навсегда мертвый watcher
+                // юзер увидит ошибку в консоли и сам перезапустит
+                //
+                // для не рута, a/b: a.watcher -> flush -> b.reset() -> b.stat(null) -> вотчер перевычислится
                 return super.watcher();
             }
+            const state = { created, destructor: () => watcher.close() };
             watcher.on('change', (type, name) => {
+                name = name?.toString() ?? '';
+                // windows: снять namespaced-форму, иначе resolve вернёт её как есть и relative()
+                // приклеит \\?\C:\… к base. \\?\UNC\ нельзя срезать целиком — останется UNC\srv\share,
+                // а \\?\Volume{…}/GLOBALROOT не срезаем вовсе, чтоб не получить фантом внутри проекта
+                if ($node.path.sep === '\\')
+                    name = name
+                        .replace(/^[\\\/]*\?[\\\/]UNC[\\\/]/i, '\\\\')
+                        .replace(/^[\\\/]*\?[\\\/](?=[a-zA-Z]:[\\\/])/, '')
+                        .replace(/\\/g, '/');
+                name = name.replace(/\/$/, '');
+                // если name === '', нельзя отличить собственное переименование и дочерние между собой
+                // 'unknown' передаем во flush, что б отресетил все дочерние тоже, если это директория, там дальше разберутся
                 if (!name)
-                    return;
-                const path = $node.path.join(this.path(), name.toString());
-                this.constructor.changed_add(type, path);
+                    return host.changed_add('unknown', path);
+                // windows может в некоторых версиях node вернуть абсолютный путь в name
+                const full_path = $node.path.isAbsolute(name) ? name : path + '/' + name;
+                host.changed_add(type, full_path);
             });
-            watcher.on('error', e => this.$.$mol_fail_log(e));
-            let destructed = false;
-            watcher.on('close', () => {
-                if (!destructed)
-                    setTimeout(() => $mol_wire_async(this).watcher(null), 500);
+            watcher.on('error', (error) => {
+                error.message += '\n' + this.path();
+                if (error.code !== 'ENOENT' || root)
+                    this.$.$mol_fail_log(error);
+                const name = this.name();
+                // base name добавляем, что б было как change выше с full_path в change
+                // в flush такие случаи - возможное самопереименование со сбросом watch
+                host.changed_add('rename', !name ? path : path + '/' + name);
             });
-            return {
-                destructor() {
-                    destructed = true;
-                    watcher.close();
-                }
-            };
+            return state;
         }
         info(path) {
             try {
@@ -5892,9 +7105,14 @@ var $;
             return false;
         return null;
     }
+    // Get once because chrome switches to light on print
+    const base = $.$mol_media.match('(prefers-color-scheme: light)');
+    /**
+     * Switcher between light/dark themes (usually for `mol_theme_auto` plugin).
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_lights_demo
+     */
     function $mol_lights(next) {
         const arg = parse(this.$mol_state_arg.value('mol_lights'));
-        const base = this.$mol_media.match('(prefers-color-scheme: light)');
         if (next === undefined) {
             return arg ?? this.$mol_state_local.value('$mol_lights') ?? base;
         }
@@ -5914,12 +7132,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * The [plugin](../../plugin/readme.md) which defines theme based on [mol_lights](../../lights/readme.md).
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_lights_demo
+         */
         class $mol_theme_auto extends $.$mol_theme_auto {
             theme() {
                 return this.$.$mol_lights() ? this.light() : this.dark();
@@ -5930,76 +7153,323 @@ var $;
 })($ || ($ = {}));
 
 ;
-	($.$mol_link) = class $mol_link extends ($.$mol_view) {
-		uri_toggle(){
-			return "";
-		}
-		hint(){
-			return "";
-		}
-		hint_safe(){
-			return (this.hint());
-		}
-		target(){
-			return "_self";
-		}
-		file_name(){
-			return "";
-		}
-		current(){
-			return false;
-		}
-		relation(){
-			return "";
-		}
-		event_click(next){
+	($.$eve_theme_auto) = class $eve_theme_auto extends ($.$mol_theme_auto) {
+		preset(next){
 			if(next !== undefined) return next;
-			return null;
-		}
-		click(next){
-			return (this.event_click(next));
-		}
-		uri(){
 			return "";
-		}
-		dom_name(){
-			return "a";
-		}
-		uri_off(){
-			return "";
-		}
-		uri_native(){
-			return null;
-		}
-		external(){
-			return false;
-		}
-		attr(){
-			return {
-				...(super.attr()), 
-				"href": (this.uri_toggle()), 
-				"title": (this.hint_safe()), 
-				"target": (this.target()), 
-				"download": (this.file_name()), 
-				"mol_link_current": (this.current()), 
-				"rel": (this.relation())
-			};
-		}
-		sub(){
-			return [(this.title())];
-		}
-		arg(){
-			return {};
-		}
-		event(){
-			return {...(super.event()), "click": (next) => (this.click(next))};
 		}
 	};
-	($mol_mem(($.$mol_link.prototype), "event_click"));
+	($mol_mem(($.$eve_theme_auto.prototype), "preset"));
 
 
 ;
 "use strict";
+var $;
+(function ($) {
+    // ============================================================
+    // Контракт идентики бренда (design language contract)
+    // ============================================================
+    //
+    // Идентика = Theme (цвет, радиусы по ratio, отступы, motion)
+    //          + Typography map (роль → текстовый стиль бренда)
+    //          + Surface registry (ключ → рецептура поверхности)
+    //          + Component bindings (часть компонента → рецептура + текст)
+    //
+    // Переиспользуемый сток работает только с семантическими РОЛЯМИ и
+    // КЛЮЧАМИ этого файла. Бренд-пак описывает их через $eve_identity_define
+    // строго: роль может указывать только на СУЩЕСТВУЮЩИЙ стиль бренда либо
+    // на null («бренд этой ролью не пользуется»). Если роль используется
+    // компонентом, а пак дал null — падение, а не молчаливый фолбэк.
+    /** Семантические текстовые роли. Бюджет контракта: не расширять без нужды ≥2 брендов. */
+    $.$eve_identity_text_roles = [
+        'heading',
+        'subheading',
+        'body',
+        'caption',
+        'button_label',
+        'link_text',
+        'field_label',
+        'field_hint',
+        'field_error',
+        'input_text',
+        'chip_label',
+        'badge_text',
+        'tab_label',
+        'menu_item',
+        'option_text',
+    ];
+    /**
+     * Компонентные слоты: агрегаты, у которых есть собственное «мнение»
+     * о том, как выглядят их части. У брендов без таких агрегатов —
+     * переопределение одного слота целиком (строго все части).
+     */
+    $.$eve_identity_component_parts = {
+        segmented: ['substrate', 'option', 'plate'],
+    };
+    /**
+     * Мнение unstyled-ядра по умолчанию (на языке контракта палитры).
+     * Бренд без собственных агрегатов наследует его как есть,
+     * бренд с агрегатами перекрывает целиком в components.
+     */
+    $.$eve_identity_part_defaults = {
+        segmented: {
+            substrate: { surface: { color: 'low', variant: 'solid' }, text: null },
+            option: { surface: { color: 'primary', variant: 'ghost' }, text: 'option_text' },
+            plate: { surface: { color: 'primary', variant: 'solid' }, text: null },
+        },
+    };
+    // ============================================================
+    // Конструктор пака со строгой проверкой на типах
+    // ============================================================
+    /**
+     * Единственный способ описать бренд-пак. Типы гарантируют:
+     * 1) text_roles покрывает КАЖДУЮ роль контракта (Record) — роль либо
+     *    указывает на СУЩЕСТВУЮЩИЙ стиль из text_styles этого пака, либо null
+     *    («бренд этой ролью не пользуется; использующий её компонент упадёт»);
+     * 2) surface в привязках — либо СУЩЕСТВУЮЩИЙ ключ реестра поверхностей
+     *    бренда, либо инлайн-рецептура из словаря палитры;
+     * 3) переопределение компонента — строго ВСЕ его части разом
+     *    (нельзя перекрыть plate и забыть option, как и «нет таких наборов» —
+     *    тогда components вообще не передаётся и действует мнение ядра).
+     */
+    function $eve_identity_define(pack) {
+        return pack;
+    }
+    $.$eve_identity_define = $eve_identity_define;
+    // ============================================================
+    // Сессия идентики: строгие резолверы
+    // ============================================================
+    //
+    // Одна сессия рендера живёт СТРОГО в одной идентике. Первый резолвер
+    // закрепляет («локает») её; попытка любого селектора переключиться на
+    // другую идентику после этого — падение, а не тихое смешение брендов.
+    // Переключение идентики = новая сессия (пребилд/перезагрузка).
+    class $eve_identity_failure extends Error {
+        name = '$eve_identity_failure';
+    }
+    $.$eve_identity_failure = $eve_identity_failure;
+    let session_pack = null;
+    let session_locked = false;
+    let default_pack = null;
+    /**
+     * Идентика по умолчанию (точка входа приложения или тестовый харнес):
+     * сессия стартует в ней, пока её явно не закрепила другая.
+     */
+    function $eve_identity_default(pack) {
+        default_pack = pack;
+    }
+    $.$eve_identity_default = $eve_identity_default;
+    /** Имя идентики сессии (без закрепления) — для селекторов и отладки. */
+    function $eve_identity_session_name() {
+        return session_pack?.name ?? null;
+    }
+    $.$eve_identity_session_name = $eve_identity_session_name;
+    /** Захват идентики сессией (явная активация при старте приложения). */
+    function $eve_identity_ensure(pack) {
+        if (!session_pack) {
+            session_pack = pack;
+            return;
+        }
+        if (session_pack.name === pack.name)
+            return;
+        if (session_locked) {
+            throw new $eve_identity_failure(`Идентика «${session_pack.name}» закреплена рендером: переключение на «${pack.name}» в этой сессии запрещено. Переключение идентики — только новой сессией (identity selector → пребилд/перезагрузка).`);
+        }
+        session_pack = pack;
+    }
+    $.$eve_identity_ensure = $eve_identity_ensure;
+    /** Активная идентика сессии. Первый вызов закрепляет её. */
+    function $eve_identity_active() {
+        if (!session_pack && default_pack)
+            session_pack = default_pack;
+        if (!session_pack) {
+            throw new $eve_identity_failure('Идентика сессии не выбрана: $eve_identity_ensure( $eve_identity_mol | ... )');
+        }
+        session_locked = true;
+        return session_pack;
+    }
+    $.$eve_identity_active = $eve_identity_active;
+    /** Снятие закрепления (тесты, пересборка сессии). */
+    function $eve_identity_reset() {
+        session_pack = null;
+        session_locked = false;
+    }
+    $.$eve_identity_reset = $eve_identity_reset;
+    // ============================================================
+    // Резолверы: все — fail-fast, никаких молчаливых фолбэков
+    // ============================================================
+    /** Роль → имя стиля бренда. Роль не покрыта паком — падение. */
+    function $eve_identity_text_style(role) {
+        const pack = $eve_identity_active();
+        const name = pack.text_roles[role];
+        if (!name) {
+            throw new $eve_identity_failure(`Роль «${role}» не покрыта идентикой «${pack.name}»: используйте роль, определённую брендом, либо определите её в паке (строго, без фолбэков).`);
+        }
+        const style = pack.text_styles[name];
+        if (!style) {
+            throw new $eve_identity_failure(`Стиль «${name}» роли «${role}» отсутствует в идентике «${pack.name}».`);
+        }
+        return { name, style };
+    }
+    $.$eve_identity_text_style = $eve_identity_text_style;
+    /**
+     * Прямое имя стиля (escape hatch для демо витрины) — строго в рамках
+     * активной идентики: чужое или несуществующее имя — падение.
+     */
+    function $eve_identity_text_style_by_name(name) {
+        const pack = $eve_identity_active();
+        const style = pack.text_styles[name];
+        if (!style) {
+            throw new $eve_identity_failure(`Стиля «${name}» нет в идентике «${pack.name}»: стиль должен существовать в рамках того же бренда (в этой идентике есть: ${Object.keys(pack.text_styles).join(', ')}).`);
+        }
+        return style;
+    }
+    $.$eve_identity_text_style_by_name = $eve_identity_text_style_by_name;
+    /** Имена тем, разрешённых активной идентикой. */
+    function $eve_identity_theme_names() {
+        return $eve_identity_active().themes;
+    }
+    $.$eve_identity_theme_names = $eve_identity_theme_names;
+    /** Тема строго своей идентики; чужая тема — падение. */
+    function $eve_identity_theme_assert(name) {
+        const pack = $eve_identity_active();
+        if (!pack.themes.includes(name)) {
+            throw new $eve_identity_failure(`Тема «${name}» принадлежит другой идентике. В «${pack.name}» разрешены: ${pack.themes.join(', ')}.`);
+        }
+    }
+    $.$eve_identity_theme_assert = $eve_identity_theme_assert;
+    /** Рецептура поверхности: ключ реестра бренда или инлайн-рецептура. */
+    function $eve_identity_surface_of(ref) {
+        if (typeof ref !== 'string')
+            return ref;
+        const pack = $eve_identity_active();
+        const surface = pack.surfaces[ref];
+        if (!surface) {
+            throw new $eve_identity_failure(`Поверхность «${ref}» не существует в идентике «${pack.name}» (есть: ${Object.keys(pack.surfaces).join(', ')}).`);
+        }
+        return surface;
+    }
+    $.$eve_identity_surface_of = $eve_identity_surface_of;
+    /**
+     * Привязка части компонента: override идентики поверх мнения ядра.
+     * Неполный override отсекается типами при описании пака.
+     */
+    function $eve_identity_part(component, part) {
+        const pack = $eve_identity_active();
+        const bound = pack.components?.[component]?.[part]
+            ?? $.$eve_identity_part_defaults[component]?.[part];
+        if (!bound) {
+            throw new $eve_identity_failure(`Часть «${component}.${part}» не описана контрактом идентики.`);
+        }
+        return {
+            surface: $eve_identity_surface_of(bound.surface),
+            text: bound.text ?? null,
+        };
+    }
+    $.$eve_identity_part = $eve_identity_part;
+    /**
+     * Профиль используемых ролей (составляется из фактического потребления
+     * компонентами): роль из профиля обязана быть покрыта паком не-null.
+     * Вызывается в тестах паков и при старте витрины.
+     */
+    function $eve_identity_check_roles(pack, roles) {
+        for (const role of roles) {
+            if (!pack.text_roles[role]) {
+                throw new $eve_identity_failure(`Идентика «${pack.name}» не покрывает используемую роль «${role}»: используемое обязано быть определённым (строго).`);
+            }
+        }
+    }
+    $.$eve_identity_check_roles = $eve_identity_check_roles;
+    /** Роли, которые использует витрина/сток Eve (профиль использования). */
+    $.$eve_identity_book_roles = $.$eve_identity_text_roles;
+    // ============================================================
+    // Styled-слой: генерация css-переменных стилей бренда
+    // ============================================================
+    //
+    // Unstyled-ядро ($eve_text) потребляет фиксированные переменные
+    // --eve_text_{size,line,wght,font}; каждый пак препребилдом прикладывает
+    // свои правила [eve_text_variant="имя_стиля_бренда"] со значениями.
+    // Все паки сидят в бандле статически: имена стилей локальны бренду
+    // (bodyMd — $mol, ge_* — Geist, wb_* — Wildberries), поэтому коллизий нет,
+    // а переключение идентики меняет только значения атрибутов в DOM.
+    function $eve_identity_text_styles_css(styles) {
+        const rules = [];
+        for (const name in styles) {
+            const style = styles[name];
+            const vars = [
+                `--eve_text_size: ${style.size}rem`,
+                `--eve_text_line: ${style.line}`,
+                `--eve_text_wght: ${style.weight}`,
+                ...(style.font ? [`--eve_text_font: ${style.font}`] : []),
+            ];
+            rules.push(`[eve_text_variant="${name}"]{${vars.join(';')};}`);
+        }
+        return rules.join('\n');
+    }
+    $.$eve_identity_text_styles_css = $eve_identity_text_styles_css;
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    /**
+     * Идентика $mol: классическая шкала eve bodyXs..heading3xl.
+     * Набор стилей = той, что был в стоке до идентик; роли сводятся
+     * many-to-one. Агрегатов у «немодного» $mol нет — components не
+     * переопределены, действует мнение unstyled-ядра (segmented и т.п.).
+     */
+    $.$eve_identity_mol = $eve_identity_define({
+        name: 'mol',
+        title: '$mol classic',
+        themes: ['mol_dark', 'mol_light'],
+        theme_default: 'mol_light',
+        text_styles: {
+            heading3xl: { size: 1.875, line: 1.2, weight: 700 },
+            heading2xl: { size: 1.5, line: 1.25, weight: 700 },
+            headingXl: { size: 1.25, line: 1.3, weight: 700 },
+            headingLg: { size: 1.125, line: 1.3, weight: 700 },
+            headingMd: { size: 1, line: 1.3, weight: 600 },
+            headingSm: { size: 0.875, line: 1.25, weight: 600 },
+            headingXs: { size: 0.75, line: 1.25, weight: 600 },
+            bodyLg: { size: 1, line: 1.5, weight: 400 },
+            bodyMd: { size: 0.875, line: 1.5, weight: 400 },
+            bodySm: { size: 0.75, line: 1.45, weight: 400 },
+            bodyXs: { size: 0.6875, line: 1.4, weight: 400 },
+        },
+        text_roles: {
+            heading: 'headingXl',
+            subheading: 'headingMd',
+            body: 'bodyMd',
+            caption: 'bodySm',
+            button_label: 'bodyMd',
+            link_text: 'bodyMd',
+            field_label: 'bodyMd',
+            field_hint: 'bodySm',
+            field_error: 'bodySm',
+            input_text: 'bodyMd',
+            chip_label: 'bodySm',
+            badge_text: 'bodyXs',
+            tab_label: 'bodyMd',
+            menu_item: 'bodyMd',
+            option_text: 'bodyMd',
+        },
+        surfaces: {
+            page: { color: 'low', variant: 'solid' },
+            card: { color: 'lowest', variant: 'solid' },
+            plate: { color: 'primary', variant: 'solid' },
+        },
+    });
+    $mol_style_attach('eve/identity/mol/text.css', $eve_identity_text_styles_css($.$eve_identity_mol.text_styles));
+    // Мол-идентика — идентика по умолчанию бандла: сток живёт без явной
+    // активации (юнит-тесты, изолированные демо). Точка входа приложения
+    // закрепляет свою через $eve_identity_ensure до первого рендера.
+    $eve_identity_default($.$eve_identity_mol);
+})($ || ($ = {}));
+
+;
+"use strict";
+
 
 ;
 "use strict";
@@ -6007,160 +7477,142 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
-        class $mol_link extends $.$mol_link {
-            uri_toggle() {
-                return this.current() ? this.uri_off() : this.uri();
-            }
-            uri() {
-                return new this.$.$mol_state_arg(this.state_key()).link(this.arg());
-            }
-            uri_off() {
-                const arg2 = {};
-                for (let i in this.arg())
-                    arg2[i] = null;
-                return new this.$.$mol_state_arg(this.state_key()).link(arg2);
-            }
-            uri_native() {
-                const base = this.$.$mol_state_arg.href();
-                return new URL(this.uri(), base);
-            }
-            current() {
-                const base = this.$.$mol_state_arg.href_normal();
-                const target = this.uri_native().toString();
-                if (base === target)
-                    return true;
-                const args = this.arg();
-                const keys = Object.keys(args).filter(key => args[key] != null);
-                if (keys.length === 0)
-                    return false;
-                for (const key of keys) {
-                    if (this.$.$mol_state_arg.value(key) != args[key])
-                        return false;
+        /**
+         * Атрибут темы интерфейса: выбранный пресет из палитры,
+         * иначе тема подбирается по освещению экрана.
+         * Строго: пресет обязан принадлежать активной идентике.
+         */
+        class $eve_theme_auto extends $.$eve_theme_auto {
+            theme() {
+                const preset = $eve_palette_theme_presets.find(theme => theme.name === this.preset());
+                if (preset) {
+                    $eve_identity_theme_assert(preset.name);
+                    return preset.names[0];
                 }
-                return true;
-            }
-            file_name() {
-                return null;
-            }
-            minimal_height() {
-                return Math.max(super.minimal_height(), 24);
-            }
-            external() {
-                return this.uri_native().origin !== $mol_dom_context.location.origin;
-            }
-            target() {
-                return this.external() ? '_blank' : '_self';
-            }
-            hint_safe() {
-                try {
-                    return this.hint();
-                }
-                catch (error) {
-                    $mol_fail_log(error);
-                    if (error instanceof Error)
-                        return '💥' + error.message;
-                    return '';
-                }
+                return this.$.$mol_lights() ? this.light() : this.dark();
             }
         }
-        __decorate([
-            $mol_mem
-        ], $mol_link.prototype, "uri_toggle", null);
-        __decorate([
-            $mol_mem
-        ], $mol_link.prototype, "uri", null);
-        __decorate([
-            $mol_mem
-        ], $mol_link.prototype, "uri_off", null);
-        __decorate([
-            $mol_mem
-        ], $mol_link.prototype, "uri_native", null);
-        __decorate([
-            $mol_mem
-        ], $mol_link.prototype, "current", null);
-        $$.$mol_link = $mol_link;
+        $$.$eve_theme_auto = $eve_theme_auto;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
 
 ;
+	($.$mol_ghost) = class $mol_ghost extends ($.$mol_view) {
+		Sub(){
+			const obj = new this.$.$mol_view();
+			return obj;
+		}
+	};
+	($mol_mem(($.$mol_ghost.prototype), "Sub"));
+
+
+;
+"use strict";
+
+
+;
 "use strict";
 var $;
 (function ($) {
-    const { rem } = $mol_style_unit;
-    $mol_style_define($mol_link, {
-        textDecoration: 'none',
-        color: $mol_theme.control,
-        stroke: 'currentcolor',
-        cursor: 'pointer',
-        padding: $mol_gap.text,
-        boxSizing: 'border-box',
-        position: 'relative',
-        minWidth: rem(2.5),
-        minHeight: rem(2.5),
-        gap: $mol_gap.space,
-        border: {
-            radius: $mol_gap.round,
-        },
-        ':hover': {
-            background: {
-                color: $mol_theme.hover,
-            },
-        },
-        ':focus': {
-            outline: 'none',
-        },
-        ':focus-visible': {
-            outline: 'none',
-            background: {
-                color: $mol_theme.hover,
+    var $$;
+    (function ($$) {
+        /**
+         * Mixin view logic to DOM node of another component.
+         */
+        class $mol_ghost extends $.$mol_ghost {
+            dom_node_external(next) {
+                return this.Sub().dom_node(next);
             }
-        },
-        ':active': {
-            color: $mol_theme.focus,
-        },
-        '@': {
-            mol_link_current: {
-                'true': {
-                    color: $mol_theme.current,
-                    textShadow: '0 0',
+            dom_node_actual() {
+                this.dom_node();
+                const node = this.Sub().dom_node_actual();
+                const attr = this.attr();
+                const style = this.style();
+                const fields = this.field();
+                $mol_dom_render_attributes(node, attr);
+                $mol_dom_render_styles(node, style);
+                $mol_dom_render_fields(node, fields);
+                return node;
+            }
+            dom_tree() {
+                const Sub = this.Sub();
+                const node = Sub.dom_tree();
+                try {
+                    this.dom_node_actual();
+                    this.auto();
                 }
+                catch (error) {
+                    $mol_fail_log(error);
+                }
+                return node;
             }
-        },
-    });
+            title() {
+                return this.Sub().title();
+            }
+            minimal_width() {
+                return this.Sub().minimal_width();
+            }
+            minimal_height() {
+                return this.Sub().minimal_height();
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_ghost.prototype, "dom_node_actual", null);
+        $$.$mol_ghost = $mol_ghost;
+    })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
 
 ;
-	($.$mol_icon_script) = class $mol_icon_script extends ($.$mol_icon) {
-		path(){
-			return "M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2H8C6.3,2 5,3.3 5,5V16H16V17C16,17.6 16.4,18 17,18H18V5C18,4.4 18.4,4 19,4C19.6,4 20,4.4 20,5V6H22V5C22,3.3 20.7,2 19,2Z";
+	($.$mol_follower) = class $mol_follower extends ($.$mol_ghost) {
+		transform(){
+			return "";
+		}
+		Anchor(){
+			const obj = new this.$.$mol_view();
+			return obj;
+		}
+		align(){
+			return [-.5, -.5];
+		}
+		offset(){
+			return [0, 0];
+		}
+		style(){
+			return {...(super.style()), "transform": (this.transform())};
 		}
 	};
+	($mol_mem(($.$mol_follower.prototype), "Anchor"));
 
-
-;
-"use strict";
-
-;
-	($.$mol_icon_script_text) = class $mol_icon_script_text extends ($.$mol_icon) {
-		path(){
-			return "M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2C20.7,2 22,3.3 22,5V6H20V5C20,4.4 19.6,4 19,4C18.4,4 18,4.4 18,5V18H17C16.4,18 16,17.6 16,17V16H5V5C5,3.3 6.3,2 8,2H19M8,6V8H15V6H8M8,10V12H14V10H8Z";
-		}
-	};
-
-
-;
-"use strict";
 
 ;
 "use strict";
 var $;
 (function ($) {
+    /**
+     * Localisation in $mol framework
+     * @see https://mol.hyoo.ru/#!section=docs/=s5aqnb_odub8l
+     */
     class $mol_locale extends $mol_object {
         static lang_default() {
             return 'en';
         }
         static lang(next) {
             return this.$.$mol_state_local.value('locale', next) || $mol_dom_context.navigator.language.replace(/-.*/, '') || this.lang_default();
+        }
+        static langs_rtl() {
+            return ['ar', 'he', 'fa', 'ur', 'yi', 'ps', 'ug', 'sd'];
+        }
+        static direction() {
+            const lang = this.lang();
+            let direction;
+            try {
+                direction = new Intl.Locale(lang).getTextInfo().direction;
+            }
+            catch (e) {
+                $mol_fail_log(e);
+            }
+            return direction ?? (this.langs_rtl().includes(lang) ? 'rtl' : 'ltr');
         }
         static source(lang) {
             return JSON.parse(this.$.$mol_file.relative(`web.locale=${lang}.json`).text().toString());
@@ -6203,6 +7655,9 @@ var $;
         $mol_mem
     ], $mol_locale, "lang", null);
     __decorate([
+        $mol_mem
+    ], $mol_locale, "direction", null);
+    __decorate([
         $mol_mem_key
     ], $mol_locale, "source", null);
     __decorate([
@@ -6218,23 +7673,339 @@ var $;
 })($ || ($ = {}));
 
 ;
-	($.$mol_link_source) = class $mol_link_source extends ($.$mol_link) {
-		Icon(){
-			const obj = new this.$.$mol_icon_script_text();
-			return obj;
-		}
-		hint(){
-			return (this.$.$mol_locale.text("$mol_link_source_hint"));
-		}
-		sub(){
-			return [(this.Icon())];
-		}
-	};
-	($mol_mem(($.$mol_link_source.prototype), "Icon"));
+"use strict";
 
 
 ;
 "use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Marker on top of another component with tracking of its position.
+         */
+        class $mol_follower extends $.$mol_follower {
+            pos() {
+                const self_rect = this.view_rect();
+                const prev = $mol_wire_probe(() => this.pos());
+                const anchor_rect = this.Anchor()?.view_rect();
+                if (!anchor_rect)
+                    return null;
+                const size = this.$.$mol_window.size();
+                const offset = this.offset();
+                const align = this.align();
+                const width = self_rect?.width ?? 0;
+                const height = self_rect?.height ?? 0;
+                let left = Math.floor(+width * align[0]
+                    + anchor_rect.left
+                    + offset[0] * anchor_rect.width);
+                const base_left = (prev?.left ?? 0) - (self_rect?.left ?? 0);
+                left = Math.max(0, Math.min(left, size.width - width)) + base_left;
+                let top = Math.floor(+height * align[1]
+                    + anchor_rect.top
+                    + offset[1] * anchor_rect.height);
+                const base_top = (prev?.top ?? 0) - (self_rect?.top ?? 0);
+                top = Math.max(0, Math.min(top, size.height - height)) + base_top;
+                return { left, top };
+            }
+            locale() { return this.$.$mol_locale; }
+            transform() {
+                const pos = this.pos();
+                if (!pos)
+                    return 'scale(0)';
+                const { left, top } = pos;
+                return `translate( ${left}px, ${top}px )`;
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_follower.prototype, "pos", null);
+        __decorate([
+            $mol_mem
+        ], $mol_follower.prototype, "transform", null);
+        $$.$mol_follower = $mol_follower;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/follower/follower.view.css", "[mol_follower] {\n\tposition: absolute;\n\ttop: 0;\n\tleft: 0;\n\ttransition: none;\n}\n");
+})($ || ($ = {}));
+
+;
+	($.$mol_pop) = class $mol_pop extends ($.$mol_view) {
+		align(){
+			return "bottom_center";
+		}
+		bubble(){
+			return null;
+		}
+		Anchor(){
+			return null;
+		}
+		bubble_offset(){
+			return [0, 1];
+		}
+		bubble_align(){
+			return [0, 0];
+		}
+		anchor_visible(){
+			return false;
+		}
+		bubble_content(){
+			return [];
+		}
+		height_max(){
+			return 9999;
+		}
+		Bubble(){
+			const obj = new this.$.$mol_pop_bubble();
+			(obj.visible) = () => ((this.anchor_visible()));
+			(obj.content) = () => ((this.bubble_content()));
+			(obj.height_max) = () => ((this.height_max()));
+			return obj;
+		}
+		Follower(){
+			const obj = new this.$.$mol_follower();
+			(obj.offset) = () => ((this.bubble_offset()));
+			(obj.align) = () => ((this.bubble_align()));
+			(obj.Anchor) = () => ((this.Anchor()));
+			(obj.Sub) = () => ((this.Bubble()));
+			return obj;
+		}
+		showed(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		align_vert(){
+			return "";
+		}
+		align_hor(){
+			return "";
+		}
+		direction(){
+			return "ltr";
+		}
+		align_enriched(){
+			return (this.align());
+		}
+		prefer(){
+			return "vert";
+		}
+		auto(){
+			return [(this.bubble())];
+		}
+		sub(){
+			return [(this.Anchor())];
+		}
+		sub_visible(){
+			return [(this.Anchor()), (this.Follower())];
+		}
+	};
+	($mol_mem(($.$mol_pop.prototype), "Bubble"));
+	($mol_mem(($.$mol_pop.prototype), "Follower"));
+	($mol_mem(($.$mol_pop.prototype), "showed"));
+	($.$mol_pop_bubble) = class $mol_pop_bubble extends ($.$mol_view) {
+		content(){
+			return [];
+		}
+		height_max(){
+			return 9999;
+		}
+		visible(){
+			return false;
+		}
+		sub(){
+			return (this.content());
+		}
+		style(){
+			return {...(super.style()), "maxHeight": (this.height_max())};
+		}
+		attr(){
+			return {
+				...(super.attr()), 
+				"mol_pop_bubble_visible": (this.visible()), 
+				"tabindex": 0, 
+				"popover": "manual"
+			};
+		}
+	};
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    /**
+     * Z-index values for layers
+     * https://page.hyoo.ru/#!=xthcpx_wqmiba
+     */
+    $.$mol_layer = $mol_style_prop('mol_layer', [
+        'hover',
+        'focus',
+        'speck',
+        'float',
+        'popup',
+    ]);
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/layer/layer.css", ":root {\n\t--mol_layer_hover: 1;\n\t--mol_layer_focus: 2;\n\t--mol_layer_speck: 3;\n\t--mol_layer_float: 4;\n\t--mol_layer_popup: 5;\n}\n");
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * `Bubble` that can be shown anchored to `Anchor` element.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_pop_demo
+         */
+        class $mol_pop extends $.$mol_pop {
+            showed(next = false) {
+                this.focused();
+                return next;
+            }
+            anchor_visible() {
+                const rect = this.Anchor().view_rect();
+                if (!rect)
+                    return false;
+                const size = this.$.$mol_window.size();
+                return rect.top > 0 && rect.left > 0 && rect.bottom <= size.height && rect.right <= size.width;
+            }
+            sub_visible() {
+                return [
+                    this.Anchor(),
+                    ...this.showed() ? [this.Follower()] : [],
+                ];
+            }
+            height_max() {
+                const viewport = this.$.$mol_window.size();
+                const rect_bubble = this.view_rect();
+                const align = this.align_vert();
+                if (align === 'bottom')
+                    return (viewport.height - rect_bubble.bottom);
+                if (align === 'top')
+                    return rect_bubble.top;
+                return 0;
+            }
+            align() {
+                switch (this.prefer()) {
+                    case 'hor': return `${this.align_hor()}_${this.align_vert()}`;
+                    case 'vert': return `${this.align_vert()}_${this.align_hor()}`;
+                    default: return this.prefer();
+                }
+            }
+            align_vert() {
+                const rect_pop = this.view_rect();
+                if (!rect_pop)
+                    return 'suspense';
+                const viewport = this.$.$mol_window.size();
+                return rect_pop.top > viewport.height / 2 ? 'top' : 'bottom';
+            }
+            align_hor() {
+                const rect_pop = this.view_rect();
+                if (!rect_pop)
+                    return 'suspense';
+                const viewport = this.$.$mol_window.size();
+                return rect_pop.left > viewport.width / 2 ? 'left' : 'right';
+            }
+            direction() { return this.$.$mol_locale.direction(); }
+            align_enriched() {
+                const align = this.align();
+                const rtl = this.direction() === 'rtl';
+                const start = rtl ? 'right' : 'left';
+                const end = rtl ? 'left' : 'right';
+                return align.replace('start', start).replace('end', end);
+            }
+            bubble_offset() {
+                const tags = new Set(this.align_enriched().split('_'));
+                if (tags.has('suspense'))
+                    return [0, 0];
+                const hor = tags.has('right') ? 'right' : tags.has('left') ? 'left' : 'center';
+                const vert = tags.has('bottom') ? 'bottom' : tags.has('top') ? 'top' : 'center';
+                if ([...tags][0] === hor) {
+                    return [
+                        { left: 0, center: .5, right: 1 }[hor],
+                        { top: 1, center: .5, bottom: 0 }[vert],
+                    ];
+                }
+                else {
+                    return [
+                        { left: 1, center: .5, right: 0 }[hor],
+                        { top: 0, center: .5, bottom: 1 }[vert],
+                    ];
+                }
+            }
+            bubble_align() {
+                const tags = new Set(this.align_enriched().split('_'));
+                if (tags.has('suspense'))
+                    return [-.5, -.5];
+                const hor = tags.has('right') ? 'right' : tags.has('left') ? 'left' : 'center';
+                const vert = tags.has('bottom') ? 'bottom' : tags.has('top') ? 'top' : 'center';
+                return [
+                    { left: -1, center: -.5, right: 0, suspense: -.5 }[hor],
+                    { top: -1, center: -.5, bottom: 0, suspense: -.5 }[vert],
+                ];
+            }
+            bubble() {
+                if (!this.showed())
+                    return;
+                this.Bubble().dom_node().showPopover?.();
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "showed", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "anchor_visible", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "sub_visible", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "height_max", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "align", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "align_vert", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "align_hor", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "bubble_offset", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "bubble_align", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "bubble", null);
+        $$.$mol_pop = $mol_pop;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/pop/pop.view.css", "@keyframes mol_pop_show {\n\tfrom {\n\t\topacity: 0;\n\t}\n}\n\n[mol_pop] {\n\tposition: relative;\n\tdisplay: inline-flex;\n}\n\n[mol_pop_bubble] {\n\tborder: none;\n\tpadding: 0;\n\tmargin: 0;\n\tcolor: var(--mol_theme_text);\n\tbox-shadow: 0 0 1rem hsla(0,0%,0%,.5);\n\tborder-radius: var(--mol_gap_round);\n\tposition: fixed;\n\tz-index: var(--mol_layer_popup);\n\tbackground: var(--mol_theme_back);\n\t/* overflow: hidden;\n\toverflow-y: scroll;\n\toverflow-y: overlay; */\n\tword-break: normal;\n\twidth: max-content;\n\t/* height: max-content; */\n\tflex-direction: column;\n\tmax-width: 100vw;\n\tmax-height: 80vw;\n\tcontain: paint;\n\ttransition-property: opacity;\n\t/* Safari ios layer fix, https://t.me/mam_mol/170017 */\n\ttransform: translateZ(0);\n\tanimation: mol_pop_show .1s ease-in;\n}\n\n[mol_pop_bubble]:where(:not([mol_pop_bubble_visible])) {\n\tvisibility: hidden;\n}\n\n:where( [mol_pop_bubble] > * ) {\n\tbackground: var(--mol_theme_card);\n}\n\n[mol_pop_bubble][mol_scroll] {\n\tbackground: var(--mol_theme_back);\n}\n\n[mol_pop_bubble]:focus {\n\toutline: none;\n}\n");
+})($ || ($ = {}));
 
 ;
 	($.$mol_speck) = class $mol_speck extends ($.$mol_view) {
@@ -6254,31 +8025,12 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $.$mol_layer = $mol_style_prop('mol_layer', [
-        'hover',
-        'focus',
-        'speck',
-        'float',
-        'popup',
-    ]);
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_style_attach("mol/layer/layer.css", ":root {\n\t--mol_layer_hover: 1;\n\t--mol_layer_focus: 2;\n\t--mol_layer_speck: 3;\n\t--mol_layer_float: 4;\n\t--mol_layer_popup: 5;\n}\n");
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
     $mol_style_attach("mol/speck/speck.view.css", "[mol_speck] {\n\tfont-size: .75rem;\n\tborder-radius: 1rem;\n\tmargin: -0.5rem -0.2rem;\n\talign-self: flex-start;\n\tmin-height: 1em;\n\tmin-width: .75rem;\n\tvertical-align: sub;\n\tpadding: 0 .2rem;\n\tposition: absolute;\n\tz-index: var(--mol_layer_speck);\n\ttext-align: center;\n\tline-height: .9;\n\tdisplay: inline-block;\n\twhite-space: nowrap;\n\ttext-overflow: ellipsis;\n\tuser-select: none;\n\tbox-shadow: 0 0 3px rgba(0,0,0,.5);\n}\n");
 })($ || ($ = {}));
 
 ;
 "use strict";
+
 
 ;
 	($.$mol_button) = class $mol_button extends ($.$mol_view) {
@@ -6369,6 +8121,10 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /**
+    * Key names code for hotkey
+    * @see [mol_hotkey](../../hotkey/hotkey.view.ts)
+    */
     let $mol_keyboard_code;
     (function ($mol_keyboard_code) {
         $mol_keyboard_code[$mol_keyboard_code["backspace"] = 8] = "backspace";
@@ -6477,12 +8233,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Simple button.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_button_demo
+         */
         class $mol_button extends $.$mol_button {
             disabled() {
                 return !this.enabled();
@@ -6498,6 +8259,7 @@ var $;
                     this.status([null]);
                 }
                 catch (error) {
+                    // Calling actions from catch section, if throwing promise breaks idempotency
                     Promise.resolve().then(() => this.status([error]));
                     $mol_fail_hidden(error);
                 }
@@ -6567,6 +8329,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 	($.$mol_button_minor) = class $mol_button_minor extends ($.$mol_button_typed) {};
 
@@ -6580,6 +8343,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 	($.$mol_check) = class $mol_check extends ($.$mol_button_minor) {
@@ -6627,8 +8391,40 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    class $mol_dom_transfer extends $mol_object {
+        native;
+        static wrap(native) {
+            return new this(native);
+        }
+        constructor(native) {
+            super();
+            this.native = native;
+        }
+        get(type) {
+            return this.native.getData(type);
+        }
+        files() {
+            return $mol_wire_sync(this.native.files);
+        }
+    }
+    __decorate([
+        $mol_action
+    ], $mol_dom_transfer.prototype, "files", null);
+    __decorate([
+        $mol_action
+    ], $mol_dom_transfer, "wrap", null);
+    $.$mol_dom_transfer = $mol_dom_transfer;
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
     class $mol_dom_event extends $mol_object {
         native;
+        static wrap(event) {
+            return new this(event);
+        }
         constructor(native) {
             super();
             this.native = native;
@@ -6638,13 +8434,19 @@ var $;
                 this.native.preventDefault();
             return this.native.defaultPrevented;
         }
-        static wrap(event) {
-            return new this.$.$mol_dom_event(event);
+        transfer() {
+            const transfer = this.native instanceof ClipboardEvent ? this.native.clipboardData
+                : this.native instanceof DragEvent ? this.native.dataTransfer
+                    : null;
+            return transfer && $mol_dom_transfer.wrap(transfer);
         }
     }
     __decorate([
         $mol_action
     ], $mol_dom_event.prototype, "prevented", null);
+    __decorate([
+        $mol_action
+    ], $mol_dom_event.prototype, "transfer", null);
     __decorate([
         $mol_action
     ], $mol_dom_event, "wrap", null);
@@ -6655,11 +8457,12 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("mol/check/check.css", "[mol_check] {\n\tflex: 0 0 auto;\n\tjustify-content: flex-start;\n\talign-content: center;\n\t/* align-items: flex-start; */\n\tborder: none;\n\tfont-weight: inherit;\n\tbox-shadow: none;\n\ttext-align: left;\n\tdisplay: inline-flex;\n\tflex-wrap: nowrap;\n}\n\n[mol_check_title] {\n\tflex-shrink: 1;\n}\n");
+    $mol_style_attach("mol/check/check.css", "[mol_check] {\n\tflex: 0 0 auto;\n\tjustify-content: flex-start;\n\talign-content: center;\n\t/* align-items: flex-start; */\n\tborder: none;\n\tfont-weight: inherit;\n\tbox-shadow: none;\n\ttext-align: start;\n\tdisplay: inline-flex;\n\tflex-wrap: nowrap;\n}\n\n[mol_check_title] {\n\tflex-shrink: 1;\n}\n");
 })($ || ($ = {}));
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -6667,6 +8470,10 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Checkbox UI component. See Variants for more concrete implementations.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_check_box_demo
+         */
         class $mol_check extends $.$mol_check {
             click(next) {
                 const event = next ? $mol_dom_event.wrap(next) : null;
@@ -6693,143 +8500,50 @@ var $;
 })($ || ($ = {}));
 
 ;
-	($.$mol_check_icon) = class $mol_check_icon extends ($.$mol_check) {};
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_style_attach("mol/check/icon/icon.view.css", "[mol_check_icon]:where([mol_check_checked]) {\n\tcolor: var(--mol_theme_current);\n}\n");
-})($ || ($ = {}));
-
-;
-"use strict";
-
-;
-	($.$mol_icon_brightness_4) = class $mol_icon_brightness_4 extends ($.$mol_icon) {
-		path(){
-			return "M12,18C11.11,18 10.26,17.8 9.5,17.45C11.56,16.5 13,14.42 13,12C13,9.58 11.56,7.5 9.5,6.55C10.26,6.2 11.11,6 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69Z";
-		}
-	};
-
-
-;
-"use strict";
-
-;
-	($.$mol_lights_toggle) = class $mol_lights_toggle extends ($.$mol_check_icon) {
-		Lights_icon(){
-			const obj = new this.$.$mol_icon_brightness_4();
-			return obj;
-		}
-		lights(next){
+	($.$mol_pick) = class $mol_pick extends ($.$mol_pop) {
+		keydown(next){
 			if(next !== undefined) return next;
-			return false;
+			return null;
 		}
-		Icon(){
-			return (this.Lights_icon());
-		}
-		hint(){
-			return (this.$.$mol_locale.text("$mol_lights_toggle_hint"));
-		}
-		checked(next){
-			return (this.lights(next));
-		}
-	};
-	($mol_mem(($.$mol_lights_toggle.prototype), "Lights_icon"));
-	($mol_mem(($.$mol_lights_toggle.prototype), "lights"));
-
-
-;
-"use strict";
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $mol_lights_toggle extends $.$mol_lights_toggle {
-            lights(next) {
-                return this.$.$mol_lights(next);
-            }
-        }
-        $$.$mol_lights_toggle = $mol_lights_toggle;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$mol_list) = class $mol_list extends ($.$mol_view) {
-		gap_before(){
-			return 0;
-		}
-		Gap_before(){
-			const obj = new this.$.$mol_view();
-			(obj.style) = () => ({"paddingTop": (this.gap_before())});
-			return obj;
-		}
-		Empty(){
-			const obj = new this.$.$mol_view();
-			return obj;
-		}
-		gap_after(){
-			return 0;
-		}
-		Gap_after(){
-			const obj = new this.$.$mol_view();
-			(obj.style) = () => ({"paddingTop": (this.gap_after())});
-			return obj;
-		}
-		rows(){
-			return [
-				(this.Gap_before()), 
-				(this.Empty()), 
-				(this.Gap_after())
-			];
-		}
-		render_visible_only(){
+		trigger_enabled(){
 			return true;
 		}
-		render_over(){
-			return 0.1;
-		}
-		sub(){
-			return (this.rows());
-		}
-		item_height_min(id){
-			return 1;
-		}
-		item_width_min(id){
-			return 1;
-		}
-		view_window_shift(next){
+		clicks(next){
 			if(next !== undefined) return next;
-			return 0;
+			return null;
 		}
-		view_window(){
-			return [0, 0];
+		trigger_content(){
+			return [(this.title())];
+		}
+		hint(){
+			return "";
+		}
+		Trigger(){
+			const obj = new this.$.$mol_check();
+			(obj.minimal_width) = () => (40);
+			(obj.minimal_height) = () => (40);
+			(obj.enabled) = () => ((this.trigger_enabled()));
+			(obj.checked) = (next) => ((this.showed(next)));
+			(obj.clicks) = (next) => ((this.clicks(next)));
+			(obj.sub) = () => ((this.trigger_content()));
+			(obj.hint) = () => ((this.hint()));
+			return obj;
+		}
+		event(){
+			return {...(super.event()), "keydown": (next) => (this.keydown(next))};
+		}
+		Anchor(){
+			return (this.Trigger());
 		}
 	};
-	($mol_mem(($.$mol_list.prototype), "Gap_before"));
-	($mol_mem(($.$mol_list.prototype), "Empty"));
-	($mol_mem(($.$mol_list.prototype), "Gap_after"));
-	($mol_mem(($.$mol_list.prototype), "view_window_shift"));
+	($mol_mem(($.$mol_pick.prototype), "keydown"));
+	($mol_mem(($.$mol_pick.prototype), "clicks"));
+	($mol_mem(($.$mol_pick.prototype), "Trigger"));
 
 
 ;
 "use strict";
-var $;
-(function ($) {
-    let cache = null;
-    function $mol_support_css_overflow_anchor() {
-        return cache ?? (cache = this.$mol_dom_context.CSS?.supports('overflow-anchor:auto') ?? false);
-    }
-    $.$mol_support_css_overflow_anchor = $mol_support_css_overflow_anchor;
-})($ || ($ = {}));
 
-;
-"use strict";
 
 ;
 "use strict";
@@ -6837,172 +8551,26 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
-        class $mol_list extends $.$mol_list {
-            sub() {
-                const rows = this.rows();
-                const next = (rows.length === 0) ? [this.Empty()] : rows;
-                const prev = $mol_mem_cached(() => this.sub());
-                const [start, end] = $mol_mem_cached(() => this.view_window()) ?? [0, 0];
-                if (prev && $mol_mem_cached(() => prev[start] !== next[start])) {
-                    const index = $mol_mem_cached(() => next.indexOf(prev[start])) ?? -1;
-                    if (index >= 0)
-                        this.view_window_shift(index - start);
-                }
-                return next;
-            }
-            render_visible_only() {
-                return this.$.$mol_support_css_overflow_anchor();
-            }
-            view_window(next) {
-                const kids = this.sub();
-                if (kids.length < 3)
-                    return [0, kids.length];
-                if (this.$.$mol_print.active())
-                    return [0, kids.length];
-                const rect = this.view_rect();
-                if (next)
-                    return next;
-                let [min, max] = $mol_mem_cached(() => this.view_window()) ?? [0, 0];
-                const shift = this.view_window_shift();
-                this.view_window_shift(0);
-                min += shift;
-                max += shift;
-                let max2 = max = Math.min(max, kids.length);
-                let min2 = min = Math.max(0, Math.min(min, max - 1));
-                const anchoring = this.render_visible_only();
-                const window_height = this.$.$mol_window.size().height + 40;
-                const over = Math.ceil(window_height * this.render_over());
-                const limit_top = -over;
-                const limit_bottom = window_height + over;
-                const gap_before = $mol_mem_cached(() => this.gap_before()) ?? 0;
-                const gap_after = $mol_mem_cached(() => this.gap_after()) ?? 0;
-                let top = Math.ceil(rect?.top ?? 0) + gap_before;
-                let bottom = Math.ceil(rect?.bottom ?? 0) - gap_after;
-                if (top <= limit_top && bottom >= limit_bottom) {
-                    return [min2, max2];
-                }
-                if (anchoring && ((bottom < limit_top) || (top > limit_bottom))) {
-                    min = 0;
-                    top = Math.ceil(rect?.top ?? 0);
-                    while (min < (kids.length - 1)) {
-                        const height = this.item_height_min(min);
-                        if (top + height >= limit_top)
-                            break;
-                        top += height;
-                        ++min;
-                    }
-                    min2 = min;
-                    max2 = max = min;
-                    bottom = top;
-                }
-                let top2 = top;
-                let bottom2 = bottom;
-                if (anchoring && (top < limit_top) && (bottom < limit_bottom) && (max < kids.length)) {
-                    min2 = max;
-                    top2 = bottom;
-                }
-                if ((bottom > limit_bottom) && (top > limit_top) && (min > 0)) {
-                    max2 = min;
-                    bottom2 = top;
-                }
-                while (anchoring && ((top2 > limit_top) && (min2 > 0))) {
-                    --min2;
-                    top2 -= this.item_height_min(min2);
-                }
-                while (bottom2 < limit_bottom && max2 < kids.length) {
-                    bottom2 += this.item_height_min(max2);
-                    ++max2;
-                }
-                return [min2, max2];
-            }
-            item_height_min(index) {
-                try {
-                    return this.sub()[index]?.minimal_height() ?? 0;
-                }
-                catch (error) {
-                    $mol_fail_log(error);
-                    return 0;
-                }
-            }
-            row_width_min(index) {
-                try {
-                    return this.sub()[index]?.minimal_width() ?? 0;
-                }
-                catch (error) {
-                    $mol_fail_log(error);
-                    return 0;
-                }
-            }
-            gap_before() {
-                let gap = 0;
-                const skipped = this.view_window()[0];
-                for (let i = 0; i < skipped; ++i)
-                    gap += this.item_height_min(i);
-                return gap;
-            }
-            gap_after() {
-                let gap = 0;
-                const from = this.view_window()[1];
-                const to = this.sub().length;
-                for (let i = from; i < to; ++i)
-                    gap += this.item_height_min(i);
-                return gap;
-            }
-            sub_visible() {
-                return [
-                    ...this.gap_before() ? [this.Gap_before()] : [],
-                    ...this.sub().slice(...this.view_window()),
-                    ...this.gap_after() ? [this.Gap_after()] : [],
-                ];
-            }
-            minimal_height() {
-                let height = 0;
-                const len = this.sub().length;
-                for (let i = 0; i < len; ++i)
-                    height += this.item_height_min(i);
-                return height;
-            }
-            minimal_width() {
-                let width = 0;
-                const len = this.sub().length;
-                for (let i = 0; i < len; ++i)
-                    width = Math.max(width, this.item_width_min(i));
-                return width;
-            }
-            force_render(path) {
-                const kids = this.rows();
-                const index = kids.findIndex(item => path.has(item));
-                if (index >= 0) {
-                    const win = this.view_window();
-                    if (index < win[0] || index >= win[1]) {
-                        this.view_window([this.render_visible_only() ? index : 0, index + 1]);
-                    }
-                    kids[index].force_render(path);
+        /**
+         * Pop-up display and hide by mouse click, also hide by unfocus.
+         * Based on [mol_pop](https://mol.hyoo.ru/#!section=demos/demo=mol_pop_demo) component.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_pick_demo
+         */
+        class $mol_pick extends $.$mol_pick {
+            keydown(event) {
+                if (!this.trigger_enabled())
+                    return;
+                if (event.defaultPrevented)
+                    return;
+                if (event.keyCode === $mol_keyboard_code.escape) {
+                    if (!this.showed())
+                        return;
+                    event.preventDefault();
+                    this.showed(false);
                 }
             }
         }
-        __decorate([
-            $mol_mem
-        ], $mol_list.prototype, "sub", null);
-        __decorate([
-            $mol_mem
-        ], $mol_list.prototype, "view_window", null);
-        __decorate([
-            $mol_mem
-        ], $mol_list.prototype, "gap_before", null);
-        __decorate([
-            $mol_mem
-        ], $mol_list.prototype, "gap_after", null);
-        __decorate([
-            $mol_mem
-        ], $mol_list.prototype, "sub_visible", null);
-        __decorate([
-            $mol_mem
-        ], $mol_list.prototype, "minimal_height", null);
-        __decorate([
-            $mol_mem
-        ], $mol_list.prototype, "minimal_width", null);
-        $$.$mol_list = $mol_list;
+        $$.$mol_pick = $mol_pick;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
 
@@ -7010,7 +8578,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("mol/list/list.view.css", "[mol_list] {\n\twill-change: contents;\n\tdisplay: flex;\n\tflex-direction: column;\n\tflex-shrink: 0;\n\tmax-width: 100%;\n\t/* display: flex;\n\talign-items: stretch;\n\talign-content: stretch; */\n\ttransition: none;\n\tmin-height: 1.5rem;\n\t/* will-change: contents; */\n}\n\n[mol_list_gap_before] ,\n[mol_list_gap_after] {\n\tdisplay: block !important;\n\tflex: none;\n\ttransition: none;\n\toverflow-anchor: none;\n}\n");
+    $mol_style_attach("mol/pick/pick.view.css", "[mol_pick_trigger] {\n\talign-items: center;\n\tflex-grow: 1;\n}\n");
 })($ || ($ = {}));
 
 ;
@@ -7035,6 +8603,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -7092,20 +8661,6 @@ var $;
 })($ || ($ = {}));
 
 ;
-	($.$mol_stack) = class $mol_stack extends ($.$mol_view) {};
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_style_attach("mol/stack/stack.view.css", "[mol_stack] {\n\tdisplay: grid;\n\t/* width: max-content; */\n\t/* height: max-content; */\n\talign-items: flex-start;\n\tjustify-items: flex-start;\n}\n\n[mol_stack] > * {\n\tgrid-area: 1/1;\n}\n");
-})($ || ($ = {}));
-
-;
-"use strict";
-
-;
 	($.$mol_dimmer) = class $mol_dimmer extends ($.$mol_paragraph) {
 		parts(){
 			return [];
@@ -7154,8 +8709,10 @@ var $;
 var $;
 (function ($) {
     let x = /x/[Symbol.matchAll];
+    /** Type safe reguar expression builder */
     class $mol_regexp extends RegExp {
         groups;
+        /** Prefer to use $mol_regexp.from */
         constructor(source, flags = 'gsu', groups = []) {
             super(source, flags);
             this.groups = groups;
@@ -7175,12 +8732,14 @@ var $;
                 this.lastIndex = index;
             }
         }
+        /** Parses input and returns found capture groups or null */
         [Symbol.match](str) {
             const res = [...this[Symbol.matchAll](str)].filter(r => r.groups).map(r => r[0]);
             if (!res.length)
                 return null;
             return res;
         }
+        /** Splits string by regexp edges */
         [Symbol.split](str) {
             const res = [];
             let token_last = null;
@@ -7235,12 +8794,14 @@ var $;
         get native() {
             return new RegExp(this.source, this.flags);
         }
+        /** Makes regexp that greedy repeats this pattern with delimiter */
         static separated(chunk, sep) {
             return $mol_regexp.from([
                 $mol_regexp.repeat_greedy([[chunk], sep], 0),
                 chunk,
             ]);
         }
+        /** Makes regexp that non-greedy repeats this pattern from min to max count */
         static repeat(source, min = 0, max = Number.POSITIVE_INFINITY) {
             const regexp = $mol_regexp.from(source);
             const upper = Number.isFinite(max) ? max : '';
@@ -7256,6 +8817,7 @@ var $;
             };
             return regexp2;
         }
+        /** Makes regexp that greedy repeats this pattern from min to max count */
         static repeat_greedy(source, min = 0, max = Number.POSITIVE_INFINITY) {
             const regexp = $mol_regexp.from(source);
             const upper = Number.isFinite(max) ? max : '';
@@ -7271,6 +8833,7 @@ var $;
             };
             return regexp2;
         }
+        /** Makes regexp that match any of options */
         static vary(sources, flags = 'gsu') {
             const groups = [];
             const chunks = sources.map(source => {
@@ -7280,17 +8843,21 @@ var $;
             });
             return new $mol_regexp(`(?:${chunks.join('|')})`, flags, groups);
         }
+        /** Makes regexp that allow absent of this pattern */
         static optional(source) {
             return $mol_regexp.repeat_greedy(source, 0, 1);
         }
+        /** Makes regexp that look ahead for pattern */
         static force_after(source) {
             const regexp = $mol_regexp.from(source);
             return new $mol_regexp(`(?=${regexp.source})`, regexp.flags, regexp.groups);
         }
+        /** Makes regexp that look ahead for pattern */
         static forbid_after(source) {
             const regexp = $mol_regexp.from(source);
             return new $mol_regexp(`(?!${regexp.source})`, regexp.flags, regexp.groups);
         }
+        /** Converts some js values to regexp */
         static from(source, { ignoreCase, multiline } = {
             ignoreCase: false,
             multiline: false,
@@ -7391,9 +8958,11 @@ var $;
                 return regexp;
             }
         }
+        /** Makes regexp which includes only unicode category */
         static unicode_only(...category) {
             return new $mol_regexp(`\\p{${category.join('=')}}`);
         }
+        /** Makes regexp which excludes unicode category */
         static unicode_except(...category) {
             return new $mol_regexp(`\\P{${category.join('=')}}`);
         }
@@ -7434,12 +9003,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Output text with dimmed mismatched substrings.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_dimmer_demo
+         */
         class $mol_dimmer extends $.$mol_dimmer {
             parts() {
                 const needle = this.needle();
@@ -7486,6 +9060,2111 @@ var $;
 })($ || ($ = {}));
 
 ;
+	($.$mol_nav) = class $mol_nav extends ($.$mol_plugin) {
+		event_key(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		cycle(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		mod_ctrl(){
+			return false;
+		}
+		mod_shift(){
+			return false;
+		}
+		mod_alt(){
+			return false;
+		}
+		keys_x(next){
+			if(next !== undefined) return next;
+			return [];
+		}
+		keys_y(next){
+			if(next !== undefined) return next;
+			return [];
+		}
+		current_x(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		current_y(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event_up(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event_down(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event_left(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event_right(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event(){
+			return {...(super.event()), "keydown": (next) => (this.event_key(next))};
+		}
+	};
+	($mol_mem(($.$mol_nav.prototype), "event_key"));
+	($mol_mem(($.$mol_nav.prototype), "cycle"));
+	($mol_mem(($.$mol_nav.prototype), "keys_x"));
+	($mol_mem(($.$mol_nav.prototype), "keys_y"));
+	($mol_mem(($.$mol_nav.prototype), "current_x"));
+	($mol_mem(($.$mol_nav.prototype), "current_y"));
+	($mol_mem(($.$mol_nav.prototype), "event_up"));
+	($mol_mem(($.$mol_nav.prototype), "event_down"));
+	($mol_mem(($.$mol_nav.prototype), "event_left"));
+	($mol_mem(($.$mol_nav.prototype), "event_right"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Plugin which can navigate in list of items
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_nav_demo
+         */
+        class $mol_nav extends $.$mol_nav {
+            event_key(event) {
+                if (!event)
+                    return event;
+                if (event.defaultPrevented)
+                    return;
+                if (this.mod_ctrl() && !event.ctrlKey)
+                    return;
+                if (this.mod_shift() && !event.shiftKey)
+                    return;
+                if (this.mod_alt() && !event.altKey)
+                    return;
+                switch (event.keyCode) {
+                    case $mol_keyboard_code.up: return this.event_up(event);
+                    case $mol_keyboard_code.down: return this.event_down(event);
+                    case $mol_keyboard_code.left: return this.event_left(event);
+                    case $mol_keyboard_code.right: return this.event_right(event);
+                    case $mol_keyboard_code.pageUp: return this.event_up(event);
+                    case $mol_keyboard_code.pageDown: return this.event_down(event);
+                }
+            }
+            event_up(event) {
+                if (!event)
+                    return event;
+                const keys = this.keys_y();
+                if (keys.length < 1)
+                    return;
+                const index_y = this.index_y();
+                const index_old = index_y === null ? 0 : index_y;
+                const index_new = (index_old + keys.length - 1) % keys.length;
+                event.preventDefault();
+                if (index_old === 0 && !this.cycle())
+                    return;
+                this.current_y(this.keys_y()[index_new]);
+            }
+            event_down(event) {
+                if (!event)
+                    return event;
+                const keys = this.keys_y();
+                if (keys.length < 1)
+                    return;
+                const index_y = this.index_y();
+                const index_old = index_y === null ? keys.length - 1 : index_y;
+                const index_new = (index_old + 1) % keys.length;
+                event.preventDefault();
+                if (index_new === 0 && !this.cycle())
+                    return;
+                this.current_y(this.keys_y()[index_new]);
+            }
+            event_left(event) {
+                if (!event)
+                    return event;
+                const keys = this.keys_x();
+                if (keys.length < 1)
+                    return;
+                const index_x = this.index_x();
+                const index_old = index_x === null ? 0 : index_x;
+                const index_new = (index_old + keys.length - 1) % keys.length;
+                event.preventDefault();
+                if (index_old === 0 && !this.cycle())
+                    return;
+                this.current_x(this.keys_x()[index_new]);
+            }
+            event_right(event) {
+                if (!event)
+                    return event;
+                const keys = this.keys_x();
+                if (keys.length < 1)
+                    return;
+                const index_x = this.index_x();
+                const index_old = index_x === null ? keys.length - 1 : index_x;
+                const index_new = (index_old + 1) % keys.length;
+                event.preventDefault();
+                if (index_new === 0 && !this.cycle())
+                    return;
+                this.current_x(this.keys_x()[index_new]);
+            }
+            index_y() {
+                let index = this.keys_y().indexOf(this.current_y());
+                if (index < 0)
+                    return null;
+                return index;
+            }
+            index_x() {
+                let index = this.keys_x().indexOf(this.current_x());
+                if (index < 0)
+                    return null;
+                return index;
+            }
+        }
+        $$.$mol_nav = $mol_nav;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$mol_list) = class $mol_list extends ($.$mol_view) {
+		gap_before(){
+			return 0;
+		}
+		Gap_before(){
+			const obj = new this.$.$mol_view();
+			(obj.style) = () => ({"paddingTop": (this.gap_before())});
+			return obj;
+		}
+		Empty(){
+			const obj = new this.$.$mol_view();
+			return obj;
+		}
+		gap_after(){
+			return 0;
+		}
+		Gap_after(){
+			const obj = new this.$.$mol_view();
+			(obj.style) = () => ({"paddingTop": (this.gap_after())});
+			return obj;
+		}
+		rows(){
+			return [
+				(this.Gap_before()), 
+				(this.Empty()), 
+				(this.Gap_after())
+			];
+		}
+		render_visible_only(){
+			return true;
+		}
+		render_over(){
+			return 0.1;
+		}
+		sub(){
+			return (this.rows());
+		}
+		item_height_min(id){
+			return 1;
+		}
+		item_width_min(id){
+			return 1;
+		}
+		view_window_shift(next){
+			if(next !== undefined) return next;
+			return 0;
+		}
+		view_window(){
+			return [0, 0];
+		}
+	};
+	($mol_mem(($.$mol_list.prototype), "Gap_before"));
+	($mol_mem(($.$mol_list.prototype), "Empty"));
+	($mol_mem(($.$mol_list.prototype), "Gap_after"));
+	($mol_mem(($.$mol_list.prototype), "view_window_shift"));
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    let cache = null;
+    function $mol_support_css_overflow_anchor() {
+        return cache ?? (cache = this.$mol_dom_context.CSS?.supports('overflow-anchor:auto') ?? false);
+    }
+    $.$mol_support_css_overflow_anchor = $mol_support_css_overflow_anchor;
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * The list of rows with lazy/virtual rendering support based on `minimal_height` of rows.
+         * `mol_list` should contain only components that inherits `mol_view`. You should not place raw strings or numbers in list.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_list_demo
+         */
+        class $mol_list extends $.$mol_list {
+            sub() {
+                const rows = this.rows();
+                const next = (rows.length === 0) ? [this.Empty()] : rows;
+                const prev = $mol_mem_cached(() => this.sub());
+                const [start, end] = $mol_mem_cached(() => this.view_window()) ?? [0, 0];
+                if (prev && $mol_mem_cached(() => prev[start] !== next[start])) {
+                    const index = $mol_mem_cached(() => next.indexOf(prev[start])) ?? -1;
+                    if (index >= 0)
+                        this.view_window_shift(index - start);
+                }
+                return next;
+            }
+            render_visible_only() {
+                return this.$.$mol_support_css_overflow_anchor();
+            }
+            _view_window_last = [0, 0];
+            view_window(next) {
+                const kids = this.sub();
+                if (kids.length < 3)
+                    return [0, kids.length];
+                if (this.$.$mol_print.active())
+                    return [0, kids.length];
+                const rect = this.view_rect();
+                if (next)
+                    return next;
+                let [min, max] = $mol_mem_cached(() => this.view_window()) ?? this._view_window_last;
+                const shift = this.view_window_shift();
+                this.view_window_shift(0);
+                min += shift;
+                max += shift;
+                let max2 = max = Math.min(max, kids.length);
+                let min2 = min = Math.max(0, Math.min(min, max - 1));
+                const anchoring = this.render_visible_only();
+                const window_height = this.$.$mol_window.size().height + 40;
+                const over = Math.ceil(window_height * this.render_over());
+                const limit_top = -over;
+                const limit_bottom = window_height + over;
+                const gap_before = $mol_mem_cached(() => this.gap_before()) ?? 0;
+                const gap_after = $mol_mem_cached(() => this.gap_after()) ?? 0;
+                let top = Math.ceil(rect?.top ?? 0) + gap_before;
+                let bottom = Math.ceil(rect?.bottom ?? 0) - gap_after;
+                // change nothing when already covers all limits
+                if (top <= limit_top && bottom >= limit_bottom) {
+                    return [min2, max2];
+                }
+                // jumps when fully over limits
+                if (anchoring && ((bottom < limit_top) || (top > limit_bottom))) {
+                    min = 0;
+                    top = Math.ceil(rect?.top ?? 0);
+                    while (min < (kids.length - 1)) {
+                        const height = this.item_height_min(min);
+                        if (top + height >= limit_top)
+                            break;
+                        top += height;
+                        ++min;
+                    }
+                    min2 = min;
+                    max2 = max = min;
+                    bottom = top;
+                }
+                let top2 = top;
+                let bottom2 = bottom;
+                // force recalc min when overlapse top limit
+                if (anchoring && (top < limit_top) && (bottom < limit_bottom) && (max < kids.length)) {
+                    min2 = max;
+                    top2 = bottom;
+                }
+                // force recalc max when overlapse bottom limit
+                if ((bottom > limit_bottom) && (top > limit_top) && (min > 0)) {
+                    max2 = min;
+                    bottom2 = top;
+                }
+                // extend min to cover top limit
+                while (anchoring && ((top2 > limit_top) && (min2 > 0))) {
+                    --min2;
+                    top2 -= this.item_height_min(min2);
+                }
+                // extend max to cover bottom limit
+                while (bottom2 < limit_bottom && max2 < kids.length) {
+                    bottom2 += this.item_height_min(max2);
+                    ++max2;
+                }
+                return [min2, max2];
+            }
+            item_height_min(index) {
+                try {
+                    return this.sub()[index]?.minimal_height() ?? 0;
+                }
+                catch (error) {
+                    $mol_fail_log(error);
+                    return 0;
+                }
+            }
+            row_width_min(index) {
+                try {
+                    return this.sub()[index]?.minimal_width() ?? 0;
+                }
+                catch (error) {
+                    $mol_fail_log(error);
+                    return 0;
+                }
+            }
+            gap_before() {
+                let gap = 0;
+                const skipped = this.view_window()[0];
+                for (let i = 0; i < skipped; ++i)
+                    gap += this.item_height_min(i);
+                return gap;
+            }
+            gap_after() {
+                let gap = 0;
+                const from = this.view_window()[1];
+                const to = this.sub().length;
+                for (let i = from; i < to; ++i)
+                    gap += this.item_height_min(i);
+                return gap;
+            }
+            sub_visible() {
+                return [
+                    ...this.gap_before() ? [this.Gap_before()] : [],
+                    ...this.sub().slice(...this._view_window_last = this.view_window()),
+                    ...this.gap_after() ? [this.Gap_after()] : [],
+                ];
+            }
+            minimal_height() {
+                let height = 0;
+                const len = this.sub().length;
+                for (let i = 0; i < len; ++i)
+                    height += this.item_height_min(i);
+                return height;
+            }
+            minimal_width() {
+                let width = 0;
+                const len = this.sub().length;
+                for (let i = 0; i < len; ++i)
+                    width = Math.max(width, this.item_width_min(i));
+                return width;
+            }
+            force_render(path) {
+                const kids = this.rows();
+                const index = kids.findIndex(item => path.has(item));
+                if (index >= 0) {
+                    const win = this.view_window();
+                    if (index < win[0] || index >= win[1]) {
+                        this.view_window([this.render_visible_only() ? index : 0, index + 1]);
+                    }
+                    kids[index].force_render(path);
+                }
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_list.prototype, "sub", null);
+        __decorate([
+            $mol_mem
+        ], $mol_list.prototype, "view_window", null);
+        __decorate([
+            $mol_mem
+        ], $mol_list.prototype, "gap_before", null);
+        __decorate([
+            $mol_mem
+        ], $mol_list.prototype, "gap_after", null);
+        __decorate([
+            $mol_mem
+        ], $mol_list.prototype, "sub_visible", null);
+        __decorate([
+            $mol_mem
+        ], $mol_list.prototype, "minimal_height", null);
+        __decorate([
+            $mol_mem
+        ], $mol_list.prototype, "minimal_width", null);
+        $$.$mol_list = $mol_list;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/list/list.view.css", "[mol_list] {\n\twill-change: contents;\n\tdisplay: flex;\n\tflex-direction: column;\n\tflex-shrink: 0;\n\tmax-width: 100%;\n\t/* display: flex;\n\talign-items: stretch;\n\talign-content: stretch; */\n\ttransition: none;\n\t/* will-change: contents; */\n}\n\n[mol_list]:where([mol_view_error]) {\n\tmin-height: 1.5rem;\n}\n\n[mol_list_gap_before] ,\n[mol_list_gap_after] {\n\tdisplay: block !important;\n\tflex: none;\n\ttransition: none;\n\toverflow-anchor: none;\n}\n");
+})($ || ($ = {}));
+
+;
+	($.$mol_hotkey2) = class $mol_hotkey2 extends ($.$mol_plugin) {
+		keydown(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event(){
+			return {...(super.event()), "keydown": (next) => (this.keydown(next))};
+		}
+		action(){
+			return {};
+		}
+	};
+	($mol_mem(($.$mol_hotkey2.prototype), "keydown"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Plugin which adds handlers for keyboard keys.
+         * @see [mol_keyboard_code](../keyboard/code/code.ts)
+         */
+        class $mol_hotkey2 extends $.$mol_hotkey2 {
+            keydown(event) {
+                if (!event)
+                    return;
+                if (event.defaultPrevented)
+                    return;
+                const key = [...new Set([
+                        ...(event.ctrlKey || event.metaKey) ? ['ctrl'] : [],
+                        ...event.altKey ? ['alt'] : [],
+                        ...event.shiftKey ? ['shift'] : [],
+                        $mol_keyboard_code[event.keyCode] ?? '?',
+                    ])].join('_');
+                this.action()[key]?.(event);
+            }
+        }
+        $$.$mol_hotkey2 = $mol_hotkey2;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$mol_hotkey) = class $mol_hotkey extends ($.$mol_hotkey2) {
+		key(){
+			return {};
+		}
+		mod_ctrl(){
+			return false;
+		}
+		mod_alt(){
+			return false;
+		}
+		mod_shift(){
+			return false;
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Plugin which adds handlers for keyboard keys.
+         * @deprecated Use $mol_hotkey2
+         * @see [mol_keyboard_code](../keyboard/code/code.ts)
+         */
+        class $mol_hotkey extends $.$mol_hotkey {
+            action() {
+                const prefix = [...new Set([
+                        ...this.mod_ctrl() ? ['ctrl_'] : [],
+                        ...this.mod_alt() ? ['alt_'] : [],
+                        ...this.mod_shift() ? ['shift_'] : [],
+                    ])].join('');
+                return Object.fromEntries(Object.entries(this.key())
+                    .map(([key, val]) => [prefix + key, val]));
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_hotkey.prototype, "action", null);
+        $$.$mol_hotkey = $mol_hotkey;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$mol_string) = class $mol_string extends ($.$mol_view) {
+		selection_watcher(){
+			return null;
+		}
+		error_report(){
+			return null;
+		}
+		disabled(){
+			return false;
+		}
+		value(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		value_changed(next){
+			return (this.value(next));
+		}
+		hint(){
+			return "";
+		}
+		hint_visible(){
+			return (this.hint());
+		}
+		spellcheck(){
+			return true;
+		}
+		autocomplete_native(){
+			return "";
+		}
+		selection_end(){
+			return 0;
+		}
+		selection_start(){
+			return 0;
+		}
+		keyboard(){
+			return "text";
+		}
+		enter(){
+			return "go";
+		}
+		length_max(){
+			return +Infinity;
+		}
+		type(next){
+			if(next !== undefined) return next;
+			return "text";
+		}
+		event_change(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		submit_with_ctrl(){
+			return false;
+		}
+		submit(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		Submit(){
+			const obj = new this.$.$mol_hotkey();
+			(obj.mod_ctrl) = () => ((this.submit_with_ctrl()));
+			(obj.key) = () => ({"enter": (next) => (this.submit(next))});
+			return obj;
+		}
+		dom_name(){
+			return "input";
+		}
+		enabled(){
+			return true;
+		}
+		minimal_height(){
+			return 40;
+		}
+		autocomplete(){
+			return false;
+		}
+		selection(next){
+			if(next !== undefined) return next;
+			return [0, 0];
+		}
+		auto(){
+			return [(this.selection_watcher()), (this.error_report())];
+		}
+		field(){
+			return {
+				...(super.field()), 
+				"disabled": (this.disabled()), 
+				"value": (this.value_changed()), 
+				"placeholder": (this.hint_visible()), 
+				"spellcheck": (this.spellcheck()), 
+				"autocomplete": (this.autocomplete_native()), 
+				"selectionEnd": (this.selection_end()), 
+				"selectionStart": (this.selection_start()), 
+				"inputMode": (this.keyboard()), 
+				"enterkeyhint": (this.enter())
+			};
+		}
+		attr(){
+			return {
+				...(super.attr()), 
+				"maxlength": (this.length_max()), 
+				"type": (this.type())
+			};
+		}
+		event(){
+			return {...(super.event()), "input": (next) => (this.event_change(next))};
+		}
+		plugins(){
+			return [(this.Submit())];
+		}
+	};
+	($mol_mem(($.$mol_string.prototype), "value"));
+	($mol_mem(($.$mol_string.prototype), "type"));
+	($mol_mem(($.$mol_string.prototype), "event_change"));
+	($mol_mem(($.$mol_string.prototype), "submit"));
+	($mol_mem(($.$mol_string.prototype), "Submit"));
+	($mol_mem(($.$mol_string.prototype), "selection"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * An input field for entering single line text.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_string_demo
+         */
+        class $mol_string extends $.$mol_string {
+            event_change(next) {
+                if (!next)
+                    return;
+                const el = this.dom_node();
+                const from = el.selectionStart;
+                const to = el.selectionEnd;
+                el.value = this.value_changed(el.value);
+                if (to === null)
+                    return;
+                el.selectionEnd = to;
+                el.selectionStart = from;
+                this.selection_change(next);
+            }
+            value_changed(next) {
+                const el = this.dom_node();
+                try {
+                    el.setCustomValidity('');
+                    return this.value(next);
+                }
+                catch (error) {
+                    $mol_fail_log(error);
+                    if (error instanceof Error) {
+                        el.setCustomValidity(error.message);
+                        el.reportValidity();
+                    }
+                    return next ?? $mol_mem_cached(() => this.value_changed()) ?? '';
+                }
+            }
+            error_report() {
+                try {
+                    if (this.focused())
+                        this.value();
+                }
+                catch (error) {
+                    const el = this.dom_node();
+                    if (error instanceof Error) {
+                        el.setCustomValidity(error.message);
+                        el.reportValidity();
+                    }
+                }
+            }
+            hint_visible() {
+                return (this.enabled() ? this.hint() : '') || ' ';
+            }
+            disabled() {
+                return !this.enabled();
+            }
+            autocomplete_native() {
+                return this.autocomplete() ? 'on' : 'off';
+            }
+            selection_watcher() {
+                return new $mol_dom_listener(this.$.$mol_dom_context.document, 'selectionchange', $mol_wire_async(event => this.selection_change(event)));
+            }
+            selection_change(event) {
+                const el = this.dom_node();
+                if (el !== this.$.$mol_dom_context.document.activeElement)
+                    return;
+                const [from, to] = this.selection([
+                    el.selectionStart,
+                    el.selectionEnd,
+                ]);
+                el.selectionEnd = to;
+                el.selectionStart = from;
+                if (to !== from && el.selectionEnd === el.selectionStart) {
+                    el.selectionEnd = to;
+                }
+            }
+            selection_start() {
+                const el = this.dom_node();
+                if (!this.focused())
+                    return undefined;
+                if (el.selectionStart == null)
+                    return undefined;
+                return this.selection()[0];
+            }
+            selection_end() {
+                const el = this.dom_node();
+                if (!this.focused())
+                    return undefined;
+                if (el.selectionEnd == null)
+                    return undefined;
+                return this.selection()[1];
+            }
+        }
+        __decorate([
+            $mol_action
+        ], $mol_string.prototype, "event_change", null);
+        __decorate([
+            $mol_mem
+        ], $mol_string.prototype, "value_changed", null);
+        __decorate([
+            $mol_mem
+        ], $mol_string.prototype, "error_report", null);
+        __decorate([
+            $mol_mem
+        ], $mol_string.prototype, "selection_watcher", null);
+        $$.$mol_string = $mol_string;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/string/string.view.css", "[mol_string] {\n\tbox-sizing: border-box;\n\toutline-offset: 0;\n\tborder: none;\n\tborder-radius: var(--mol_gap_round);\n\twhite-space: pre-line;\n\toverflow: hidden;\n\ttext-overflow: ellipsis;\n\tpadding: var(--mol_gap_text);\n\ttext-align: start;\n\tposition: relative;\n\tfont: inherit;\n\tflex: 1 1 auto;\n\tbackground: transparent;\n\tmin-width: 0;\n\tcolor: inherit;\n\tbackground: var(--mol_theme_field);\n}\n\n[mol_string]:disabled:not(:placeholder-shown) {\n\tbackground-color: transparent;\n\tcolor: var(--mol_theme_text);\n}\n\n[mol_string]:where(:not(:disabled)) {\n\tbox-shadow: inset 0 0 0 1px var(--mol_theme_line);\n}\n\n[mol_string]:where(:not(:disabled)):hover {\n\tbox-shadow: inset 0 0 0 2px var(--mol_theme_line);\n\tz-index: var(--mol_layer_hover);\n}\n\n[mol_string]:focus {\n\toutline: none;\n\tz-index: var(--mol_layer_focus);\n\tcolor: var(--mol_theme_text);\n\tbox-shadow: inset 0 0 0 1px var(--mol_theme_focus);\n}\n\n[mol_string]::placeholder {\n\tcolor: var(--mol_theme_shade);\n}\n\n[mol_string]::-ms-clear {\n\tdisplay: none;\n}\n");
+})($ || ($ = {}));
+
+;
+	($.$mol_svg) = class $mol_svg extends ($.$mol_view) {
+		dom_name(){
+			return "svg";
+		}
+		dom_name_space(){
+			return "http://www.w3.org/2000/svg";
+		}
+		font_size(){
+			return 16;
+		}
+		font_family(){
+			return "";
+		}
+		style_size(){
+			return {};
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /** Base SVG component to display SVG images or icons. */
+        class $mol_svg extends $.$mol_svg {
+            computed_style() {
+                const win = this.$.$mol_dom_context;
+                const style = win.getComputedStyle(this.dom_node());
+                if (!style['font-size'])
+                    $mol_state_time.now(0);
+                return style;
+            }
+            font_size() {
+                return parseInt(this.computed_style()['font-size']) || 16;
+            }
+            font_family() {
+                return this.computed_style()['font-family'];
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_svg.prototype, "computed_style", null);
+        __decorate([
+            $mol_mem
+        ], $mol_svg.prototype, "font_size", null);
+        __decorate([
+            $mol_mem
+        ], $mol_svg.prototype, "font_family", null);
+        $$.$mol_svg = $mol_svg;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$mol_svg_root) = class $mol_svg_root extends ($.$mol_svg) {
+		view_box(){
+			return "0 0 100 100";
+		}
+		aspect(){
+			return "xMidYMid";
+		}
+		dom_name(){
+			return "svg";
+		}
+		attr(){
+			return {
+				...(super.attr()), 
+				"viewBox": (this.view_box()), 
+				"preserveAspectRatio": (this.aspect())
+			};
+		}
+	};
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/svg/root/root.view.css", "[mol_svg_root] {\n\toverflow: hidden;\n}\n");
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+	($.$mol_svg_path) = class $mol_svg_path extends ($.$mol_svg) {
+		geometry(){
+			return "";
+		}
+		dom_name(){
+			return "path";
+		}
+		attr(){
+			return {...(super.attr()), "d": (this.geometry())};
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_icon) = class $mol_icon extends ($.$mol_svg_root) {
+		path(){
+			return "";
+		}
+		Path(){
+			const obj = new this.$.$mol_svg_path();
+			(obj.geometry) = () => ((this.path()));
+			return obj;
+		}
+		view_box(){
+			return "0 0 24 24";
+		}
+		minimal_width(){
+			return 16;
+		}
+		minimal_height(){
+			return 16;
+		}
+		sub(){
+			return [(this.Path())];
+		}
+	};
+	($mol_mem(($.$mol_icon.prototype), "Path"));
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/icon/icon.view.css", "[mol_icon] {\n\tfill: currentColor;\n\tstroke: none;\n\twidth: 1em;\n\theight: 1.5em;\n\tflex: 0 0 auto;\n\tvertical-align: top;\n\tdisplay: inline-block;\n\tfilter: drop-shadow(0px 1px 1px var(--mol_theme_back));\n\ttransform-origin: center;\n}\n\n[mol_icon_path] {\n\ttransform-origin: center;\n}\n");
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+	($.$mol_icon_close) = class $mol_icon_close extends ($.$mol_icon) {
+		path(){
+			return "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_search) = class $mol_search extends ($.$mol_pop) {
+		clear(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		Hotkey(){
+			const obj = new this.$.$mol_hotkey();
+			(obj.key) = () => ({"escape": (next) => (this.clear(next))});
+			return obj;
+		}
+		nav_components(){
+			return [];
+		}
+		nav_focused(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		Nav(){
+			const obj = new this.$.$mol_nav();
+			(obj.keys_y) = () => ((this.nav_components()));
+			(obj.current_y) = (next) => ((this.nav_focused(next)));
+			return obj;
+		}
+		suggests_showed(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		query(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		hint(){
+			return (this.$.$mol_locale.text("$mol_search_hint"));
+		}
+		submit(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		enabled(){
+			return true;
+		}
+		keyboard(){
+			return "search";
+		}
+		enter(){
+			return "search";
+		}
+		bring(){
+			return (this.Query().bring());
+		}
+		Query(){
+			const obj = new this.$.$mol_string();
+			(obj.value) = (next) => ((this.query(next)));
+			(obj.hint) = () => ((this.hint()));
+			(obj.submit) = (next) => ((this.submit(next)));
+			(obj.enabled) = () => ((this.enabled()));
+			(obj.keyboard) = () => ((this.keyboard()));
+			(obj.enter) = () => ((this.enter()));
+			return obj;
+		}
+		Clear_icon(){
+			const obj = new this.$.$mol_icon_close();
+			return obj;
+		}
+		Clear(){
+			const obj = new this.$.$mol_button_minor();
+			(obj.hint) = () => ((this.$.$mol_locale.text("$mol_search_Clear_hint")));
+			(obj.enabled) = () => ((this.enabled()));
+			(obj.click) = (next) => ((this.clear(next)));
+			(obj.sub) = () => ([(this.Clear_icon())]);
+			return obj;
+		}
+		anchor_content(){
+			return [(this.Query()), (this.Clear())];
+		}
+		menu_items(){
+			return [];
+		}
+		Menu(){
+			const obj = new this.$.$mol_list();
+			(obj.rows) = () => ((this.menu_items()));
+			return obj;
+		}
+		Bubble_pane(){
+			const obj = new this.$.$mol_scroll();
+			(obj.sub) = () => ([(this.Menu())]);
+			return obj;
+		}
+		suggest_select(id, next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		suggest_label(id){
+			return "";
+		}
+		Suggest_label(id){
+			const obj = new this.$.$mol_dimmer();
+			(obj.haystack) = () => ((this.suggest_label(id)));
+			(obj.needle) = () => ((this.query()));
+			return obj;
+		}
+		suggest_content(id){
+			return [(this.Suggest_label(id))];
+		}
+		suggests(){
+			return [];
+		}
+		plugins(){
+			return [
+				...(super.plugins()), 
+				(this.Hotkey()), 
+				(this.Nav())
+			];
+		}
+		showed(next){
+			return (this.suggests_showed(next));
+		}
+		align_hor(){
+			return "right";
+		}
+		Anchor(){
+			const obj = new this.$.$mol_view();
+			(obj.sub) = () => ((this.anchor_content()));
+			return obj;
+		}
+		bubble_content(){
+			return [(this.Bubble_pane())];
+		}
+		Suggest(id){
+			const obj = new this.$.$mol_button_minor();
+			(obj.click) = (next) => ((this.suggest_select(id, next)));
+			(obj.sub) = () => ((this.suggest_content(id)));
+			return obj;
+		}
+	};
+	($mol_mem(($.$mol_search.prototype), "clear"));
+	($mol_mem(($.$mol_search.prototype), "Hotkey"));
+	($mol_mem(($.$mol_search.prototype), "nav_focused"));
+	($mol_mem(($.$mol_search.prototype), "Nav"));
+	($mol_mem(($.$mol_search.prototype), "suggests_showed"));
+	($mol_mem(($.$mol_search.prototype), "query"));
+	($mol_mem(($.$mol_search.prototype), "submit"));
+	($mol_mem(($.$mol_search.prototype), "Query"));
+	($mol_mem(($.$mol_search.prototype), "Clear_icon"));
+	($mol_mem(($.$mol_search.prototype), "Clear"));
+	($mol_mem(($.$mol_search.prototype), "Menu"));
+	($mol_mem(($.$mol_search.prototype), "Bubble_pane"));
+	($mol_mem_key(($.$mol_search.prototype), "suggest_select"));
+	($mol_mem_key(($.$mol_search.prototype), "Suggest_label"));
+	($mol_mem(($.$mol_search.prototype), "Anchor"));
+	($mol_mem_key(($.$mol_search.prototype), "Suggest"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Search input with suggest and clear button.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_search_demo
+         */
+        class $mol_search extends $.$mol_search {
+            anchor_content() {
+                return [
+                    this.Query(),
+                    ...this.query() ? [this.Clear()] : [],
+                ];
+            }
+            suggests_showed(next = true) {
+                this.query();
+                if (!this.focused())
+                    return false;
+                return next;
+            }
+            suggest_selected(next) {
+                if (next === undefined)
+                    return;
+                this.query(next);
+                this.Query().focused(true);
+            }
+            nav_components() {
+                return [
+                    this.Query(),
+                    ...this.menu_items(),
+                ];
+            }
+            nav_focused(component) {
+                if (!this.focused())
+                    return null;
+                if (component == null) {
+                    for (let comp of this.nav_components()) {
+                        if (comp && comp.focused())
+                            return comp;
+                    }
+                    return null;
+                }
+                if (this.suggests_showed()) {
+                    this.ensure_visible(component, "center");
+                    component.focused(true);
+                }
+                return component;
+            }
+            suggest_label(key) {
+                return key;
+            }
+            menu_items() {
+                return this.suggests().map((suggest) => this.Suggest(suggest));
+            }
+            suggest_select(id, event) {
+                this.query(id);
+                this.Query().selection([id.length, id.length]);
+                this.Query().focused(true);
+            }
+            clear(event) {
+                this.query('');
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_search.prototype, "anchor_content", null);
+        __decorate([
+            $mol_mem
+        ], $mol_search.prototype, "suggests_showed", null);
+        __decorate([
+            $mol_mem
+        ], $mol_search.prototype, "nav_focused", null);
+        __decorate([
+            $mol_mem
+        ], $mol_search.prototype, "menu_items", null);
+        $$.$mol_search = $mol_search;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/search/search.view.css", "[mol_search] {\n\talign-self: flex-start;\n\tflex: auto;\n}\n\n[mol_search_anchor] {\n\tflex: 1 1 auto;\n}\n\n[mol_search_query] {\n\tflex-grow: 1;\n}\n\n[mol_search_menu] {\n\tmin-height: .75rem;\n\tdisplay: flex;\n}\n\n[mol_search_suggest] {\n\ttext-align: start;\n}\n\n[mol_search_suggest_label_high] {\n\tcolor: var(--mol_theme_shade);\n\ttext-shadow: none;\n}\n");
+})($ || ($ = {}));
+
+;
+	($.$mol_icon_dots_vertical) = class $mol_icon_dots_vertical extends ($.$mol_icon) {
+		path(){
+			return "M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_select) = class $mol_select extends ($.$mol_pick) {
+		enabled(){
+			return true;
+		}
+		event_select(id, next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		option_hint(id){
+			return null;
+		}
+		option_label(id){
+			return "";
+		}
+		filter_pattern(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		Option_label(id){
+			const obj = new this.$.$mol_dimmer();
+			(obj.haystack) = () => ((this.option_label(id)));
+			(obj.needle) = () => ((this.filter_pattern()));
+			return obj;
+		}
+		option_content(id){
+			return [(this.Option_label(id))];
+		}
+		no_options_message(){
+			return (this.$.$mol_locale.text("$mol_select_no_options_message"));
+		}
+		nav_components(){
+			return [];
+		}
+		option_focused(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		nav_cycle(next){
+			if(next !== undefined) return next;
+			return true;
+		}
+		Nav(){
+			const obj = new this.$.$mol_nav();
+			(obj.keys_y) = () => ((this.nav_components()));
+			(obj.current_y) = (next) => ((this.option_focused(next)));
+			(obj.cycle) = (next) => ((this.nav_cycle(next)));
+			return obj;
+		}
+		menu_content(){
+			return [];
+		}
+		Menu(){
+			const obj = new this.$.$mol_list();
+			(obj.rows) = () => ((this.menu_content()));
+			return obj;
+		}
+		Bubble_pane(){
+			const obj = new this.$.$mol_scroll();
+			(obj.sub) = () => ([(this.Menu())]);
+			return obj;
+		}
+		filter_hint(){
+			return (this.$.$mol_locale.text("$mol_select_filter_hint"));
+		}
+		submit(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		dictionary(next){
+			if(next !== undefined) return next;
+			return {};
+		}
+		options(){
+			return [];
+		}
+		value(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		option_label_default(){
+			return "";
+		}
+		Option_row(id){
+			const obj = new this.$.$mol_button_minor();
+			(obj.enabled) = () => ((this.enabled()));
+			(obj.event_click) = (next) => ((this.event_select(id, next)));
+			(obj.hint) = () => ((this.option_hint(id)));
+			(obj.sub) = () => ((this.option_content(id)));
+			return obj;
+		}
+		No_options(){
+			const obj = new this.$.$mol_view();
+			(obj.sub) = () => ([(this.no_options_message())]);
+			return obj;
+		}
+		plugins(){
+			return [...(super.plugins()), (this.Nav())];
+		}
+		hint(){
+			return (this.$.$mol_locale.text("$mol_select_hint"));
+		}
+		bubble_content(){
+			return [(this.Filter()), (this.Bubble_pane())];
+		}
+		Filter(){
+			const obj = new this.$.$mol_search();
+			(obj.query) = (next) => ((this.filter_pattern(next)));
+			(obj.hint) = () => ((this.filter_hint()));
+			(obj.submit) = (next) => ((this.submit(next)));
+			(obj.enabled) = () => ((this.enabled()));
+			return obj;
+		}
+		Trigger_icon(){
+			const obj = new this.$.$mol_icon_dots_vertical();
+			return obj;
+		}
+		trigger_enabled(){
+			return (this.enabled());
+		}
+	};
+	($mol_mem_key(($.$mol_select.prototype), "event_select"));
+	($mol_mem(($.$mol_select.prototype), "filter_pattern"));
+	($mol_mem_key(($.$mol_select.prototype), "Option_label"));
+	($mol_mem(($.$mol_select.prototype), "option_focused"));
+	($mol_mem(($.$mol_select.prototype), "nav_cycle"));
+	($mol_mem(($.$mol_select.prototype), "Nav"));
+	($mol_mem(($.$mol_select.prototype), "Menu"));
+	($mol_mem(($.$mol_select.prototype), "Bubble_pane"));
+	($mol_mem(($.$mol_select.prototype), "submit"));
+	($mol_mem(($.$mol_select.prototype), "dictionary"));
+	($mol_mem(($.$mol_select.prototype), "value"));
+	($mol_mem_key(($.$mol_select.prototype), "Option_row"));
+	($mol_mem(($.$mol_select.prototype), "No_options"));
+	($mol_mem(($.$mol_select.prototype), "Filter"));
+	($mol_mem(($.$mol_select.prototype), "Trigger_icon"));
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    function $mol_match_text(query, values) {
+        const tags = query.toLowerCase().trim().split(/\s+/).filter(tag => tag);
+        if (tags.length === 0)
+            return () => true;
+        return (variant) => {
+            const vals = values(variant);
+            return tags.every(tag => vals.some(val => val.toLowerCase().indexOf(tag) >= 0));
+        };
+    }
+    $.$mol_match_text = $mol_match_text;
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Allow user to select value from various options and displays current value.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_select_demo_colors
+         */
+        class $mol_select extends $.$mol_select {
+            filter_pattern(next) {
+                this.focused();
+                return next || '';
+            }
+            open() {
+                this.showed(true);
+            }
+            options() {
+                return Object.keys(this.dictionary());
+            }
+            options_filtered() {
+                let options = this.options();
+                options = options.filter($mol_match_text(this.filter_pattern(), (id) => [this.option_label(id)]));
+                const index = options.indexOf(this.value());
+                if (index >= 0)
+                    options = [...options.slice(0, index), ...options.slice(index + 1)];
+                return options;
+            }
+            option_label(id) {
+                const value = this.dictionary()[id];
+                return (value == null ? id : value) || this.option_label_default();
+            }
+            option_hint(id) {
+                return id;
+            }
+            option_rows() {
+                return this.options_filtered().map((option) => this.Option_row(option));
+            }
+            option_focused(component) {
+                if (component == null) {
+                    for (let comp of this.nav_components()) {
+                        if (comp && comp.focused())
+                            return comp;
+                    }
+                    return null;
+                }
+                if (this.showed()) {
+                    component.focused(true);
+                }
+                return component;
+            }
+            event_select(id, event) {
+                this.value(id);
+                this.showed(false);
+                event?.preventDefault();
+            }
+            nav_components() {
+                if (this.options().length > 1 && this.Filter()) {
+                    return [this.Filter(), ...this.option_rows()];
+                }
+                else {
+                    return this.option_rows();
+                }
+            }
+            trigger_content() {
+                return [
+                    ...this.option_content(this.value()),
+                    ...this.trigger_enabled() ? [this.Trigger_icon()] : [],
+                ];
+            }
+            menu_content() {
+                return [
+                    ...this.option_rows(),
+                    ...(this.options_filtered().length === 0) ? [this.No_options()] : []
+                ];
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_select.prototype, "filter_pattern", null);
+        __decorate([
+            $mol_mem
+        ], $mol_select.prototype, "options", null);
+        __decorate([
+            $mol_mem
+        ], $mol_select.prototype, "options_filtered", null);
+        __decorate([
+            $mol_mem
+        ], $mol_select.prototype, "option_focused", null);
+        $$.$mol_select = $mol_select;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/select/select.view.css", "[mol_select] {\n\tdisplay: flex;\n\tword-break: normal;\n\talign-self: flex-start;\n}\n\n[mol_select_option_row] {\n\tmin-width: 100%;\n\tpadding: 0;\n\tjustify-content: flex-start;\n}\n\n[mol_select_filter] {\n\tflex: 1 0 auto;\n\talign-self: stretch;\n}\n\n[mol_select_option_label] {\n\tpadding: var(--mol_gap_text);\n\ttext-align: start;\n\tmin-height: 1.5em;\n\tdisplay: block;\n\twhite-space: nowrap;\n}\n\n[mol_select_clear_option_content] {\n\tpadding: .5em 1rem .5rem 0;\n\ttext-align: start;\n\tbox-shadow: var(--mol_theme_line);\n\tflex: 1 0 auto;\n}\n\n[mol_select_no_options] {\n\tpadding: var(--mol_gap_text);\n\ttext-align: start;\n\tdisplay: block;\n\tcolor: var(--mol_theme_shade);\n}\n\n[mol_select_trigger] {\n\tpadding: 0;\n\tflex: 1 1 auto;\n\tdisplay: flex;\n}\n\n[mol_select_trigger] > * {\n\tmargin-inline-end: -1rem;\n}\n\n[mol_select_trigger] > *:last-child {\n\tmargin-inline-end: 0;\n}\n\n[mol_select_menu] {\n\tdisplay: flex;\n\tflex-direction: column;\n}\n\n");
+})($ || ($ = {}));
+
+;
+	($.$eve_identity_select) = class $eve_identity_select extends ($.$mol_select) {
+		hint(){
+			return (this.$.$mol_locale.text("$eve_identity_select_hint"));
+		}
+	};
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    /**
+     * Идентика Vercel Geist: контрастная шкала дисплей/хединг + мелкие
+     * label-стили, гарнитура Geist. Имена стилей локальны бренду (ge_*),
+     * роли маппятся в собственные ступени Geist.
+     */
+    $.$eve_identity_geist = $eve_identity_define({
+        name: 'geist',
+        title: 'Vercel Geist',
+        themes: ['geist_dark', 'geist_light'],
+        theme_default: 'geist_light',
+        text_styles: {
+            ge_display: { size: 2.5, line: 1.1, weight: 600, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_heading1: { size: 2, line: 1.15, weight: 600, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_heading2: { size: 1.5, line: 1.2, weight: 600, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_heading3: { size: 1.25, line: 1.3, weight: 600, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_body1: { size: 1, line: 1.5, weight: 400, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_body2: { size: 0.875, line: 1.45, weight: 400, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_label1: { size: 1, line: 1.5, weight: 500, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_label2: { size: 0.875, line: 1.3, weight: 500, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_caption: { size: 0.75, line: 1.35, weight: 400, font: 'Geist, Inter, system-ui, sans-serif' },
+        },
+        text_roles: {
+            heading: 'ge_heading1',
+            subheading: 'ge_heading3',
+            body: 'ge_body2',
+            caption: 'ge_caption',
+            button_label: 'ge_label2',
+            link_text: 'ge_body2',
+            field_label: 'ge_label2',
+            field_hint: 'ge_caption',
+            field_error: 'ge_caption',
+            input_text: 'ge_body2',
+            chip_label: 'ge_label2',
+            badge_text: 'ge_caption',
+            tab_label: 'ge_label2',
+            menu_item: 'ge_body2',
+            option_text: 'ge_body2',
+        },
+        surfaces: {
+            page: { color: 'low', variant: 'solid' },
+            card: { color: 'lowest', variant: 'solid' },
+            plate: { color: 'primary', variant: 'solid' },
+        },
+    });
+    $mol_style_attach('eve/identity/geist/text.css', $eve_identity_text_styles_css($.$eve_identity_geist.text_styles));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    /**
+     * Идентика Wildberries: осознанно МЕНЬШЕ стилей, чем в других паках.
+     * Роли схлопываются many-to-one (subheading → тот же wb_title, что и
+     * heading; hint/error/caption/badge → общий wb_caption) — это законный
+     * режим контракта: иерархия бренда «сплющивается», но ничего не падает.
+     * У сегментированных контролей WB свой агрегат — переопределяем
+     * компонент целиком, через свой ключ реестра поверхностей.
+     */
+    $.$eve_identity_wildberries = $eve_identity_define({
+        name: 'wildberries',
+        title: 'Wildberries',
+        themes: ['wb_dark', 'wb_light'],
+        theme_default: 'wb_light',
+        text_styles: {
+            wb_title: { size: 1.25, line: 1.2, weight: 700, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
+            wb_label: { size: 1, line: 1.4, weight: 600, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
+            wb_text: { size: 1, line: 1.5, weight: 400, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
+            wb_text_small: { size: 0.875, line: 1.45, weight: 400, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
+            wb_caption: { size: 0.75, line: 1.3, weight: 400, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
+        },
+        text_roles: {
+            heading: 'wb_title',
+            subheading: 'wb_title',
+            body: 'wb_text',
+            caption: 'wb_caption',
+            button_label: 'wb_label',
+            link_text: 'wb_text',
+            field_label: 'wb_label',
+            field_hint: 'wb_caption',
+            field_error: 'wb_caption',
+            input_text: 'wb_text_small',
+            chip_label: 'wb_text_small',
+            badge_text: 'wb_caption',
+            tab_label: 'wb_label',
+            menu_item: 'wb_text',
+            option_text: 'wb_text_small',
+        },
+        surfaces: {
+            page: { color: 'low', variant: 'solid' },
+            card: { color: 'lowest', variant: 'solid' },
+            wb_substrate: { color: 'low', variant: 'solid' },
+            wb_plate: { color: 'primary', variant: 'soft' },
+        },
+        components: {
+            segmented: {
+                substrate: { surface: 'wb_substrate', text: null },
+                option: { surface: { color: 'primary', variant: 'text' }, text: 'option_text' },
+                plate: { surface: 'wb_plate', text: null },
+            },
+        },
+    });
+    $mol_style_attach('eve/identity/wildberries/text.css', $eve_identity_text_styles_css($.$eve_identity_wildberries.text_styles));
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Переключатель идентики бренда для витрины.
+         *
+         * Строго (правило «сторибук живёт в одной идентике»): выбор идентики
+         * закрепляет её за сессией; повторное переключение в живой сессии —
+         * падение с подсказкой. Полное переключение бренда — новая сессия
+         * (пребилд/перезагрузка с `?identity=...`), см. identity/readme.md.
+         */
+        class $eve_identity_select extends $.$eve_identity_select {
+            packs() {
+                // Явные ссылки держат паки в бандле и в порядке зависимостей
+                return [$eve_identity_mol, $eve_identity_geist, $eve_identity_wildberries];
+            }
+            options() {
+                return this.packs().map(pack => pack.name);
+            }
+            option_label(id) {
+                const pack = this.packs().find(pack => pack.name === id);
+                return pack ? pack.title : id;
+            }
+            value(next) {
+                if (next) {
+                    const pack = this.packs().find(pack => pack.name === next);
+                    if (!pack) {
+                        throw new $eve_identity_failure(`Неизвестная идентика «${next}».`);
+                    }
+                    $eve_identity_ensure(pack);
+                    return next;
+                }
+                return $eve_identity_session_name() ?? $eve_identity_mol.name;
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_identity_select.prototype, "packs", null);
+        __decorate([
+            $mol_mem
+        ], $eve_identity_select.prototype, "options", null);
+        $$.$eve_identity_select = $eve_identity_select;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_theme_select) = class $eve_theme_select extends ($.$mol_select) {
+		hint(){
+			return (this.$.$mol_locale.text("$eve_theme_select_hint"));
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Выпадающий список пресетов тем интерфейса — строго в рамках активной
+         * идентики: темы другой идентики в список не попадают, а выбор чужой
+         * темы (программно, через канал значения) — падение: смешение брендов
+         * в одной сессии запрещено.
+         */
+        class $eve_theme_select extends $.$eve_theme_select {
+            options() {
+                return ['auto', ...$eve_identity_theme_names()];
+            }
+            option_label(id) {
+                if (!id || id === 'auto')
+                    return 'Auto';
+                $eve_identity_theme_assert(id);
+                const theme = $eve_palette_theme_presets.find(theme => theme.name === id);
+                return theme ? theme.title : id;
+            }
+            value(next) {
+                if (next && next !== 'auto')
+                    $eve_identity_theme_assert(next);
+                return super.value(next);
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_theme_select.prototype, "options", null);
+        $$.$eve_theme_select = $eve_theme_select;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$mol_link) = class $mol_link extends ($.$mol_view) {
+		uri_toggle(){
+			return "";
+		}
+		uri_unsafe(){
+			return (this.uri_toggle());
+		}
+		hint(){
+			return "";
+		}
+		hint_safe(){
+			return (this.hint());
+		}
+		target(){
+			return "_self";
+		}
+		file_name(){
+			return "";
+		}
+		current(){
+			return false;
+		}
+		relation(){
+			return "";
+		}
+		event_click(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		click(next){
+			return (this.event_click(next));
+		}
+		uri(){
+			return "";
+		}
+		dom_name(){
+			return "a";
+		}
+		uri_off(){
+			return "";
+		}
+		uri_native(){
+			return null;
+		}
+		external(){
+			return false;
+		}
+		attr(){
+			return {
+				...(super.attr()), 
+				"href": (this.uri_unsafe()), 
+				"title": (this.hint_safe()), 
+				"target": (this.target()), 
+				"download": (this.file_name()), 
+				"mol_link_current": (this.current()), 
+				"rel": (this.relation())
+			};
+		}
+		sub(){
+			return [(this.title())];
+		}
+		arg(){
+			return {};
+		}
+		event(){
+			return {...(super.event()), "click": (next) => (this.click(next))};
+		}
+	};
+	($mol_mem(($.$mol_link.prototype), "event_click"));
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    function $mol_dom_safe_uri(uri) {
+        return uri.replace(/^(?=\w+script+:)/, 'about:blank#');
+    }
+    $.$mol_dom_safe_uri = $mol_dom_safe_uri;
+    function $mol_dom_safe_attr(val) {
+        return val;
+    }
+    $.$mol_dom_safe_attr = $mol_dom_safe_attr;
+    $.$mol_dom_safe_rules = {
+        // defaults
+        '': { id: $mol_dom_safe_attr },
+        // special
+        a: { href: $mol_dom_safe_uri },
+        img: {
+            src: $mol_dom_safe_uri,
+            width: $mol_dom_safe_attr,
+            height: $mol_dom_safe_attr,
+        },
+        object: { src: $mol_dom_safe_uri },
+        // blocks
+        div: {},
+        p: {},
+        h1: {},
+        h2: {},
+        h3: {},
+        h4: {},
+        h5: {},
+        h6: {},
+        blockquote: {},
+        pre: {},
+        ul: {},
+        ol: {},
+        li: {},
+        details: {},
+        section: {},
+        summary: {},
+        hr: {},
+        table: {},
+        tr: {},
+        td: {},
+        // inlines
+        span: {},
+        strong: {},
+        em: {},
+        br: {},
+        ins: {},
+        del: {},
+        code: {},
+    };
+    function $mol_dom_safe(nodes) {
+        const res = [];
+        for (const node of nodes) {
+            if (node.nodeType === node.TEXT_NODE) {
+                res.push(node);
+                continue;
+            }
+            if (node.nodeType === node.ELEMENT_NODE) {
+                const kids = this.$mol_dom_safe([...node.childNodes]);
+                const allowed = this.$mol_dom_safe_rules[node.localName];
+                if (!allowed) {
+                    res.push(...kids);
+                    continue;
+                }
+                for (const attr of [...node.attributes]) {
+                    const proc = allowed[attr.localName] ?? this.$mol_dom_safe_rules[''][attr.localName];
+                    if (proc)
+                        attr.nodeValue = proc(attr.nodeValue);
+                    else
+                        node.removeAttribute(attr.nodeName);
+                }
+                $mol_dom_render_children(node, kids);
+                res.push(node);
+                continue;
+            }
+        }
+        return res;
+    }
+    $.$mol_dom_safe = $mol_dom_safe;
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Dynamic hyperlink. It can add, change or remove parameters. A link that leads to the current page has [mol_link_current] attribute set to true.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_link_demo
+         */
+        class $mol_link extends $.$mol_link {
+            uri_toggle() {
+                return this.current() ? this.uri_off() : this.uri();
+            }
+            uri() {
+                return new this.$.$mol_state_arg(this.state_key()).link(this.arg());
+            }
+            uri_off() {
+                const arg2 = {};
+                for (let i in this.arg())
+                    arg2[i] = null;
+                return new this.$.$mol_state_arg(this.state_key()).link(arg2);
+            }
+            uri_native() {
+                const base = this.$.$mol_state_arg.href();
+                return new URL(this.uri(), base);
+            }
+            current() {
+                const base = this.$.$mol_state_arg.href_normal();
+                const target = this.uri_native().toString();
+                if (base === target)
+                    return true;
+                const args = this.arg();
+                const keys = Object.keys(args).filter(key => args[key] != null);
+                if (keys.length === 0)
+                    return false;
+                for (const key of keys) {
+                    if (this.$.$mol_state_arg.value(key) != args[key])
+                        return false;
+                }
+                return true;
+            }
+            file_name() {
+                return null;
+            }
+            minimal_height() {
+                return Math.max(super.minimal_height(), 24);
+            }
+            external() {
+                return this.uri_native().origin !== $mol_dom_context.location.origin;
+            }
+            target() {
+                return this.external() ? '_blank' : '_self';
+            }
+            hint_safe() {
+                try {
+                    return this.hint();
+                }
+                catch (error) {
+                    $mol_fail_log(error);
+                    if (error instanceof Error)
+                        return '💥' + error.message;
+                    return '';
+                }
+            }
+            uri_unsafe() {
+                return $mol_dom_safe_uri(super.uri_unsafe());
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_link.prototype, "uri_toggle", null);
+        __decorate([
+            $mol_mem
+        ], $mol_link.prototype, "uri", null);
+        __decorate([
+            $mol_mem
+        ], $mol_link.prototype, "uri_off", null);
+        __decorate([
+            $mol_mem
+        ], $mol_link.prototype, "uri_native", null);
+        __decorate([
+            $mol_mem
+        ], $mol_link.prototype, "current", null);
+        $$.$mol_link = $mol_link;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    const { rem } = $mol_style_unit;
+    $mol_style_define($mol_link, {
+        textDecoration: 'none',
+        color: $mol_theme.control,
+        stroke: 'currentColor',
+        cursor: 'pointer',
+        padding: $mol_gap.text,
+        boxSizing: 'border-box',
+        position: 'relative',
+        minWidth: rem(2.5),
+        minHeight: rem(2.5),
+        gap: $mol_gap.space,
+        border: {
+            radius: $mol_gap.round,
+        },
+        ':hover': {
+            background: {
+                color: $mol_theme.hover,
+            },
+        },
+        ':focus': {
+            outline: 'none',
+        },
+        ':focus-visible': {
+            outline: 'none',
+            background: {
+                color: $mol_theme.hover,
+            }
+        },
+        ':active': {
+            color: $mol_theme.focus,
+        },
+        '@': {
+            mol_link_current: {
+                'true': {
+                    color: $mol_theme.current,
+                    textShadow: '0 0',
+                }
+            }
+        },
+    });
+})($ || ($ = {}));
+
+;
+	($.$mol_icon_script) = class $mol_icon_script extends ($.$mol_icon) {
+		path(){
+			return "M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2H8C6.3,2 5,3.3 5,5V16H16V17C16,17.6 16.4,18 17,18H18V5C18,4.4 18.4,4 19,4C19.6,4 20,4.4 20,5V6H22V5C22,3.3 20.7,2 19,2Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_icon_script_text) = class $mol_icon_script_text extends ($.$mol_icon) {
+		path(){
+			return "M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2C20.7,2 22,3.3 22,5V6H20V5C20,4.4 19.6,4 19,4C18.4,4 18,4.4 18,5V18H17C16.4,18 16,17.6 16,17V16H5V5C5,3.3 6.3,2 8,2H19M8,6V8H15V6H8M8,10V12H14V10H8Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_link_source) = class $mol_link_source extends ($.$mol_link) {
+		Icon(){
+			const obj = new this.$.$mol_icon_script_text();
+			return obj;
+		}
+		hint(){
+			return (this.$.$mol_locale.text("$mol_link_source_hint"));
+		}
+		sub(){
+			return [(this.Icon())];
+		}
+	};
+	($mol_mem(($.$mol_link_source.prototype), "Icon"));
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_check_icon) = class $mol_check_icon extends ($.$mol_check) {};
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/check/icon/icon.view.css", "[mol_check_icon]:where([mol_check_checked]) {\n\tcolor: var(--mol_theme_current);\n}\n");
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+	($.$mol_icon_brightness_4) = class $mol_icon_brightness_4 extends ($.$mol_icon) {
+		path(){
+			return "M12,18C11.11,18 10.26,17.8 9.5,17.45C11.56,16.5 13,14.42 13,12C13,9.58 11.56,7.5 9.5,6.55C10.26,6.2 11.11,6 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_lights_toggle) = class $mol_lights_toggle extends ($.$mol_check_icon) {
+		Lights_icon(){
+			const obj = new this.$.$mol_icon_brightness_4();
+			return obj;
+		}
+		lights(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		Icon(){
+			return (this.Lights_icon());
+		}
+		hint(){
+			return (this.$.$mol_locale.text("$mol_lights_toggle_hint"));
+		}
+		checked(next){
+			return (this.lights(next));
+		}
+	};
+	($mol_mem(($.$mol_lights_toggle.prototype), "Lights_icon"));
+	($mol_mem(($.$mol_lights_toggle.prototype), "lights"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Toggle for Switcher between light/dark themes (usually for `mol_theme_auto` plugin).
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_lights_demo
+         */
+        class $mol_lights_toggle extends $.$mol_lights_toggle {
+            lights(next) {
+                return this.$.$mol_lights(next);
+            }
+        }
+        $$.$mol_lights_toggle = $mol_lights_toggle;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$mol_stack) = class $mol_stack extends ($.$mol_view) {};
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/stack/stack.view.css", "[mol_stack] {\n\tdisplay: grid;\n\t/* width: max-content; */\n\t/* height: max-content; */\n\talign-items: flex-start;\n\tjustify-items: flex-start;\n}\n\n[mol_stack] > * {\n\tgrid-area: 1/1;\n}\n");
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
 	($.$mol_text_code_token) = class $mol_text_code_token extends ($.$mol_dimmer) {
 		type(){
 			return "";
@@ -7516,6 +11195,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -7638,6 +11318,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
+    /** Creates lexer by dictionary of lexems. Lexem that started first wins. Then lexem that declared earlier wins. Use regexp capture to take parts of token. */
     class $mol_syntax2 {
         lexems;
         constructor(lexems) {
@@ -7696,7 +11377,7 @@ var $;
         'spoiler': /^((?:(?:[\?] )(?:[^]*?)$(\r?\n?))+)([\n\r]*)/,
         'header': /^([#=]+)(\s+)(.*?)$([\n\r]*)/,
         'list': /^((?:(?: ?([*+-])|(?:\d+[\.\)])+) +(?:[^]*?)$(?:\r?\n?)(?:  (?:[^]*?)$(?:\r?\n?))*)+)((?:\r?\n)*)/,
-        'code': /^(```\s*)([\w.-]*)[\r\n]+([^]*?)^(```)$([\n\r]*)/,
+        'code': /^(```)([\w.-]*)[\r\n]+([^]*?)^(```)$([\n\r]*)/,
         'code-indent': /^((?:(?: |\t)(?:[^]*?)$\r?\n?)+)([\n\r]*)/,
         'table': /((?:^\|.+?$\r?\n?)+)([\n\r]*)/,
         'grid': /((?:^ *! .*?$\r?\n?)+)([\n\r]*)/,
@@ -7709,6 +11390,8 @@ var $;
         'code': /```(.+?)```|;;(.+?);;|`(.+?)`/,
         'insert': /\+\+(.+?)\+\+/,
         'delete': /~~(.+?)~~|--(.+?)--/,
+        // 'remark' : /(\()(.+?)(\))/ ,
+        // 'quote' : /(")(.+?)(")/ ,
         'embed': /""(?:(.*?)\\)?(.*?)""/,
         'link': /\\\\(?:(.*?)\\)?(.*?)\\\\/,
         'image-link': /!\[([^\[\]]*?)\]\((.*?)\)/,
@@ -7722,7 +11405,7 @@ var $;
         'code-link': /(?:\w+:\/\/|#)\S+?(?=\s|\\\\|""|$)/,
         'code-comment-inline': /\/\/.*?(?:$|\/\/)|- \\(?!\\).*|(?<=^| )#!? .*/,
         'code-string': /(?:".*?"|'.*?'|`.*?`| ?\\\\.+?\\\\|\/.+?\/[dygimsu]*(?!\p{Letter})|[ \t]*\\[^\n]*)/u,
-        'code-number': /[+-]?(?:\d*\.)?\d+\w*/,
+        'code-number': /[+-]?(?:\d*\.)?\d+(\uFE0F.|\w*)/,
         'code-call': /\.?\w+(?=\()/,
         'code-sexpr': /\((\w+ )/,
         'code-field': /(?:(?<=\.|::|->)[a-z][\w-]*|(?<=[, \t] |\t)[\w-]+\??:(?!\/\/|:))/,
@@ -7737,6 +11420,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -7754,6 +11438,7 @@ var $;
             tokens(path) {
                 const tokens = [];
                 const text = (path.length > 0)
+                    // @FIXME: this logic compatible only with `string`
                     ? this.tokens(path.slice(0, path.length - 1))[path[path.length - 1]].found.slice(1, -1)
                     : this.text();
                 this.syntax().tokenize(text, (name, found, chunks) => {
@@ -7867,11 +11552,11 @@ var $;
                 family: 'monospace',
             },
             Numb: {
-                textAlign: 'right',
+                textAlign: 'end',
                 color: $mol_theme.shade,
                 width: rem(3),
                 margin: {
-                    left: rem(-4),
+                    inlineStart: '-4rem',
                 },
                 display: 'inline-block',
                 whiteSpace: 'nowrap',
@@ -7900,6 +11585,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 	($.$mol_icon_clipboard_outline) = class $mol_icon_clipboard_outline extends ($.$mol_icon) {
 		path(){
@@ -7910,6 +11596,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 	($.$mol_button_copy) = class $mol_button_copy extends ($.$mol_button_minor) {
@@ -7970,12 +11657,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Button copy text() value to clipboard
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_button_demo
+         */
         class $mol_button_copy extends $.$mol_button_copy {
             data() {
                 return Object.fromEntries(this.blobs().map(blob => [blob.type, blob]));
@@ -8090,12 +11782,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Code visualizer.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_text_code_demo
+         */
         class $mol_text_code extends $.$mol_text_code {
             render_visible_only() {
                 return this.$.$mol_support_css_overflow_anchor();
@@ -8206,7 +11903,7 @@ var $;
                     true: {
                         $mol_text_code_line: {
                             margin: {
-                                left: rem(1.75),
+                                inlineStart: '1.75rem',
                             },
                         },
                     },
@@ -8234,6 +11931,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 	($.$mol_icon_chevron) = class $mol_icon_chevron extends ($.$mol_icon) {
 		path(){
@@ -8244,6 +11942,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 	($.$mol_check_expand) = class $mol_check_expand extends ($.$mol_check) {
@@ -8281,12 +11980,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Expander for trees, lists, etc
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_check_expand_demo
+         */
         class $mol_check_expand extends $.$mol_check_expand {
             level_style() {
                 return `${this.level() * 1 - 1}rem`;
@@ -8303,7 +12007,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("mol/check/expand/expand.view.css", "[mol_check_expand] {\n\tmin-width: 20px;\n}\n\n:where([mol_check_expand][disabled]) [mol_check_expand_icon] {\n\tvisibility: hidden;\n}\n\n[mol_check_expand_icon] {\n\tbox-shadow: none;\n\tmargin-left: -0.375rem;\n}\n[mol_check_expand_icon] {\n\ttransform: rotateZ(0deg);\n}\n\n:where([mol_check_checked]) [mol_check_expand_icon] {\n\ttransform: rotateZ(90deg);\n}\n\n[mol_check_expand_icon] {\n\tvertical-align: text-top;\n}\n\n[mol_check_expand_label] {\n\tmargin-left: 0;\n}\n");
+    $mol_style_attach("mol/check/expand/expand.view.css", "[mol_check_expand] {\n\tmin-width: 20px;\n}\n\n:where([mol_check_expand][disabled]) [mol_check_expand_icon] {\n\tvisibility: hidden;\n}\n\n[mol_check_expand_icon] {\n\tbox-shadow: none;\n\tmargin-inline-start: -0.375rem;\n}\n[mol_check_expand_icon] {\n\ttransform: rotateZ(0deg);\n}\n\n:where([mol_check_checked]) [mol_check_expand_icon] {\n\ttransform: rotateZ(90deg);\n}\n\n[mol_check_expand_icon] {\n\tvertical-align: text-top;\n}\n\n[mol_check_expand_label] {\n\tmargin-inline-start: 0;\n}\n");
 })($ || ($ = {}));
 
 ;
@@ -8511,6 +12215,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -8654,7 +12359,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("mol/grid/grid.view.css", "[mol_grid] {\n\tdisplay: block;\n\tflex: 0 1 auto;\n\tposition: relative;\n\toverflow-x: auto;\n}\n\n[mol_grid_gap] {\n\tposition: absolute;\n\tpadding: .1px;\n\ttop: 0;\n\ttransform: translateZ(0);\n}\n\n[mol_grid_table] {\n\tborder-spacing: 0;\n\tdisplay: table-row-group;\n\tposition: relative;\n}\n\n[mol_grid_table] > * {\n\tdisplay: table-row;\n\ttransition: none;\n}\n\n[mol_grid_head] > *,\n[mol_grid_table] > * > * {\n\tdisplay: table-cell;\n\tpadding: var(--mol_gap_text);\n\twhite-space: nowrap;\n\tvertical-align: middle;\n\tbox-shadow: inset 2px 2px 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_row]:where(:first-child) > * {\n\tbox-shadow: inset 2px 0 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_table] > * > *:where(:first-child) {\n\tbox-shadow: inset 0px 2px 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_head] > * {\n\tbox-shadow: inset 2px -2px 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_head] > *:where(:first-child) {\n\tbox-shadow: inset 0px -2px 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_table] > [mol_grid_row]:where(:first-child) > *:where(:first-child) {\n\tbox-shadow: none;\n}\t\n\n[mol_grid_head] {\n\tdisplay: table-row;\n\ttransform: none !important;\n}\n\n/* [mol_grid_cell_number] {\n\ttext-align: right;\n} */\n\n[mol_grid_col_head] {\n\tfont-weight: inherit;\n\ttext-align: inherit;\n\tdisplay: table-cell;\n\tcolor: var(--mol_theme_shade);\n}\n\n[mol_grid_cell_dimmer] {\n\tdisplay: inline-block;\n\tvertical-align: inherit;\n}\n");
+    $mol_style_attach("mol/grid/grid.view.css", "[mol_grid] {\n\tdisplay: block;\n\tflex: 0 1 auto;\n\tposition: relative;\n\toverflow-x: auto;\n}\n\n[mol_grid_gap] {\n\tposition: absolute;\n\tpadding: .1px;\n\ttop: 0;\n\ttransform: translateZ(0);\n}\n\n[mol_grid_table] {\n\tborder-spacing: 0;\n\tdisplay: table-row-group;\n\tposition: relative;\n}\n\n[mol_grid_table] > * {\n\tdisplay: table-row;\n\ttransition: none;\n}\n\n[mol_grid_head] > *,\n[mol_grid_table] > * > * {\n\tdisplay: table-cell;\n\tpadding: var(--mol_gap_text);\n\twhite-space: nowrap;\n\tvertical-align: middle;\n\tbox-shadow: inset 2px 2px 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_row]:where(:first-child) > * {\n\tbox-shadow: inset 2px 0 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_table] > * > *:where(:first-child) {\n\tbox-shadow: inset 0px 2px 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_head] > * {\n\tbox-shadow: inset 2px -2px 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_head] > *:where(:first-child) {\n\tbox-shadow: inset 0px -2px 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_table] > [mol_grid_row]:where(:first-child) > *:where(:first-child) {\n\tbox-shadow: none;\n}\t\n\n[mol_grid_head] {\n\tdisplay: table-row;\n\ttransform: none !important;\n}\n\n/* [mol_grid_cell_number] {\n\ttext-align: end;\n} */\n\n[mol_grid_col_head] {\n\tfont-weight: inherit;\n\ttext-align: inherit;\n\tdisplay: table-cell;\n\tcolor: var(--mol_theme_shade);\n}\n\n[mol_grid_cell_dimmer] {\n\tdisplay: inline-block;\n\tvertical-align: inherit;\n}\n");
 })($ || ($ = {}));
 
 ;
@@ -8715,6 +12420,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -8789,6 +12495,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -8798,6 +12505,7 @@ var $;
         class $mol_link_iconed extends $.$mol_link_iconed {
             icon() {
                 return `https://favicon.yandex.net/favicon/${this.host()}?color=0,0,0,0&size=32&stub=1`;
+                // return `https://api.faviconkit.com/${ this.host() }/16`
             }
             host() {
                 const base = this.$.$mol_state_arg.href();
@@ -8901,6 +12609,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -8990,6 +12699,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 	($.$mol_frame) = class $mol_frame extends ($.$mol_embed_native) {
 		allow(){
@@ -9036,14 +12746,19 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_frame_demo
+         */
         class $mol_frame extends $.$mol_frame {
             window() {
+                // if( this.html() ) return ( this.dom_node() as HTMLIFrameElement ).contentWindow!
                 return super.window();
             }
             allow() {
@@ -9132,6 +12847,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -9165,6 +12881,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -9205,6 +12922,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -9241,6 +12959,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -9326,6 +13045,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -9422,12 +13142,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Component which expands any content on title click.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_expander_demo
+         */
         class $mol_expander extends $.$mol_expander {
             rows() {
                 return [
@@ -9461,14 +13186,17 @@ var $;
 		block_content(id){
 			return [];
 		}
-		uri_resolve(id){
-			return "";
-		}
 		quote_text(id){
 			return "";
 		}
 		highlight(){
 			return "";
+		}
+		uri_resolve(id){
+			return "";
+		}
+		code_sidebar_showed(){
+			return true;
 		}
 		list_type(id){
 			return "-";
@@ -9487,12 +13215,6 @@ var $;
 		}
 		pre_themes(id){
 			return [];
-		}
-		code_sidebar_showed(){
-			return true;
-		}
-		pre_sidebar_showed(){
-			return (this.code_sidebar_showed());
 		}
 		table_head_cells(id){
 			return [];
@@ -9539,6 +13261,9 @@ var $;
 		Spoiler_label(id){
 			const obj = new this.$.$mol_text();
 			(obj.text) = () => ((this.spoiler_label(id)));
+			(obj.highlight) = () => ((this.highlight()));
+			(obj.uri_resolve) = (id) => ((this.uri_resolve(id)));
+			(obj.code_sidebar_showed) = () => ((this.code_sidebar_showed()));
 			return obj;
 		}
 		spoiler_content(id){
@@ -9547,6 +13272,9 @@ var $;
 		Spoiler_content(id){
 			const obj = new this.$.$mol_text();
 			(obj.text) = () => ((this.spoiler_content(id)));
+			(obj.highlight) = () => ((this.highlight()));
+			(obj.uri_resolve) = (id) => ((this.uri_resolve(id)));
+			(obj.code_sidebar_showed) = () => ((this.code_sidebar_showed()));
 			return obj;
 		}
 		uri_base(){
@@ -9574,18 +13302,20 @@ var $;
 		}
 		Quote(id){
 			const obj = new this.$.$mol_text();
-			(obj.uri_resolve) = (id) => ((this.uri_resolve(id)));
 			(obj.text) = () => ((this.quote_text(id)));
-			(obj.highlight) = () => ((this.highlight()));
 			(obj.auto_scroll) = () => (null);
+			(obj.highlight) = () => ((this.highlight()));
+			(obj.uri_resolve) = (id) => ((this.uri_resolve(id)));
+			(obj.code_sidebar_showed) = () => ((this.code_sidebar_showed()));
 			return obj;
 		}
 		List(id){
 			const obj = new this.$.$mol_text_list();
-			(obj.uri_resolve) = (id) => ((this.uri_resolve(id)));
 			(obj.type) = () => ((this.list_type(id)));
 			(obj.text) = () => ((this.list_text(id)));
 			(obj.highlight) = () => ((this.highlight()));
+			(obj.uri_resolve) = (id) => ((this.uri_resolve(id)));
+			(obj.code_sidebar_showed) = () => ((this.code_sidebar_showed()));
 			return obj;
 		}
 		item_index(id){
@@ -9605,7 +13335,7 @@ var $;
 			(obj.row_themes) = () => ((this.pre_themes(id)));
 			(obj.highlight) = () => ((this.highlight()));
 			(obj.uri_resolve) = (id) => ((this.uri_resolve(id)));
-			(obj.sidebar_showed) = () => ((this.pre_sidebar_showed()));
+			(obj.sidebar_showed) = () => ((this.code_sidebar_showed()));
 			return obj;
 		}
 		Cut(id){
@@ -9627,9 +13357,10 @@ var $;
 		Table_cell(id){
 			const obj = new this.$.$mol_text();
 			(obj.auto_scroll) = () => (null);
+			(obj.text) = () => ((this.table_cell_text(id)));
 			(obj.highlight) = () => ((this.highlight()));
 			(obj.uri_resolve) = (id) => ((this.uri_resolve(id)));
-			(obj.text) = () => ((this.table_cell_text(id)));
+			(obj.code_sidebar_showed) = () => ((this.code_sidebar_showed()));
 			return obj;
 		}
 		Grid(id){
@@ -9645,9 +13376,10 @@ var $;
 		Grid_cell(id){
 			const obj = new this.$.$mol_text();
 			(obj.auto_scroll) = () => (null);
+			(obj.text) = () => ((this.grid_cell_text(id)));
 			(obj.highlight) = () => ((this.highlight()));
 			(obj.uri_resolve) = (id) => ((this.uri_resolve(id)));
-			(obj.text) = () => ((this.grid_cell_text(id)));
+			(obj.code_sidebar_showed) = () => ((this.code_sidebar_showed()));
 			return obj;
 		}
 		String(id){
@@ -9757,12 +13489,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Markdown visualizer.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_text_demo
+         */
         class $mol_text extends $.$mol_text {
             flow_tokens() {
                 const tokens = [];
@@ -9856,7 +13593,7 @@ var $;
                     .map((row, rowId) => {
                     const cells = [];
                     for (const line of row.trim().split(/\r?\n/)) {
-                        const [_, indent, content] = /^( *)! (.*)/.exec(line);
+                        const [_, indent, content] = /^( *)! (.*)/.exec(line) ?? ['', '', ''];
                         const col = Math.ceil(indent.length / 2);
                         cells[col] = (cells[col] ? cells[col] + '\n' : '') + content;
                     }
@@ -10095,7 +13832,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("mol/text/text/text.view.css", "[mol_text] {\n\tline-height: 1.5em;\n\tbox-sizing: border-box;\n\tborder-radius: var(--mol_gap_round);\n\twhite-space: pre-line;\n\tdisplay: flex;\n\tflex-direction: column;\n\tflex: 0 0 auto;\n\ttab-size: 4;\n}\n\n[mol_text_paragraph] {\n\tpadding: var(--mol_gap_text);\n\toverflow: auto;\n\toverflow-x: overlay;\n\tmax-width: 100%;\n\tdisplay: block;\n\tmax-width: 60rem;\n\tbreak-inside: avoid;\n}\n\n[mol_text_spoiler_label_paragraph] {\n\tpadding: 0;\n}\n\n[mol_text_span] {\n\tdisplay: inline;\n}\n\n[mol_text_string] {\n\tdisplay: inline;\n\tflex: 0 1 auto;\n\twhite-space: normal;\n}\n\n[mol_text_quote] {\n\tmargin: var(--mol_gap_block);\n\tpadding: var(--mol_gap_block);\n\tbackground: var(--mol_theme_card);\n\tbox-shadow: 0 0 0 1px var(--mol_theme_back);\n\tbreak-inside: avoid;\n}\n\n[mol_text_header] {\n\tdisplay: block;\n\ttext-shadow: 0 0;\n\tfont-weight: normal;\n\tbreak-after: avoid;\n}\n\n* + [mol_text_header] {\n\tmargin-top: 0.75rem;\n}\n\nh1[mol_text_header] {\n\tfont-size: 1.5rem;\n}\n\nh2[mol_text_header] {\n\tfont-size: 1.5rem;\n\tfont-style: italic;\n}\n\nh3[mol_text_header] {\n\tfont-size: 1.25rem;\n}\n\nh4[mol_text_header] {\n\tfont-size: 1.25em;\n\tfont-style: italic;\n}\n\nh5[mol_text_header] {\n\tfont-size: 1rem;\n}\n\nh6[mol_text_header] {\n\tfont-size: 1rem;\n\tfont-style: italic;\n}\n\n[mol_text_header_link] {\n\tcolor: inherit;\n}\n\n[mol_text_table] {\n\tbreak-inside: avoid;\n}\n\n[mol_text_table_cell] {\n\twidth: auto;\n\tdisplay: table-cell;\n\tvertical-align: baseline;\n\tpadding: 0;\n\tborder-radius: 0;\n}\n\n[mol_text_grid] {\n\tbreak-inside: avoid;\n}\n\n[mol_text_grid_cell] {\n\twidth: auto;\n\tdisplay: table-cell;\n\tvertical-align: top;\n\tpadding: 0;\n\tborder-radius: 0;\n}\n\n[mol_text_cut] {\n\tborder: none;\n\twidth: 100%;\n\tbox-shadow: 0 0 0 1px var(--mol_theme_line);\n}\n\n[mol_text_link_http],\n[mol_text_link] {\n\tpadding: 0;\n\tdisplay: inline;\n\twhite-space: nowrap;\n}\n\n[mol_text_link_icon] + [mol_text_embed] {\n\tmargin-left: -1.5rem;\n}\n\n[mol_text_embed_youtube] {\n\tdisplay: inline;\n}\n\n[mol_text_embed_youtube_image],\n[mol_text_embed_youtube_frame],\n[mol_text_embed_object] {\n\tobject-fit: contain;\n\tobject-position: center;\n\twidth: 100vw;\n\tmax-height: calc( 100vh - 6rem );\n}\n[mol_text_embed_object_fallback] {\n\tpadding: 0;\n}\n[mol_text_embed_image] {\n\tobject-fit: contain;\n\tobject-position: center;\n\tdisplay: inline;\n\t/* max-height: calc( 100vh - 6rem ); */\n\tvertical-align: top;\n}\n\n[mol_text_pre] {\n\twhite-space: pre;\n\toverflow-x: auto;\n\toverflow-x: overlay;\n\ttab-size: 2;\n\tbreak-inside: avoid;\n}\n\n[mol_text_code_line] {\n\tdisplay: inline-block;\n}\n\n[mol_text_type=\"strong\"] {\n\ttext-shadow: 0 0;\n\tfilter: contrast(1.5);\n}\n\n[mol_text_type=\"emphasis\"] {\n\tfont-style: italic;\n}\n\n[mol_text_type=\"insert\"] {\n\tcolor: var(--mol_theme_special);\n}\n\n[mol_text_type=\"delete\"] {\n\tcolor: var(--mol_theme_shade);\n}\n\n[mol_text_type=\"remark\"] {\n\tcolor: var(--mol_theme_shade);\n}\n\n[mol_text_type=\"quote\"] {\n\tfont-style: italic;\n}\n");
+    $mol_style_attach("mol/text/text/text.view.css", "[mol_text] {\n\tline-height: 1.5em;\n\tbox-sizing: border-box;\n\tborder-radius: var(--mol_gap_round);\n\twhite-space: pre-line;\n\tdisplay: flex;\n\tflex-direction: column;\n\tflex: 0 0 auto;\n\ttab-size: 4;\n}\n\n[mol_text_paragraph] {\n\tpadding: var(--mol_gap_text);\n\toverflow: auto;\n\toverflow-x: overlay;\n\tmax-width: 100%;\n\tdisplay: block;\n\tmax-width: 60rem;\n\tbreak-inside: avoid;\n}\n\n[mol_text_spoiler_label_paragraph] {\n\tpadding: 0;\n}\n\n[mol_text_span] {\n\tdisplay: inline;\n}\n\n[mol_text_string] {\n\tdisplay: inline;\n\tflex: 0 1 auto;\n\twhite-space: normal;\n}\n\n[mol_text_quote] {\n\tmargin: var(--mol_gap_block);\n\tpadding: var(--mol_gap_block);\n\tbackground: var(--mol_theme_card);\n\tbox-shadow: 0 0 0 1px var(--mol_theme_back);\n\tbreak-inside: avoid;\n}\n\n[mol_text_header] {\n\tdisplay: block;\n\ttext-shadow: 0 0;\n\tfont-weight: normal;\n\tbreak-after: avoid;\n\tletter-spacing: 2px;\n}\n\n* + [mol_text_header] {\n\tmargin-top: 0.75rem;\n}\n\nh1[mol_text_header] {\n\tfont-size: 1.5rem;\n}\n\nh2[mol_text_header] {\n\tfont-size: 1.5rem;\n\tfont-style: italic;\n}\n\nh3[mol_text_header] {\n\tfont-size: 1.25rem;\n}\n\nh4[mol_text_header] {\n\tfont-size: 1.25em;\n\tfont-style: italic;\n}\n\nh5[mol_text_header] {\n\tfont-size: 1rem;\n}\n\nh6[mol_text_header] {\n\tfont-size: 1rem;\n\tfont-style: italic;\n}\n\n[mol_text_header_link] {\n\tcolor: inherit;\n}\n\n[mol_text_table] {\n\tbreak-inside: avoid;\n}\n\n[mol_text_table_cell] {\n\twidth: auto;\n\tdisplay: table-cell;\n\tvertical-align: baseline;\n\tpadding: 0;\n\tborder-radius: 0;\n}\n\n[mol_text_grid] {\n\tbreak-inside: avoid;\n}\n\n[mol_text_grid_cell] {\n\twidth: auto;\n\tdisplay: table-cell;\n\tvertical-align: top;\n\tpadding: 0;\n\tborder-radius: 0;\n}\n\n[mol_text_cut] {\n\tborder: none;\n\twidth: 100%;\n\tbox-shadow: 0 0 0 1px var(--mol_theme_line);\n}\n\n[mol_text_link_http],\n[mol_text_link] {\n\tpadding: 0;\n\tdisplay: inline;\n\twhite-space: nowrap;\n}\n\n[mol_text_link_icon] + [mol_text_embed] {\n\tmargin-inline-start: -1.5rem;\n}\n\n[mol_text_embed_youtube] {\n\tdisplay: inline;\n}\n\n[mol_text_embed_youtube_image],\n[mol_text_embed_youtube_frame],\n[mol_text_embed_object] {\n\tobject-fit: contain;\n\tobject-position: center;\n\twidth: 100vw;\n\tmax-height: calc( 100vh - 6rem );\n}\n[mol_text_embed_object_fallback] {\n\tpadding: 0;\n}\n[mol_text_embed_image] {\n\tobject-fit: contain;\n\tobject-position: center;\n\tdisplay: inline;\n\t/* max-height: calc( 100vh - 6rem ); */\n\tvertical-align: top;\n}\n\n[mol_text_pre] {\n\twhite-space: pre;\n\toverflow-x: auto;\n\toverflow-x: overlay;\n\ttab-size: 2;\n\tbreak-inside: avoid;\n}\n\n[mol_text_code_line] {\n\tdisplay: inline-block;\n}\n\n[mol_text_type=\"strong\"] {\n\ttext-shadow: 0 0;\n\tfilter: contrast(1.5);\n}\n\n[mol_text_type=\"emphasis\"] {\n\tfont-style: italic;\n}\n\n[mol_text_type=\"insert\"] {\n\tcolor: var(--mol_theme_special);\n}\n\n[mol_text_type=\"delete\"] {\n\tcolor: var(--mol_theme_shade);\n}\n\n[mol_text_type=\"remark\"] {\n\tcolor: var(--mol_theme_shade);\n}\n\n[mol_text_type=\"quote\"] {\n\tfont-style: italic;\n}\n");
 })($ || ($ = {}));
 
 ;
@@ -10131,15 +13868,17 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("mol/text/list/list.view.css", "[mol_text_list] {\r\n\tpadding-left: 1.75rem;\r\n}\r\n\r\n[mol_text_list_item] {\r\n\tcontain: none;\r\n\tdisplay: list-item;\r\n}\r\n\r\n[mol_text_list_item]::before {\r\n\tcontent: attr( mol_text_list_item_index ) \".\";\r\n\twidth: 1.25rem;\r\n\tdisplay: inline-block;\r\n\tposition: absolute;\r\n\tmargin-left: -1.75rem;\r\n\ttext-align: end;\r\n}\r\n\r\n[mol_text_list_type=\"-\"] > [mol_text_list_item]::before,\r\n[mol_text_list_type=\"*\"] > [mol_text_list_item]::before {\r\n\tcontent: \"•\";\r\n}\r\n");
+    $mol_style_attach("mol/text/list/list.view.css", "[mol_text_list] {\n\tpadding-inline-start: 1.75rem;\n}\n\n[mol_text_list_item] {\n\tcontain: none;\n\tdisplay: list-item;\n}\n\n[mol_text_list_item]::before {\n\tcontent: attr( mol_text_list_item_index ) \".\";\n\twidth: 1.25rem;\n\tdisplay: inline-block;\n\tposition: absolute;\n\tmargin-inline-start: -1.75rem;\n\ttext-align: end;\n}\n\n[mol_text_list_type=\"-\"] > [mol_text_list_item]::before,\n[mol_text_list_type=\"*\"] > [mol_text_list_item]::before {\n\tcontent: \"•\";\n}\n");
 })($ || ($ = {}));
 
 ;
 "use strict";
 
+
 ;
 	($.$eve_text) = class $eve_text extends ($.$eve_surface) {
-		content(){
+		content(next){
+			if(next !== undefined) return next;
 			return "";
 		}
 		Body(){
@@ -10147,7 +13886,8 @@ var $;
 			(obj.text) = () => ((this.content()));
 			return obj;
 		}
-		variant(){
+		variant(next){
+			if(next !== undefined) return next;
 			return "text";
 		}
 		colors(next){
@@ -10158,8 +13898,13 @@ var $;
 			if(next !== undefined) return next;
 			return null;
 		}
-		text_variant(){
-			return "bodyMd";
+		text_role(next){
+			if(next !== undefined) return next;
+			return "body";
+		}
+		text_variant(next){
+			if(next !== undefined) return next;
+			return null;
 		}
 		text_align(){
 			return "start";
@@ -10178,14 +13923,19 @@ var $;
 			return [(this.Body())];
 		}
 	};
+	($mol_mem(($.$eve_text.prototype), "content"));
 	($mol_mem(($.$eve_text.prototype), "Body"));
+	($mol_mem(($.$eve_text.prototype), "variant"));
 	($mol_mem(($.$eve_text.prototype), "colors"));
 	($mol_mem(($.$eve_text.prototype), "interactive"));
+	($mol_mem(($.$eve_text.prototype), "text_role"));
+	($mol_mem(($.$eve_text.prototype), "text_variant"));
 	($mol_mem(($.$eve_text.prototype), "font_weight_override"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -10193,25 +13943,41 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Семантический текст (роли типографики идентики).
+         *
+         * Компоненты просят РОЛЬ (`text_role`), а не стиль конкретного бренда:
+         * активная идентика резолвит роль в свой текстовый стиль строго
+         * (нет роли у бренда — падение, без молчаливых фолбэков).
+         * `text_variant` — escape hatch для демо витрины: прямое имя стиля,
+         * но строго существующего в рамках активной идентики.
+         *
+         * Colors / interactive: `$eve_surface` (`text`).
+         * `variable_font`: same trade-off as MO `Typography` + `TypographyProvider` — `font-variation-settings: "wght"` vs `font-weight` (Safari).
+         */
         class $eve_text extends $.$eve_text {
-            static TEXT_VARIANTS = [
-                'headingXs',
-                'headingSm',
-                'headingMd',
-                'headingLg',
-                'headingXl',
-                'heading2xl',
-                'heading3xl',
-                'bodyXs',
-                'bodySm',
-                'bodyMd',
-                'bodyLg',
-            ];
             static TEXT_ALIGNS = ['start', 'center', 'end', 'justify'];
             static FONT_WEIGHT_OVERRIDES = ['regular', 'medium', 'semibold', 'bold'];
+            /** Non-exclusive; combine e.g. `underline` + `strikethrough`. */
             static MODIFIERS = ['uppercase', 'strikethrough', 'underline'];
+            /** Роль типографики: что у текста СЕМАНТИЧЕСКИ, независимо от бренда. */
+            text_role(next) {
+                if (next && !$eve_identity_text_roles.includes(next)) {
+                    $mol_fail(new $eve_identity_failure(`Неизвестная текстовая роль «${next}».`));
+                }
+                return next ?? 'body';
+            }
+            /**
+             * Имя текстового стиля активной идентики: явное (escape hatch,
+             * проверяется строго) либо резолв роли.
+             */
             text_variant(next) {
-                return next ?? 'bodyMd';
+                if (next) {
+                    // Строго: стиль должен существовать в рамках того же бренда
+                    $eve_identity_text_style_by_name(next);
+                    return next;
+                }
+                return $eve_identity_text_style(this.text_role()).name;
             }
             text_align(next) {
                 return next ?? 'start';
@@ -10219,9 +13985,13 @@ var $;
             font_weight_override(next) {
                 return next ?? null;
             }
+            /**
+             * Variable font axis `wght` via `font-variation-settings` instead of `font-weight` (MO Typography / Safari).
+             */
             variable_font(next) {
                 return next ?? false;
             }
+            /** Only `MODIFIERS` tokens; order preserved for stable `eve_text_modifiers` attr. `modifiers()` comes from the view tree — do not `@$mol_mem` it or it overrides `$eve_link` etc. */
             modifiers_normalized() {
                 const allow = new Set($eve_text.MODIFIERS);
                 const out = [];
@@ -10234,8 +14004,9 @@ var $;
                 }
                 return out;
             }
-            content() {
-                return '';
+            /** Контент текста: канал-курсор (пишется тестами/биндингами). */
+            content(next) {
+                return next ?? '';
             }
             attr() {
                 const base = super.attr();
@@ -10243,6 +14014,7 @@ var $;
                 const mods = this.modifiers_normalized();
                 return {
                     ...base,
+                    eve_text_role: this.text_role(),
                     eve_text_variant: this.text_variant(),
                     eve_text_align: this.text_align(),
                     ...(fw ? { eve_text_font_weight: fw } : {}),
@@ -10251,6 +14023,9 @@ var $;
                 };
             }
         }
+        __decorate([
+            $mol_mem
+        ], $eve_text.prototype, "text_role", null);
         __decorate([
             $mol_mem
         ], $eve_text.prototype, "text_variant", null);
@@ -10277,17 +14052,23 @@ var $;
     var $$;
     (function ($$) {
         const { rem } = $mol_style_unit;
-        const w = (size, wght, line) => ({
-            fontSize: rem(size),
-            lineHeight: String(line),
-            fontWeight: String(wght),
-            '--eve_text_wght': String(wght),
-        });
+        /**
+         * Unstyled-ядро текста: структура и потребление фиксированных переменных
+         * --eve_text_{size,line,wght,font}. Значения переменных прикладывает
+         * styled-слой идентики (правила `[eve_text_variant="..."]` из паков).
+         */
+        const w_defaults = {
+            fontSize: 'var(--eve_text_size, 0.875rem)',
+            lineHeight: 'var(--eve_text_line, 1.5)',
+            fontWeight: 'var(--eve_text_wght, 400)',
+            fontFamily: 'var(--eve_text_font, inherit)',
+        };
         $mol_style_define($eve_text, {
             margin: 0,
             Body: {
                 margin: 0,
                 display: 'block',
+                ...w_defaults,
             },
             '@': {
                 eve_text_align: {
@@ -10302,19 +14083,7 @@ var $;
                     semibold: { Body: { fontWeight: '600', '--eve_text_wght': '600' } },
                     bold: { Body: { fontWeight: '700', '--eve_text_wght': '700' } },
                 },
-                eve_text_variant: {
-                    headingXs: { Body: w(0.75, 600, 1.25) },
-                    headingSm: { Body: w(0.875, 600, 1.25) },
-                    headingMd: { Body: w(1, 600, 1.3) },
-                    headingLg: { Body: w(1.125, 700, 1.3) },
-                    headingXl: { Body: w(1.25, 700, 1.3) },
-                    heading2xl: { Body: w(1.5, 700, 1.25) },
-                    heading3xl: { Body: w(1.875, 700, 1.2) },
-                    bodyXs: { Body: w(0.6875, 400, 1.4) },
-                    bodySm: { Body: w(0.75, 400, 1.45) },
-                    bodyMd: { Body: w(0.875, 400, 1.5) },
-                    bodyLg: { Body: w(1, 400, 1.5) },
-                },
+                /* After variant / weight: do not mix `font-weight` with `font-variation-settings` (Safari). */
                 eve_text_variable: {
                     true: {
                         Body: {
@@ -10325,6 +14094,7 @@ var $;
                 },
             },
         });
+        /* MO `.mo-typography_variable`: Safari + variable fonts (not typed in $mol_style_define). */
         $mol_style_attach('eve/text/text.variable.css', `[eve_text_variable] [mol_text] {
 	-webkit-font-smoothing: antialiased;
 	text-rendering: geometricPrecision;
@@ -10350,26 +14120,37 @@ var $;
 
 ;
 	($.$eve_flex) = class $eve_flex extends ($.$eve_surface) {
-		direction(){
+		direction(next){
+			if(next !== undefined) return next;
 			return "row";
 		}
-		justify_content(){
+		justify_content(next){
+			if(next !== undefined) return next;
 			return "flex-start";
 		}
-		align_items(){
+		align_items(next){
+			if(next !== undefined) return next;
 			return "stretch";
 		}
-		wrap(){
+		wrap(next){
+			if(next !== undefined) return next;
 			return "nowrap";
 		}
-		gap(){
+		gap(next){
+			if(next !== undefined) return next;
 			return null;
 		}
 	};
+	($mol_mem(($.$eve_flex.prototype), "direction"));
+	($mol_mem(($.$eve_flex.prototype), "justify_content"));
+	($mol_mem(($.$eve_flex.prototype), "align_items"));
+	($mol_mem(($.$eve_flex.prototype), "wrap"));
+	($mol_mem(($.$eve_flex.prototype), "gap"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -10377,6 +14158,9 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Well-known basic flex component.
+         */
         class $eve_flex extends $.$eve_flex {
             static DIRECTIONS = [
                 'row',
@@ -10507,26 +14291,31 @@ var $;
 
 ;
 	($.$eve_link) = class $eve_link extends ($.$eve_text) {
-		variant(){
+		variant(next){
+			if(next !== undefined) return next;
 			return "text";
 		}
-		colors(){
+		colors(next){
+			if(next !== undefined) return next;
 			return "primary";
 		}
 		interactive(){
 			return true;
 		}
-		text_variant(){
-			return "bodyMd";
+		text_role(){
+			return "link_text";
 		}
 		modifiers(){
-			return [underline];
+			return ["underline"];
 		}
 	};
+	($mol_mem(($.$eve_link.prototype), "variant"));
+	($mol_mem(($.$eve_link.prototype), "colors"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -10534,6 +14323,7 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /** Standalone link text: `$eve_text` + `interactive` + `underline` modifier. */
         class $eve_link extends $.$eve_link {
         }
         $$.$eve_link = $eve_link;
@@ -10547,7 +14337,7 @@ var $;
 		}
 		How_title(){
 			const obj = new this.$.$eve_text();
-			(obj.text_variant) = () => ("headingSm");
+			(obj.text_role) = () => ("subheading");
 			(obj.content) = () => ((this.how_to_title()));
 			return obj;
 		}
@@ -10583,6 +14373,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -10635,6 +14426,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 	($.$eve_app_source) = class $eve_app_source extends ($.$mol_link_source) {
 		Icon(){
@@ -10662,6 +14454,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -10698,6 +14491,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -10722,6 +14516,7 @@ var $;
         const { rem, px, vh } = $mol_style_unit;
         $mol_style_define($eve_app_page_sb_page, {
             flexGrow: '1',
+            // [mol_book2] > *
             boxShadow: 'none !important',
             Head: {
                 background: {
@@ -10777,12 +14572,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Root component for adaptivity to various screen sizes. Implements booklet UX.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_book2_demo
+         */
         class $mol_book2 extends $.$mol_book2 {
             pages_deep() {
                 let result = [];
@@ -10825,6 +14625,7 @@ var $;
                             left: p.offsetLeft + p.offsetWidth - b.offsetWidth,
                             behavior: 'smooth',
                         });
+                        // new this.$.$mol_after_timeout( 1000, ()=> n.bring() )
                     });
                     break;
                 }
@@ -10852,296 +14653,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("mol/book2/book2.view.css", "[mol_book2] {\n\tdisplay: flex;\n\tflex-flow: row nowrap;\n\talign-items: stretch;\n\tflex: 1 1 auto;\n\talign-self: stretch;\n\tmargin: 0;\n\t/* box-shadow: 0 0 0 1px var(--mol_theme_line); */\n\t/* transform: translateZ(0); */\n\ttransition: none;\n\tscroll-snap-type: x mandatory;\n\t/* padding: 0 1px;\n\tscroll-padding: 0 1px;\n\tgap: 1px; */\n}\n\n[mol_book2] > * {\n/* \tflex: none; */\n\tscroll-snap-stop: always;\n\tscroll-snap-align: end;\n\tposition: relative;\n\tmin-height: 100%;\n\tmax-height: 100%;\n\tmax-width: 100%;\n\tflex-shrink: 0;\n\tbox-shadow: inset 0 0 0 1px var(--mol_theme_field);\n}\n\n[mol_book2] > *:not(:first-of-type):before,\n[mol_book2] > *:not(:last-of-type)::after {\n\tcontent: '';\n\tposition: absolute;\n\ttop: 1.5rem;\n\twidth: 3px;\n\theight: 1rem;\n\tbackground: linear-gradient(\n\t\tto bottom,\n\t\tvar(--mol_theme_special) 0%,\n\t\tvar(--mol_theme_special) 14%,\n\t\ttransparent 15%,\n\t\ttransparent 42%,\n\t\tvar(--mol_theme_special) 43%,\n\t\tvar(--mol_theme_special) 57%,\n\t\ttransparent 58%,\n\t\ttransparent 85%,\n\t\tvar(--mol_theme_special) 86%,\n\t\tvar(--mol_theme_special) 100%\n\t);\n\topacity: .5;\n\tz-index: var(--mol_layer_speck);\n}\n[mol_book2] > *:not(:first-of-type):before {\n\tleft: -3px;\n}\n[mol_book2] > *:not(:last-of-type)::after {\n\tright: -3px;\n}\n\n:where([mol_book2]) > * {\n\tbackground-color: var(--mol_theme_card);\n\t/* box-shadow: 0 0 0 1px var(--mol_theme_back); */\n}\n\n[mol_book2] > [mol_book2] {\n\tdisplay: contents;\n}\n\n[mol_book2] > *:first-child {\n\tscroll-snap-align: start;\n}\n\n[mol_book2] > [mol_view] {\n\ttransform: none; /* prevent content clipping */\n}\n\n[mol_book2_placeholder] {\n\tflex: 1 1 0;\n\tbackground: none;\n}\n\n[mol_book2_gap] {\n\tbackground: none;\n\tflex-grow: 1;\n\tscroll-snap-align: none;\n\tmargin-right: -1px;\n\tbox-shadow: none;\n}\n\n[mol_book2_gap]::before,\n[mol_book2_gap]::after {\n\tdisplay: none;\n}\n");
-})($ || ($ = {}));
-
-;
-	($.$mol_hotkey) = class $mol_hotkey extends ($.$mol_plugin) {
-		keydown(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		event(){
-			return {...(super.event()), "keydown": (next) => (this.keydown(next))};
-		}
-		key(){
-			return {};
-		}
-		mod_ctrl(){
-			return false;
-		}
-		mod_alt(){
-			return false;
-		}
-		mod_shift(){
-			return false;
-		}
-	};
-	($mol_mem(($.$mol_hotkey.prototype), "keydown"));
-
-
-;
-"use strict";
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $mol_hotkey extends $.$mol_hotkey {
-            key() {
-                return super.key();
-            }
-            keydown(event) {
-                if (!event)
-                    return;
-                if (event.defaultPrevented)
-                    return;
-                let name = $mol_keyboard_code[event.keyCode];
-                if (this.mod_ctrl() !== (event.ctrlKey || event.metaKey))
-                    return;
-                if (this.mod_alt() !== event.altKey)
-                    return;
-                if (this.mod_shift() !== event.shiftKey)
-                    return;
-                const handle = this.key()[name];
-                if (handle)
-                    handle(event);
-            }
-        }
-        $$.$mol_hotkey = $mol_hotkey;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$mol_string) = class $mol_string extends ($.$mol_view) {
-		selection_watcher(){
-			return null;
-		}
-		error_report(){
-			return null;
-		}
-		disabled(){
-			return false;
-		}
-		value(next){
-			if(next !== undefined) return next;
-			return "";
-		}
-		value_changed(next){
-			return (this.value(next));
-		}
-		hint(){
-			return "";
-		}
-		hint_visible(){
-			return (this.hint());
-		}
-		spellcheck(){
-			return true;
-		}
-		autocomplete_native(){
-			return "";
-		}
-		selection_end(){
-			return 0;
-		}
-		selection_start(){
-			return 0;
-		}
-		keyboard(){
-			return "text";
-		}
-		enter(){
-			return "go";
-		}
-		length_max(){
-			return +Infinity;
-		}
-		type(next){
-			if(next !== undefined) return next;
-			return "text";
-		}
-		event_change(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		submit_with_ctrl(){
-			return false;
-		}
-		submit(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		Submit(){
-			const obj = new this.$.$mol_hotkey();
-			(obj.mod_ctrl) = () => ((this.submit_with_ctrl()));
-			(obj.key) = () => ({"enter": (next) => (this.submit(next))});
-			return obj;
-		}
-		dom_name(){
-			return "input";
-		}
-		enabled(){
-			return true;
-		}
-		minimal_height(){
-			return 40;
-		}
-		autocomplete(){
-			return false;
-		}
-		selection(next){
-			if(next !== undefined) return next;
-			return [0, 0];
-		}
-		auto(){
-			return [(this.selection_watcher()), (this.error_report())];
-		}
-		field(){
-			return {
-				...(super.field()), 
-				"disabled": (this.disabled()), 
-				"value": (this.value_changed()), 
-				"placeholder": (this.hint_visible()), 
-				"spellcheck": (this.spellcheck()), 
-				"autocomplete": (this.autocomplete_native()), 
-				"selectionEnd": (this.selection_end()), 
-				"selectionStart": (this.selection_start()), 
-				"inputMode": (this.keyboard()), 
-				"enterkeyhint": (this.enter())
-			};
-		}
-		attr(){
-			return {
-				...(super.attr()), 
-				"maxlength": (this.length_max()), 
-				"type": (this.type())
-			};
-		}
-		event(){
-			return {...(super.event()), "input": (next) => (this.event_change(next))};
-		}
-		plugins(){
-			return [(this.Submit())];
-		}
-	};
-	($mol_mem(($.$mol_string.prototype), "value"));
-	($mol_mem(($.$mol_string.prototype), "type"));
-	($mol_mem(($.$mol_string.prototype), "event_change"));
-	($mol_mem(($.$mol_string.prototype), "submit"));
-	($mol_mem(($.$mol_string.prototype), "Submit"));
-	($mol_mem(($.$mol_string.prototype), "selection"));
-
-
-;
-"use strict";
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $mol_string extends $.$mol_string {
-            event_change(next) {
-                if (!next)
-                    return;
-                const el = this.dom_node();
-                const from = el.selectionStart;
-                const to = el.selectionEnd;
-                try {
-                    el.value = this.value_changed(el.value);
-                }
-                catch (error) {
-                    const el = this.dom_node();
-                    if (error instanceof Error) {
-                        el.setCustomValidity(error.message);
-                        el.reportValidity();
-                    }
-                    $mol_fail_hidden(error);
-                }
-                if (to === null)
-                    return;
-                el.selectionEnd = to;
-                el.selectionStart = from;
-                this.selection_change(next);
-            }
-            error_report() {
-                try {
-                    if (this.focused())
-                        this.value();
-                }
-                catch (error) {
-                    const el = this.dom_node();
-                    if (error instanceof Error) {
-                        el.setCustomValidity(error.message);
-                        el.reportValidity();
-                    }
-                }
-            }
-            hint_visible() {
-                return (this.enabled() ? this.hint() : '') || ' ';
-            }
-            disabled() {
-                return !this.enabled();
-            }
-            autocomplete_native() {
-                return this.autocomplete() ? 'on' : 'off';
-            }
-            selection_watcher() {
-                return new $mol_dom_listener(this.$.$mol_dom_context.document, 'selectionchange', $mol_wire_async(event => this.selection_change(event)));
-            }
-            selection_change(event) {
-                const el = this.dom_node();
-                if (el !== this.$.$mol_dom_context.document.activeElement)
-                    return;
-                const [from, to] = this.selection([
-                    el.selectionStart,
-                    el.selectionEnd,
-                ]);
-                el.selectionEnd = to;
-                el.selectionStart = from;
-                if (to !== from && el.selectionEnd === el.selectionStart) {
-                    el.selectionEnd = to;
-                }
-            }
-            selection_start() {
-                const el = this.dom_node();
-                if (!this.focused())
-                    return undefined;
-                if (el.selectionStart == null)
-                    return undefined;
-                return this.selection()[0];
-            }
-            selection_end() {
-                const el = this.dom_node();
-                if (!this.focused())
-                    return undefined;
-                if (el.selectionEnd == null)
-                    return undefined;
-                return this.selection()[1];
-            }
-        }
-        __decorate([
-            $mol_action
-        ], $mol_string.prototype, "event_change", null);
-        __decorate([
-            $mol_mem
-        ], $mol_string.prototype, "error_report", null);
-        __decorate([
-            $mol_mem
-        ], $mol_string.prototype, "selection_watcher", null);
-        $$.$mol_string = $mol_string;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_style_attach("mol/string/string.view.css", "[mol_string] {\n\tbox-sizing: border-box;\n\toutline-offset: 0;\n\tborder: none;\n\tborder-radius: var(--mol_gap_round);\n\twhite-space: pre-line;\n\toverflow: hidden;\n\ttext-overflow: ellipsis;\n\tpadding: var(--mol_gap_text);\n\ttext-align: left;\n\tposition: relative;\n\tfont: inherit;\n\tflex: 1 1 auto;\n\tbackground: transparent;\n\tmin-width: 0;\n\tcolor: inherit;\n\tbackground: var(--mol_theme_field);\n}\n\n[mol_string]:disabled:not(:placeholder-shown) {\n\tbackground-color: transparent;\n\tcolor: var(--mol_theme_text);\n}\n\n[mol_string]:where(:not(:disabled)) {\n\tbox-shadow: inset 0 0 0 1px var(--mol_theme_line);\n}\n\n[mol_string]:where(:not(:disabled)):hover {\n\tbox-shadow: inset 0 0 0 2px var(--mol_theme_line);\n\tz-index: var(--mol_layer_hover);\n}\n\n[mol_string]:focus {\n\toutline: none;\n\tz-index: var(--mol_layer_focus);\n\tcolor: var(--mol_theme_text);\n\tbox-shadow: inset 0 0 0 1px var(--mol_theme_focus);\n}\n\n[mol_string]::placeholder {\n\tcolor: var(--mol_theme_shade);\n}\n\n[mol_string]::-ms-clear {\n\tdisplay: none;\n}\n");
+    $mol_style_attach("mol/book2/book2.view.css", "[mol_book2] {\n\tdisplay: flex;\n\tflex-flow: row nowrap;\n\talign-items: stretch;\n\tflex: 1 1 auto;\n\talign-self: stretch;\n\tmargin: 0;\n\t/* box-shadow: 0 0 0 1px var(--mol_theme_line); */\n\t/* transform: translateZ(0); */\n\ttransition: none;\n\tscroll-snap-type: x mandatory;\n\t/* padding: 0 1px;\n\tscroll-padding: 0 1px;\n\tgap: 1px; */\n}\n\n[mol_book2] > * {\n/* \tflex: none; */\n\tscroll-snap-stop: always;\n\tscroll-snap-align: end;\n\tposition: relative;\n\tmin-height: 100%;\n\tmax-height: 100%;\n\tmax-width: 100%;\n\tflex-shrink: 0;\n\tbox-shadow: inset 0 0 0 1px var(--mol_theme_field);\n}\n\n[mol_book2] > *:not(:first-of-type):before,\n[mol_book2] > *:not(:last-of-type)::after {\n\tcontent: '';\n\tposition: absolute;\n\ttop: 1.5rem;\n\twidth: 3px;\n\theight: 1rem;\n\tbackground: linear-gradient(\n\t\tto bottom,\n\t\tvar(--mol_theme_special) 0%,\n\t\tvar(--mol_theme_special) 14%,\n\t\ttransparent 15%,\n\t\ttransparent 42%,\n\t\tvar(--mol_theme_special) 43%,\n\t\tvar(--mol_theme_special) 57%,\n\t\ttransparent 58%,\n\t\ttransparent 85%,\n\t\tvar(--mol_theme_special) 86%,\n\t\tvar(--mol_theme_special) 100%\n\t);\n\topacity: .5;\n\tz-index: var(--mol_layer_speck);\n}\n[mol_book2] > *:not(:first-of-type):before {\n\tleft: -3px;\n}\n[mol_book2] > *:not(:last-of-type)::after {\n\tright: -3px;\n}\n\n:where([mol_book2]) > * {\n\tbackground-color: var(--mol_theme_card);\n\t/* box-shadow: 0 0 0 1px var(--mol_theme_back); */\n}\n\n[mol_book2] > [mol_book2] {\n\tdisplay: contents;\n}\n\n[mol_book2] > *:first-child {\n\tscroll-snap-align: start;\n}\n\n[mol_book2] > [mol_view] {\n\ttransform: none; /* prevent content clipping */\n}\n\n[mol_book2_placeholder] {\n\tflex: 1 1 0;\n\tbackground: none;\n}\n\n[mol_book2_gap] {\n\tbackground: none;\n\tflex-grow: 1;\n\tscroll-snap-align: none;\n\tmargin-inline-end: -1px;\n\tbox-shadow: none;\n}\n\n[mol_book2_gap]::before,\n[mol_book2_gap]::after {\n\tdisplay: none;\n}\n");
 })($ || ($ = {}));
 
 ;
@@ -11310,12 +14822,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * An input field for entering multiline text.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_textarea_demo
+         */
         class $mol_textarea extends $.$mol_textarea {
             indent_inc() {
                 let text = this.value();
@@ -11408,11 +14925,14 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("mol/textarea/textarea.view.css", "[mol_textarea] {\n\tflex: 1 0 auto;\n\tflex-direction: column;\n\tvertical-align: top;\n\tmin-height: max-content;\n\twhite-space: pre-wrap;\n\tword-break: break-word;\n\tborder-radius: var(--mol_gap_round);\n\tfont-family: monospace;\n\tposition: relative;\n\ttab-size: 4;\n}\n\n[mol_textarea_view] {\n\tpointer-events: none;\n\twhite-space: inherit;\n\tfont-family: inherit;\n\ttab-size: inherit;\n\tuser-select: none;\n}\n\n[mol_textarea_view_copy] {\n\tpointer-events: all;\n}\n\n[mol_textarea_clickable] > [mol_textarea_view] {\n\tpointer-events: all;\n\tuser-select: auto;\n}\n\n[mol_textarea_clickable] > [mol_textarea_edit] {\n\tuser-select: none;\n}\n\n[mol_textarea_edit] {\n\tfont-family: inherit;\n\tpadding: var(--mol_gap_text);\n\tcolor: transparent !important;\n\tcaret-color: var(--mol_theme_text);\n\tresize: none;\n\ttext-align: inherit;\n\twhite-space: inherit;\n\tborder-radius: inherit;\n\toverflow-anchor: none;\n\tposition: absolute;\n\theight: 100%;\n\twidth: 100%;\n\ttab-size: inherit;\n}\n\n[mol_textarea_sidebar_showed] [mol_textarea_edit] {\n\tleft: 1.75rem;\n\twidth: calc( 100% - 1.75rem );\n}\n\n[mol_textarea_edit]:hover + [mol_textarea_view] {\n\tz-index: var(--mol_layer_hover);\n}\n\n[mol_textarea_edit]:focus + [mol_textarea_view] {\n\tz-index: var(--mol_layer_focus);\n}\n");
+    $mol_style_attach("mol/textarea/textarea.view.css", "[mol_textarea] {\n\tflex: 1 0 auto;\n\tflex-direction: column;\n\tvertical-align: top;\n\tmin-height: max-content;\n\twhite-space: pre-wrap;\n\tword-break: break-word;\n\tborder-radius: var(--mol_gap_round);\n\tfont-family: monospace;\n\tposition: relative;\n\ttab-size: 4;\n}\n\n[mol_textarea_view] {\n    interactivity: inert;\n\twhite-space: inherit;\n\tfont-family: inherit;\n\ttab-size: inherit;\n\tunicode-bidi: normal;\n}\n\n[mol_textarea_view_copy] {\n    interactivity: initial;\n}\n\n[mol_textarea_clickable] > [mol_textarea_view] {\n    interactivity: initial;\n}\n\n[mol_textarea_clickable] > [mol_textarea_edit] {\n    interactivity: inert;\n}\n\n[mol_textarea_edit] {\n\tfont-family: inherit;\n\tpadding: var(--mol_gap_text);\n\tcolor: transparent !important;\n\tcaret-color: var(--mol_theme_text);\n\tresize: none;\n\ttext-align: inherit;\n\twhite-space: inherit;\n\tborder-radius: inherit;\n\toverflow-anchor: none;\n\tposition: absolute;\n\theight: 100%;\n\twidth: 100%;\n\ttab-size: inherit;\n}\n\n[mol_textarea_sidebar_showed] [mol_textarea_edit] {\n\tleft: 1.75rem;\n\twidth: calc( 100% - 1.75rem );\n}\n\n[mol_textarea_edit]:hover + [mol_textarea_view] {\n\tz-index: var(--mol_layer_hover);\n}\n\n[mol_textarea_edit]:focus + [mol_textarea_view] {\n\tz-index: var(--mol_layer_focus);\n}\n");
 })($ || ($ = {}));
 
 ;
 "use strict";
+// namespace $ {
+// 	$mol_report_bugsnag = '18acf016ed2a2a4cc4445daa9dd2dd3c'
+// }
 
 ;
 	($.$mol_string_button) = class $mol_string_button extends ($.$mol_string) {};
@@ -11428,6 +14948,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 	($.$mol_icon_translate) = class $mol_icon_translate extends ($.$mol_icon) {
 		path(){
@@ -11438,6 +14959,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 	($.$mol_icon_plus) = class $mol_icon_plus extends ($.$mol_icon) {
@@ -11450,6 +14972,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 	($.$mol_icon_delete) = class $mol_icon_delete extends ($.$mol_icon) {
 		path(){
@@ -11460,6 +14983,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 	($.$mol_icon_delete_outline) = class $mol_icon_delete_outline extends ($.$mol_icon) {
@@ -11472,432 +14996,6 @@ var $;
 ;
 "use strict";
 
-;
-	($.$mol_ghost) = class $mol_ghost extends ($.$mol_view) {
-		Sub(){
-			const obj = new this.$.$mol_view();
-			return obj;
-		}
-	};
-	($mol_mem(($.$mol_ghost.prototype), "Sub"));
-
-
-;
-"use strict";
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $mol_ghost extends $.$mol_ghost {
-            dom_node_external(next) {
-                return this.Sub().dom_node(next);
-            }
-            dom_node_actual() {
-                this.dom_node();
-                const node = this.Sub().dom_node_actual();
-                const attr = this.attr();
-                const style = this.style();
-                const fields = this.field();
-                $mol_dom_render_attributes(node, attr);
-                $mol_dom_render_styles(node, style);
-                $mol_dom_render_fields(node, fields);
-                return node;
-            }
-            dom_tree() {
-                const Sub = this.Sub();
-                const node = Sub.dom_tree();
-                try {
-                    this.dom_node_actual();
-                    this.auto();
-                }
-                catch (error) {
-                    $mol_fail_log(error);
-                }
-                return node;
-            }
-            title() {
-                return this.Sub().title();
-            }
-            minimal_width() {
-                return this.Sub().minimal_width();
-            }
-            minimal_height() {
-                return this.Sub().minimal_height();
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $mol_ghost.prototype, "dom_node_actual", null);
-        $$.$mol_ghost = $mol_ghost;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$mol_follower) = class $mol_follower extends ($.$mol_ghost) {
-		transform(){
-			return "";
-		}
-		Anchor(){
-			const obj = new this.$.$mol_view();
-			return obj;
-		}
-		align(){
-			return [-.5, -.5];
-		}
-		offset(){
-			return [0, 0];
-		}
-		style(){
-			return {...(super.style()), "transform": (this.transform())};
-		}
-	};
-	($mol_mem(($.$mol_follower.prototype), "Anchor"));
-
-
-;
-"use strict";
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $mol_follower extends $.$mol_follower {
-            pos() {
-                const self_rect = this.view_rect();
-                const prev = $mol_wire_probe(() => this.pos());
-                const anchor_rect = this.Anchor()?.view_rect();
-                if (!anchor_rect)
-                    return null;
-                const offset = this.offset();
-                const align = this.align();
-                const left = Math.floor((prev?.left ?? 0)
-                    - (self_rect?.left ?? 0)
-                    + (self_rect?.width ?? 0) * align[0]
-                    + (anchor_rect?.left ?? 0)
-                    + offset[0] * (anchor_rect?.width ?? 0));
-                const top = Math.floor((prev?.top ?? 0)
-                    - (self_rect?.top ?? 0)
-                    + (self_rect?.height ?? 0) * align[1]
-                    + (anchor_rect?.top ?? 0)
-                    + offset[1] * (anchor_rect?.height ?? 0));
-                return { left, top };
-            }
-            transform() {
-                const pos = this.pos();
-                if (!pos)
-                    return 'scale(0)';
-                const { left, top } = pos;
-                return `translate( ${left}px, ${top}px )`;
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $mol_follower.prototype, "pos", null);
-        __decorate([
-            $mol_mem
-        ], $mol_follower.prototype, "transform", null);
-        $$.$mol_follower = $mol_follower;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_style_attach("mol/follower/follower.view.css", "[mol_follower] {\n\tposition: absolute;\n\ttop: 0;\n\tleft: 0;\n\ttransition: none;\n}\n");
-})($ || ($ = {}));
-
-;
-	($.$mol_pop) = class $mol_pop extends ($.$mol_view) {
-		bubble(){
-			return null;
-		}
-		Anchor(){
-			return null;
-		}
-		bubble_offset(){
-			return [0, 1];
-		}
-		bubble_align(){
-			return [0, 0];
-		}
-		bubble_content(){
-			return [];
-		}
-		height_max(){
-			return 9999;
-		}
-		Bubble(){
-			const obj = new this.$.$mol_pop_bubble();
-			(obj.content) = () => ((this.bubble_content()));
-			(obj.height_max) = () => ((this.height_max()));
-			return obj;
-		}
-		Follower(){
-			const obj = new this.$.$mol_follower();
-			(obj.offset) = () => ((this.bubble_offset()));
-			(obj.align) = () => ((this.bubble_align()));
-			(obj.Anchor) = () => ((this.Anchor()));
-			(obj.Sub) = () => ((this.Bubble()));
-			return obj;
-		}
-		showed(next){
-			if(next !== undefined) return next;
-			return false;
-		}
-		align_vert(){
-			return "";
-		}
-		align_hor(){
-			return "";
-		}
-		align(){
-			return "bottom_center";
-		}
-		prefer(){
-			return "vert";
-		}
-		auto(){
-			return [(this.bubble())];
-		}
-		sub(){
-			return [(this.Anchor())];
-		}
-		sub_visible(){
-			return [(this.Anchor()), (this.Follower())];
-		}
-	};
-	($mol_mem(($.$mol_pop.prototype), "Bubble"));
-	($mol_mem(($.$mol_pop.prototype), "Follower"));
-	($mol_mem(($.$mol_pop.prototype), "showed"));
-	($.$mol_pop_bubble) = class $mol_pop_bubble extends ($.$mol_view) {
-		content(){
-			return [];
-		}
-		height_max(){
-			return 9999;
-		}
-		sub(){
-			return (this.content());
-		}
-		style(){
-			return {...(super.style()), "maxHeight": (this.height_max())};
-		}
-		attr(){
-			return {
-				...(super.attr()), 
-				"tabindex": 0, 
-				"popover": "manual"
-			};
-		}
-	};
-
-
-;
-"use strict";
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $mol_pop extends $.$mol_pop {
-            showed(next = false) {
-                this.focused();
-                return next;
-            }
-            sub_visible() {
-                return [
-                    this.Anchor(),
-                    ...this.showed() ? [this.Follower()] : [],
-                ];
-            }
-            height_max() {
-                const viewport = this.$.$mol_window.size();
-                const rect_bubble = this.view_rect();
-                const align = this.align_vert();
-                if (align === 'bottom')
-                    return (viewport.height - rect_bubble.bottom);
-                if (align === 'top')
-                    return rect_bubble.top;
-                return 0;
-            }
-            align() {
-                switch (this.prefer()) {
-                    case 'hor': return `${this.align_hor()}_${this.align_vert()}`;
-                    case 'vert': return `${this.align_vert()}_${this.align_hor()}`;
-                    default: return this.prefer();
-                }
-            }
-            align_vert() {
-                const rect_pop = this.view_rect();
-                if (!rect_pop)
-                    return 'suspense';
-                const viewport = this.$.$mol_window.size();
-                return rect_pop.top > viewport.height / 2 ? 'top' : 'bottom';
-            }
-            align_hor() {
-                const rect_pop = this.view_rect();
-                if (!rect_pop)
-                    return 'suspense';
-                const viewport = this.$.$mol_window.size();
-                return rect_pop.left > viewport.width / 2 ? 'left' : 'right';
-            }
-            bubble_offset() {
-                const tags = new Set(this.align().split('_'));
-                if (tags.has('suspense'))
-                    return [0, 0];
-                const hor = tags.has('right') ? 'right' : tags.has('left') ? 'left' : 'center';
-                const vert = tags.has('bottom') ? 'bottom' : tags.has('top') ? 'top' : 'center';
-                if ([...tags][0] === hor) {
-                    return [
-                        { left: 0, center: .5, right: 1 }[hor],
-                        { top: 1, center: .5, bottom: 0 }[vert],
-                    ];
-                }
-                else {
-                    return [
-                        { left: 1, center: .5, right: 0 }[hor],
-                        { top: 0, center: .5, bottom: 1 }[vert],
-                    ];
-                }
-            }
-            bubble_align() {
-                const tags = new Set(this.align().split('_'));
-                if (tags.has('suspense'))
-                    return [-.5, -.5];
-                const hor = tags.has('right') ? 'right' : tags.has('left') ? 'left' : 'center';
-                const vert = tags.has('bottom') ? 'bottom' : tags.has('top') ? 'top' : 'center';
-                return [
-                    { left: -1, center: -.5, right: 0, suspense: -.5 }[hor],
-                    { top: -1, center: -.5, bottom: 0, suspense: -.5 }[vert],
-                ];
-            }
-            bubble() {
-                if (!this.showed())
-                    return;
-                this.Bubble().dom_node().showPopover?.();
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $mol_pop.prototype, "showed", null);
-        __decorate([
-            $mol_mem
-        ], $mol_pop.prototype, "sub_visible", null);
-        __decorate([
-            $mol_mem
-        ], $mol_pop.prototype, "height_max", null);
-        __decorate([
-            $mol_mem
-        ], $mol_pop.prototype, "align", null);
-        __decorate([
-            $mol_mem
-        ], $mol_pop.prototype, "align_vert", null);
-        __decorate([
-            $mol_mem
-        ], $mol_pop.prototype, "align_hor", null);
-        __decorate([
-            $mol_mem
-        ], $mol_pop.prototype, "bubble_offset", null);
-        __decorate([
-            $mol_mem
-        ], $mol_pop.prototype, "bubble_align", null);
-        __decorate([
-            $mol_mem
-        ], $mol_pop.prototype, "bubble", null);
-        $$.$mol_pop = $mol_pop;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_style_attach("mol/pop/pop.view.css", "@keyframes mol_pop_show {\n\tfrom {\n\t\topacity: 0;\n\t}\n}\n\n[mol_pop] {\n\tposition: relative;\n\tdisplay: inline-flex;\n}\n\n[mol_pop_bubble] {\n\tborder: none;\n\tpadding: 0;\n\tcolor: var(--mol_theme_text);\n\tbox-shadow: 0 0 1rem hsla(0,0%,0%,.5);\n\tborder-radius: var(--mol_gap_round);\n\tposition: fixed;\n\tz-index: var(--mol_layer_popup);\n\tbackground: var(--mol_theme_back);\n\tmax-width: none;\n\tmax-height: none;\n\t/* overflow: hidden;\n\toverflow-y: scroll;\n\toverflow-y: overlay; */\n\tword-break: normal;\n\twidth: max-content;\n\t/* height: max-content; */\n\tflex-direction: column;\n\tmax-width: calc( 100vw - var(--mol_gap_page) );\n\tmax-height: 80vw;\n\tcontain: paint;\n\ttransition-property: opacity;\n\t/* Safari ios layer fix, https://t.me/mam_mol/170017 */\n\ttransform: translateZ(0);\n\tanimation: mol_pop_show .1s ease-in;\n}\n\n:where( [mol_pop_bubble] > * ) {\n\tbackground: var(--mol_theme_card);\n}\n\n[mol_pop_bubble][mol_scroll] {\n\tbackground: var(--mol_theme_back);\n}\n\n[mol_pop_bubble]:focus {\n\toutline: none;\n}\n");
-})($ || ($ = {}));
-
-;
-	($.$mol_pick) = class $mol_pick extends ($.$mol_pop) {
-		keydown(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		trigger_enabled(){
-			return true;
-		}
-		clicks(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		trigger_content(){
-			return [(this.title())];
-		}
-		hint(){
-			return "";
-		}
-		Trigger(){
-			const obj = new this.$.$mol_check();
-			(obj.minimal_width) = () => (40);
-			(obj.minimal_height) = () => (40);
-			(obj.enabled) = () => ((this.trigger_enabled()));
-			(obj.checked) = (next) => ((this.showed(next)));
-			(obj.clicks) = (next) => ((this.clicks(next)));
-			(obj.sub) = () => ((this.trigger_content()));
-			(obj.hint) = () => ((this.hint()));
-			return obj;
-		}
-		event(){
-			return {...(super.event()), "keydown": (next) => (this.keydown(next))};
-		}
-		Anchor(){
-			return (this.Trigger());
-		}
-	};
-	($mol_mem(($.$mol_pick.prototype), "keydown"));
-	($mol_mem(($.$mol_pick.prototype), "clicks"));
-	($mol_mem(($.$mol_pick.prototype), "Trigger"));
-
-
-;
-"use strict";
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $mol_pick extends $.$mol_pick {
-            keydown(event) {
-                if (!this.trigger_enabled())
-                    return;
-                if (event.defaultPrevented)
-                    return;
-                if (event.keyCode === $mol_keyboard_code.escape) {
-                    if (!this.showed())
-                        return;
-                    event.preventDefault();
-                    this.showed(false);
-                }
-            }
-        }
-        $$.$mol_pick = $mol_pick;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_style_attach("mol/pick/pick.view.css", "[mol_pick_trigger] {\n\talign-items: center;\n\tflex-grow: 1;\n}\n");
-})($ || ($ = {}));
 
 ;
 	($.$hyoo_tree_edit) = class $hyoo_tree_edit extends ($.$mol_list) {
@@ -12057,6 +15155,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -12171,12 +15270,27 @@ var $;
                     color: $mol_theme.card,
                 },
             },
+            // Item_type: {
+            // 	flex: {
+            // 		basis: `10rem`,
+            // 		shrink: 0,
+            // 	},
+            // },
+            // Item_value: {
+            // 	flex: {
+            // 		basis: `30rem`,
+            // 		grow: 0,
+            // 	},
+            // },
         });
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
 
 ;
 	($.$eve_button) = class $eve_button extends ($.$eve_flex) {
+		label_text_role(){
+			return "button_label";
+		}
 		label(){
 			return "";
 		}
@@ -12184,7 +15298,7 @@ var $;
 			const obj = new this.$.$eve_text();
 			(obj.variant) = () => ("text");
 			(obj.colors) = (next) => (null);
-			(obj.text_variant) = () => ("bodyMd");
+			(obj.text_role) = () => ((this.label_text_role()));
 			(obj.content) = () => ((this.label()));
 			return obj;
 		}
@@ -12299,12 +15413,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Simple button.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_button_demo
+         */
         class $eve_button extends $.$eve_button {
             disabled() {
                 return !this.enabled();
@@ -12320,13 +15439,16 @@ var $;
                     this.status([null]);
                 }
                 catch (error) {
+                    // Calling actions from catch section, if throwing promise breaks idempotency
                     Promise.resolve().then(() => this.status([error]));
                     $mol_fail_hidden(error);
                 }
             }
             event_key_press(event) {
-                if (event.keyCode === $mol_keyboard_code.enter) {
-                    return this.activate(event);
+                switch (event.keyCode) {
+                    case $mol_keyboard_code.enter:
+                    case $mol_keyboard_code.space:
+                        return this.activate(event);
                 }
             }
             tab_index() {
@@ -12368,9 +15490,11 @@ var $;
     var $$;
     (function ($$) {
         const { rem } = $mol_style_unit;
+        // Use token helpers from surface namespace
         const get_token_size = $.$$.get_token_size;
         const var_token = $.$$.var_token;
         $mol_style_define($.$eve_button, {
+            // Button-specific styles
             whiteSpace: 'nowrap',
             userSelect: 'none',
             ':disabled': {
@@ -12392,10 +15516,12 @@ var $;
 		aria_checked(){
 			return "false";
 		}
-		size(){
+		size(next){
+			if(next !== undefined) return next;
 			return null;
 		}
-		variant(){
+		variant(next){
+			if(next !== undefined) return next;
 			return "text";
 		}
 		colors(){
@@ -12412,6 +15538,12 @@ var $;
 		}
 	};
 	($mol_mem(($.$eve_tab.prototype), "selected"));
+	($mol_mem(($.$eve_tab.prototype), "size"));
+	($mol_mem(($.$eve_tab.prototype), "variant"));
+
+
+;
+"use strict";
 
 
 ;
@@ -12420,19 +15552,17 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
-        $$.$eve_selection_attr = "[eve_selected]";
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
+        /**
+         * Eve Tab component - single tab button
+         *
+         * Similar to radio but for tab navigation
+         * Uses eve_button with dynamic variant switching
+         *
+         * - Unchecked: ghost variant (invisible)
+         * - Checked: soft/solid variant (visible)
+         *
+         * For tab group use $eve_tab_group
+         */
         class $eve_tab extends $.$eve_tab {
             tab_colors() {
                 return this.selected() ? 'primary' : 'low';
@@ -12469,7 +15599,513 @@ var $;
 })($ || ($ = {}));
 
 ;
-	($.$eve_selection_single) = class $eve_selection_single extends ($.$eve_surface) {
+	($.$eve_collection) = class $eve_collection extends ($.$eve_surface) {
+		option_ids(){
+			return [];
+		}
+		option_key(id){
+			return "";
+		}
+		option_disabled(id){
+			return false;
+		}
+		option_aria_disabled(id){
+			return false;
+		}
+		option_typeahead(id){
+			return "";
+		}
+		option_row(id){
+			return "";
+		}
+		option_dom_id(id){
+			return "";
+		}
+		option_index(id){
+			return -1;
+		}
+		option_first(){
+			return "";
+		}
+		option_last(){
+			return "";
+		}
+		option_navigable(id){
+			return true;
+		}
+		option_activatable(id){
+			return true;
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Item registry core (Ariakit Collection / Reka Collection).
+         *
+         * Every list-like widget is a registry of items: keys (`option_key*`) resolved
+         * to `option_ids()` in DOM order (in $mol DOM order is the order of rendered
+         * rows, so the registry order is the single source of truth). Items carry two
+         * forms of disabled (see decisions/ariakit §5), typeahead text and 2D row key.
+         */
+        class $eve_collection extends $.$eve_collection {
+            /** Stable public key of the item, defaults to its id. */
+            option_key(id) {
+                return id;
+            }
+            /** Text used by typeahead search of `$eve_composite`. Defaults to the key. */
+            option_typeahead(id) {
+                return this.option_key(id);
+            }
+            /** Row key for 2D navigation (empty string for plain 1D lists). */
+            option_row(id) {
+                return '';
+            }
+            /** DOM id of the item node, used by `aria-activedescendant` and focus lookup. */
+            option_dom_id(id) {
+                return `${this.dom_id()}/${id}`;
+            }
+            /** DOM order position of the item (-1 when unknown). */
+            option_index(id) {
+                return this.option_ids().indexOf(id);
+            }
+            /** First / last item of the registry in DOM order. */
+            option_first() {
+                return this.option_ids()[0] ?? '';
+            }
+            option_last() {
+                const ids = this.option_ids();
+                return ids[ids.length - 1] ?? '';
+            }
+            /**
+             * Participates in arrow navigation.
+             * Native `disabled` items are skipped, `aria-disabled` ones keep focus.
+             */
+            option_navigable(id) {
+                return !this.option_disabled(id);
+            }
+            /** Can be chosen / activated: blocked in both disabled forms. */
+            option_activatable(id) {
+                return !this.option_disabled(id) && !this.option_aria_disabled(id);
+            }
+        }
+        __decorate([
+            $mol_mem_key
+        ], $eve_collection.prototype, "option_key", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_collection.prototype, "option_typeahead", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_collection.prototype, "option_row", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_collection.prototype, "option_dom_id", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_collection.prototype, "option_index", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_collection.prototype, "option_navigable", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_collection.prototype, "option_activatable", null);
+        $$.$eve_collection = $eve_collection;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_composite) = class $eve_composite extends ($.$eve_collection) {
+		aria_role(){
+			return "listbox";
+		}
+		tab_index(){
+			return -1;
+		}
+		activedescendant(){
+			return null;
+		}
+		aria_orientation(){
+			return null;
+		}
+		event_key(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		active_id(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		focus_select(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		virtual_focus(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		orientation(next){
+			if(next !== undefined) return next;
+			return "vertical";
+		}
+		cycle(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		page_size(next){
+			if(next !== undefined) return next;
+			return +10;
+		}
+		typeahead_delay(next){
+			if(next !== undefined) return next;
+			return +500;
+		}
+		option_tab_index(id){
+			return -1;
+		}
+		option_active(id){
+			return false;
+		}
+		option_select(id, next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		attr(){
+			return {
+				...(super.attr()), 
+				"role": (this.aria_role()), 
+				"tabindex": (this.tab_index()), 
+				"aria-activedescendant": (this.activedescendant()), 
+				"aria-orientation": (this.aria_orientation())
+			};
+		}
+		event(){
+			return {...(super.event()), "keydown": (next) => (this.event_key(next))};
+		}
+	};
+	($mol_mem(($.$eve_composite.prototype), "event_key"));
+	($mol_mem(($.$eve_composite.prototype), "active_id"));
+	($mol_mem(($.$eve_composite.prototype), "focus_select"));
+	($mol_mem(($.$eve_composite.prototype), "virtual_focus"));
+	($mol_mem(($.$eve_composite.prototype), "orientation"));
+	($mol_mem(($.$eve_composite.prototype), "cycle"));
+	($mol_mem(($.$eve_composite.prototype), "page_size"));
+	($mol_mem(($.$eve_composite.prototype), "typeahead_delay"));
+	($mol_mem_key(($.$eve_composite.prototype), "option_select"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Composite core (Ariakit Composite / Reka RovingFocus + useTypeahead).
+         *
+         * One tab stop per widget: `active_id?` marks the roving item
+         * (`option_tab_index*` gives `0` to it and `-1` to everyone else), arrows /
+         * Home / End / PageUp / PageDown / typeahead move it, `disabled` items are
+         * skipped while `aria-disabled` ones keep focus (decisions/ariakit §5).
+         * `virtual_focus?` keeps DOM focus on the container and drives
+         * `aria-activedescendant` instead. `focus_select?` makes the choice follow
+         * the focus through the `option_select*?event` channel.
+         */
+        class $eve_composite extends $.$eve_composite {
+            // ---- active item ----
+            active_id(next) {
+                if (next !== undefined)
+                    return next;
+                return this.option_ids().find(id => this.option_navigable(id)) ?? '';
+            }
+            option_tab_index(id) {
+                if (this.virtual_focus())
+                    return -1;
+                return this.active_id() === id ? 0 : -1;
+            }
+            option_active(id) {
+                return this.active_id() === id;
+            }
+            activedescendant() {
+                if (!this.virtual_focus())
+                    return null;
+                const id = this.active_id();
+                return id ? this.option_dom_id(id) : null;
+            }
+            tab_index() {
+                return this.virtual_focus() ? 0 : -1;
+            }
+            aria_orientation() {
+                const orientation = this.orientation();
+                return orientation === 'both' ? null : orientation;
+            }
+            // ---- direction helpers ----
+            horizontal() {
+                const orientation = this.orientation();
+                return orientation === 'horizontal' || orientation === 'both';
+            }
+            vertical() {
+                const orientation = this.orientation();
+                return orientation === 'vertical' || orientation === 'both';
+            }
+            /** 2D mode: rows defined and orthogonal moves enabled. */
+            grid() {
+                if (this.orientation() !== 'both')
+                    return false;
+                return this.option_ids().some(id => this.option_row(id) !== '');
+            }
+            // ---- movement as pure id → id functions ----
+            /** Next / previous navigable id in DOM order, cycling when `cycle?` is on. */
+            scan_id(from, step, pool = this.option_ids()) {
+                const total = pool.length;
+                if (total < 1)
+                    return '';
+                let index = pool.indexOf(from);
+                if (index < 0)
+                    index = step > 0 ? -1 : total;
+                for (let i = 0; i < total; ++i) {
+                    index += step;
+                    if (index < 0 || index >= total) {
+                        if (!this.cycle())
+                            return '';
+                        index = (index + total) % total;
+                    }
+                    const id = pool[index];
+                    if (this.option_navigable(id))
+                        return id;
+                }
+                return '';
+            }
+            first_id() {
+                for (const id of this.option_ids())
+                    if (this.option_navigable(id))
+                        return id;
+                return '';
+            }
+            last_id() {
+                const ids = this.option_ids();
+                for (let i = ids.length - 1; i >= 0; --i) {
+                    if (this.option_navigable(ids[i]))
+                        return ids[i];
+                }
+                return '';
+            }
+            /** PageUp / PageDown: `page_size?` navigable items at once. */
+            page_id(step) {
+                let id = this.active_id();
+                for (let i = 0; i < this.page_size(); ++i) {
+                    const next = this.scan_id(id, step);
+                    if (!next)
+                        break;
+                    id = next;
+                }
+                return id;
+            }
+            left_id() {
+                if (!this.horizontal())
+                    return '';
+                const row = this.option_row(this.active_id());
+                return this.grid()
+                    ? this.scan_id(this.active_id(), -1, this.row_pool(row))
+                    : this.scan_id(this.active_id(), -1);
+            }
+            right_id() {
+                if (!this.horizontal())
+                    return '';
+                const row = this.option_row(this.active_id());
+                return this.grid()
+                    ? this.scan_id(this.active_id(), 1, this.row_pool(row))
+                    : this.scan_id(this.active_id(), 1);
+            }
+            up_id() {
+                if (!this.vertical())
+                    return '';
+                return this.grid() ? this.row_step_id(-1) : this.scan_id(this.active_id(), -1);
+            }
+            down_id() {
+                if (!this.vertical())
+                    return '';
+                return this.grid() ? this.row_step_id(1) : this.scan_id(this.active_id(), 1);
+            }
+            row_pool(row) {
+                return this.option_ids().filter(id => this.option_row(id) === row);
+            }
+            /** 2D move between rows keeping the column position (Ariakit `rowId`). */
+            row_step_id(step) {
+                const rows = this.row_ids();
+                if (rows.length < 1)
+                    return '';
+                const active = this.active_id();
+                const column = this.row_pool(this.option_row(active)).indexOf(active);
+                let index = rows.indexOf(this.option_row(active));
+                if (index < 0)
+                    index = step > 0 ? -1 : rows.length;
+                for (let i = 0; i < rows.length; ++i) {
+                    index += step;
+                    if (index < 0 || index >= rows.length) {
+                        if (!this.cycle())
+                            return '';
+                        index = (index + rows.length) % rows.length;
+                    }
+                    const id = this.nearest_id(this.row_pool(rows[index]), column);
+                    if (id)
+                        return id;
+                }
+                return '';
+            }
+            row_ids() {
+                const rows = [];
+                for (const id of this.option_ids()) {
+                    const row = this.option_row(id);
+                    if (row === '')
+                        continue;
+                    if (!rows.includes(row))
+                        rows.push(row);
+                }
+                return rows;
+            }
+            /** Nearest navigable item of the row to the requested column. */
+            nearest_id(pool, column) {
+                if (pool.length < 1)
+                    return '';
+                const start = Math.min(Math.max(column, 0), pool.length - 1);
+                for (let i = start; i < pool.length; ++i)
+                    if (this.option_navigable(pool[i]))
+                        return pool[i];
+                for (let i = start - 1; i >= 0; --i)
+                    if (this.option_navigable(pool[i]))
+                        return pool[i];
+                return '';
+            }
+            // ---- typeahead ----
+            typeahead_chars = '';
+            typeahead_time = 0;
+            typeahead_reset() {
+                this.typeahead_chars = '';
+            }
+            /** Buffered query: repeated same letter cycles instead of growing the buffer. */
+            typeahead_push(char) {
+                const now = Date.now();
+                if (this.typeahead_chars && now - this.typeahead_time > this.typeahead_delay()) {
+                    this.typeahead_chars = '';
+                }
+                this.typeahead_time = now;
+                const chars = this.typeahead_chars;
+                this.typeahead_chars = chars && chars[chars.length - 1] === char ? char : chars + char;
+                return this.typeahead_chars;
+            }
+            typeahead_id(query) {
+                if (!query)
+                    return '';
+                const ids = this.option_ids();
+                if (ids.length < 1)
+                    return '';
+                const index = ids.indexOf(this.active_id());
+                const prefix = query.toLowerCase();
+                for (let i = 1; i <= ids.length; ++i) {
+                    const id = ids[(index + i + ids.length) % ids.length];
+                    if (!this.option_navigable(id))
+                        continue;
+                    if (this.option_typeahead(id).toLowerCase().startsWith(prefix))
+                        return id;
+                }
+                return '';
+            }
+            // ---- keyboard ----
+            event_key(event) {
+                if (!event)
+                    return;
+                if (event.defaultPrevented)
+                    return;
+                const key = event;
+                switch (key.keyCode) {
+                    case $mol_keyboard_code.down: return this.move_via(this.down_id(), event);
+                    case $mol_keyboard_code.up: return this.move_via(this.up_id(), event);
+                    case $mol_keyboard_code.left: return this.move_via(this.left_id(), event);
+                    case $mol_keyboard_code.right: return this.move_via(this.right_id(), event);
+                    case $mol_keyboard_code.home: return this.move_via(this.first_id(), event);
+                    case $mol_keyboard_code.end: return this.move_via(this.last_id(), event);
+                    case $mol_keyboard_code.pageUp: return this.move_via(this.page_id(-1), event);
+                    case $mol_keyboard_code.pageDown: return this.move_via(this.page_id(1), event);
+                }
+                const char = this.char_of(key);
+                if (!char)
+                    return;
+                const id = this.typeahead_id(this.typeahead_push(char));
+                this.move_via(id, event);
+            }
+            char_of(key) {
+                if (key.ctrlKey || key.altKey || key.metaKey)
+                    return '';
+                const name = String(key.key ?? '');
+                if (name.length === 1 && name !== ' ')
+                    return name.toLowerCase();
+                const code = key.keyCode;
+                if (code === $mol_keyboard_code.space)
+                    return '';
+                if (code >= 48 && code <= 57)
+                    return String.fromCharCode(code);
+                if (code >= $mol_keyboard_code.A && code <= $mol_keyboard_code.Z) {
+                    return String.fromCharCode(code).toLowerCase();
+                }
+                return '';
+            }
+            move_via(id, event) {
+                if (!id)
+                    return;
+                this.move(id, event);
+                event.preventDefault();
+            }
+            /**
+             * Focus transfer: `active_id?` + roving tabindex, optional choice follow
+             * and real focus (skipped in `virtual_focus?` mode).
+             */
+            move(id, event) {
+                if (!id)
+                    return '';
+                const prev = this.active_id();
+                this.active_id(id);
+                if (this.focus_select() && id !== prev && this.option_activatable(id)) {
+                    this.option_select(id, event ?? null);
+                }
+                if (!this.virtual_focus())
+                    this.focus_option(id);
+                return id;
+            }
+            /** Widgets may redirect the real DOM focus to their item nodes. */
+            focus_option(id) {
+                const doc = this.$.$mol_dom_context.document;
+                doc?.getElementById(this.option_dom_id(id))?.focus?.();
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_composite.prototype, "active_id", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_composite.prototype, "option_tab_index", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_composite.prototype, "option_active", null);
+        $$.$eve_composite = $eve_composite;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_selection_single) = class $eve_selection_single extends ($.$eve_collection) {
 		options(){
 			return {};
 		}
@@ -12501,12 +16137,16 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Abstract base class for single-selection option groups.
+         */
         class $eve_selection_single extends $.$eve_selection_single {
             options() {
                 return {};
@@ -12520,6 +16160,9 @@ var $;
             option_value(id) { return id; }
             option_label(id) { return this.options()[id] || id; }
             option_selected(id) { return this.value() === id; }
+            option_typeahead(id) {
+                return this.option_label(id);
+            }
             option_click(id, event) {
                 if (!event)
                     return null;
@@ -12542,6 +16185,9 @@ var $;
         __decorate([
             $mol_mem_key
         ], $eve_selection_single.prototype, "option_selected", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_selection_single.prototype, "option_typeahead", null);
         __decorate([
             $mol_mem_key
         ], $eve_selection_single.prototype, "option_click", null);
@@ -12582,6 +16228,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -12612,6 +16259,7 @@ var $;
                 bottom: {
                     width: rem(0.0625),
                     style: 'solid',
+                    // TODO перееехать на eve
                     color: 'var(--mol_theme_line)',
                 },
             },
@@ -12670,6 +16318,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -13285,14 +16934,18 @@ var $;
                 ];
             },
             '': (input, belt) => {
+                // string
                 if (!input.type)
                     return [
                         input.data(JSON.stringify(input.text())),
                     ];
+                // variable
                 if (/^[\w$#][\w0-9$]*$/i.test(input.type))
                     return [
                         input.data(input.type),
+                        // ... input.hack( context ),
                     ];
+                // number
                 if ($mol_tree2_js_is_number(input.type))
                     return [
                         input.data(input.type)
@@ -13453,7 +17106,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    const class_regex = /^[$A-Z][$\w<>\[\]()"'?|]+$/;
+    const class_regex = /^[$A-Z][$\w<>\[\]()"'?|,]+$/;
     function $mol_view_tree2_class_match(klass) {
         if (!klass?.type)
             return false;
@@ -13487,13 +17140,23 @@ var $;
 var $;
 (function ($) {
     const err = $mol_view_tree2_error_str;
+    const is_writable = (input) => input.type.includes('?');
     function $mol_view_tree2_class_props(klass) {
         let props = this.$mol_view_tree2_class_super(klass);
+        // ! syntax to * and ?val syntax to ?
         props = props.clone(props.hack({
             '': (node, belt) => {
-                const normal = node.type.replace(/!\w+/, '*');
+                const next = node.type.indexOf('?');
+                const id = node.type.indexOf('!');
+                let normal = node.type;
+                const ch = node.type[id + 1];
+                if (id !== -1 && ch?.toUpperCase() !== ch?.toLowerCase())
+                    normal = `${normal.substring(0, id)}*${next === -1 ? '' : '?'}`;
+                else if (next !== -1)
+                    normal = normal.substring(0, next + 1);
                 if (node.type === normal)
                     return [node.clone(node.hack(belt))];
+                console.warn(`Syntax ${node.type} at ${node.span} is deprecated. Use ${normal} instead`);
                 return [node.struct(normal, node.hack(belt))];
             }
         }));
@@ -13530,11 +17193,25 @@ var $;
                         this.$mol_fail(err `Need a child ${operator.span}`);
                     if (!context.factory)
                         this.$mol_fail(err `Need a parent ${left.span}`);
+                    if (is_writable(left) !== is_writable(right))
+                        this.$mol_fail(err `Left and right operands are not compatible at ${operator.span}`);
                     add_inner(right.clone([
                         right.struct('=', [
                             context.factory.struct(context.factory.type.replace(/\*.*/, '*'), [left.clone([])]),
                         ]),
                     ]));
+                }
+                else if (operator?.type === "<=>") {
+                    const right = operator.kids[0];
+                    if (!right)
+                        this.$mol_fail(err `Need a child ${operator.span}`);
+                    if (!is_writable(left))
+                        this.$mol_fail(err `Expected writable at ${left.span}`);
+                    if (!is_writable(right))
+                        this.$mol_fail(err `Expected writable at ${right.span}`);
+                }
+                else if (context.factory && operator?.type === "<=" && is_writable(left)) {
+                    this.$mol_fail(err `Expected readonly at ${left.span}`);
                 }
                 if (right)
                     context = { factory: right.clone([]) };
@@ -13639,12 +17316,14 @@ var $;
             '=>': bind => [],
             '^': (ref, belt, context) => [
                 ref.struct('...', [
+                    // prop ^ foo
                     ref.kids[0]?.type
                         ? ref.struct('()', [
                             ref.struct('this'),
                             ref.struct('[]', [ref.data(name_of.call(this, ref.kids[0]))]),
                             args_of.call(this, ref.kids[0])
                         ])
+                        // Having $having foo / ^
                         : context.chain
                             ? ref.struct('()', [
                                 ref.struct('this'),
@@ -13656,6 +17335,7 @@ var $;
                                 ref.struct('(,)', [ref.struct('obj')]),
                                 ...context.chain.slice(1).map(field => ref.struct('[]', [ref.data(field)]))
                             ])
+                            // prop ^
                             : ref.struct('()', [
                                 ref.struct('super'),
                                 ref.struct('[]', [ref.data(name)]),
@@ -13708,6 +17388,8 @@ var $;
                         const bind = over.kids[0];
                         if (bind.type === '=>')
                             continue;
+                        if ($mol_view_tree2_class_match(bind))
+                            return this.$mol_fail(err `Sub component must be named at ${bind.span}, use ${over.type} <= Name ${bind.type}`);
                         const over_name = name_of.call(this, over);
                         const body = [
                             args_of.call(this, over),
@@ -13814,6 +17496,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -13821,47 +17504,66 @@ var $;
     var $$;
     (function ($$) {
         class $eve_app_page_sb_playground extends $.$eve_app_page_sb_playground {
+            // Имя динамического компонента (теперь берётся из view.tree)
+            // component_name(): string - определено в view.tree
+            // Дефолтный код (теперь берётся из view.tree)
+            // default_source(): string - определено в view.tree
+            // Active tab in code panel
             code_tab(next) {
                 return next ?? 'source';
             }
+            // spreads handled declaratively in view.tree
+            // Tree editor mode (без URL синка)
             raw(next) {
                 return next ?? true;
             }
+            // Редактор: tree или text
             source_editor() {
                 return this.raw()
                     ? [this.Source_text()]
                     : [this.Source_tree()];
             }
+            // Исходный код (локально, без URL)
             source(next) {
                 return next ?? this.default_source();
             }
+            // Tree представление
             source_tree(next) {
                 return this.$.$mol_tree2_from_string(this.source(next?.toString()));
             }
+            // Компиляция view.tree → JS
             live_component_code() {
                 const tree = this.source_tree();
+                // Компилируем view.tree → JS (как в studio.hyoo.ru/studio.view.ts:197-207)
                 const js_code = this.$.$mol_tree2_text_to_string_mapped_js(this.$.$mol_tree2_js_to_text(this.$.$mol_view_tree2_to_js(tree)));
                 return js_code;
             }
+            // Динамическая компиляция компонента через eval
             Live_component() {
                 try {
+                    // Выполняем скомпилированный код в контексте this.$
                     const $ = this.$;
                     eval(this.live_component_code());
+                    // Получаем динамически созданный класс
                     const componentName = this.component_name();
                     const DynamicClass = this.$[componentName];
                     if (!DynamicClass) {
                         this.$.$mol_fail_hidden(new Error(`Failed to create dynamic component: ${componentName}`));
                         return new this.$.$eve_surface();
                     }
+                    // Создаём экземпляр с правильным ambient контекстом
                     const instance = new DynamicClass();
                     instance[$mol_ambient_ref] = this.$;
+                    // Хук для дополнительной настройки компонента (переопределяется в наследниках)
                     return this.customize_live_component(instance);
                 }
                 catch (error) {
+                    // Обработка ошибок компиляции/выполнения
                     this.$.$mol_fail_log(error);
                     return new this.$.$eve_surface();
                 }
             }
+            // Хук для кастомизации динамического компонента (переопределяется в наследниках)
             customize_live_component(instance) {
                 return instance;
             }
@@ -13948,687 +17650,6 @@ var $;
             },
         });
     })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$mol_nav) = class $mol_nav extends ($.$mol_plugin) {
-		event_key(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		cycle(next){
-			if(next !== undefined) return next;
-			return false;
-		}
-		mod_ctrl(){
-			return false;
-		}
-		mod_shift(){
-			return false;
-		}
-		mod_alt(){
-			return false;
-		}
-		keys_x(next){
-			if(next !== undefined) return next;
-			return [];
-		}
-		keys_y(next){
-			if(next !== undefined) return next;
-			return [];
-		}
-		current_x(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		current_y(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		event_up(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		event_down(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		event_left(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		event_right(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		event(){
-			return {...(super.event()), "keydown": (next) => (this.event_key(next))};
-		}
-	};
-	($mol_mem(($.$mol_nav.prototype), "event_key"));
-	($mol_mem(($.$mol_nav.prototype), "cycle"));
-	($mol_mem(($.$mol_nav.prototype), "keys_x"));
-	($mol_mem(($.$mol_nav.prototype), "keys_y"));
-	($mol_mem(($.$mol_nav.prototype), "current_x"));
-	($mol_mem(($.$mol_nav.prototype), "current_y"));
-	($mol_mem(($.$mol_nav.prototype), "event_up"));
-	($mol_mem(($.$mol_nav.prototype), "event_down"));
-	($mol_mem(($.$mol_nav.prototype), "event_left"));
-	($mol_mem(($.$mol_nav.prototype), "event_right"));
-
-
-;
-"use strict";
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $mol_nav extends $.$mol_nav {
-            event_key(event) {
-                if (!event)
-                    return event;
-                if (event.defaultPrevented)
-                    return;
-                if (this.mod_ctrl() && !event.ctrlKey)
-                    return;
-                if (this.mod_shift() && !event.shiftKey)
-                    return;
-                if (this.mod_alt() && !event.altKey)
-                    return;
-                switch (event.keyCode) {
-                    case $mol_keyboard_code.up: return this.event_up(event);
-                    case $mol_keyboard_code.down: return this.event_down(event);
-                    case $mol_keyboard_code.left: return this.event_left(event);
-                    case $mol_keyboard_code.right: return this.event_right(event);
-                    case $mol_keyboard_code.pageUp: return this.event_up(event);
-                    case $mol_keyboard_code.pageDown: return this.event_down(event);
-                }
-            }
-            event_up(event) {
-                if (!event)
-                    return event;
-                const keys = this.keys_y();
-                if (keys.length < 1)
-                    return;
-                const index_y = this.index_y();
-                const index_old = index_y === null ? 0 : index_y;
-                const index_new = (index_old + keys.length - 1) % keys.length;
-                event.preventDefault();
-                if (index_old === 0 && !this.cycle())
-                    return;
-                this.current_y(this.keys_y()[index_new]);
-            }
-            event_down(event) {
-                if (!event)
-                    return event;
-                const keys = this.keys_y();
-                if (keys.length < 1)
-                    return;
-                const index_y = this.index_y();
-                const index_old = index_y === null ? keys.length - 1 : index_y;
-                const index_new = (index_old + 1) % keys.length;
-                event.preventDefault();
-                if (index_new === 0 && !this.cycle())
-                    return;
-                this.current_y(this.keys_y()[index_new]);
-            }
-            event_left(event) {
-                if (!event)
-                    return event;
-                const keys = this.keys_x();
-                if (keys.length < 1)
-                    return;
-                const index_x = this.index_x();
-                const index_old = index_x === null ? 0 : index_x;
-                const index_new = (index_old + keys.length - 1) % keys.length;
-                event.preventDefault();
-                if (index_old === 0 && !this.cycle())
-                    return;
-                this.current_x(this.keys_x()[index_new]);
-            }
-            event_right(event) {
-                if (!event)
-                    return event;
-                const keys = this.keys_x();
-                if (keys.length < 1)
-                    return;
-                const index_x = this.index_x();
-                const index_old = index_x === null ? keys.length - 1 : index_x;
-                const index_new = (index_old + 1) % keys.length;
-                event.preventDefault();
-                if (index_new === 0 && !this.cycle())
-                    return;
-                this.current_x(this.keys_x()[index_new]);
-            }
-            index_y() {
-                let index = this.keys_y().indexOf(this.current_y());
-                if (index < 0)
-                    return null;
-                return index;
-            }
-            index_x() {
-                let index = this.keys_x().indexOf(this.current_x());
-                if (index < 0)
-                    return null;
-                return index;
-            }
-        }
-        $$.$mol_nav = $mol_nav;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$mol_icon_close) = class $mol_icon_close extends ($.$mol_icon) {
-		path(){
-			return "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z";
-		}
-	};
-
-
-;
-"use strict";
-
-;
-	($.$mol_search) = class $mol_search extends ($.$mol_pop) {
-		clear(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		Hotkey(){
-			const obj = new this.$.$mol_hotkey();
-			(obj.key) = () => ({"escape": (next) => (this.clear(next))});
-			return obj;
-		}
-		nav_components(){
-			return [];
-		}
-		nav_focused(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		Nav(){
-			const obj = new this.$.$mol_nav();
-			(obj.keys_y) = () => ((this.nav_components()));
-			(obj.current_y) = (next) => ((this.nav_focused(next)));
-			return obj;
-		}
-		suggests_showed(next){
-			if(next !== undefined) return next;
-			return false;
-		}
-		query(next){
-			if(next !== undefined) return next;
-			return "";
-		}
-		hint(){
-			return (this.$.$mol_locale.text("$mol_search_hint"));
-		}
-		submit(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		enabled(){
-			return true;
-		}
-		keyboard(){
-			return "search";
-		}
-		enter(){
-			return "search";
-		}
-		bring(){
-			return (this.Query().bring());
-		}
-		Query(){
-			const obj = new this.$.$mol_string();
-			(obj.value) = (next) => ((this.query(next)));
-			(obj.hint) = () => ((this.hint()));
-			(obj.submit) = (next) => ((this.submit(next)));
-			(obj.enabled) = () => ((this.enabled()));
-			(obj.keyboard) = () => ((this.keyboard()));
-			(obj.enter) = () => ((this.enter()));
-			return obj;
-		}
-		Clear_icon(){
-			const obj = new this.$.$mol_icon_close();
-			return obj;
-		}
-		Clear(){
-			const obj = new this.$.$mol_button_minor();
-			(obj.hint) = () => ((this.$.$mol_locale.text("$mol_search_Clear_hint")));
-			(obj.enabled) = () => ((this.enabled()));
-			(obj.click) = (next) => ((this.clear(next)));
-			(obj.sub) = () => ([(this.Clear_icon())]);
-			return obj;
-		}
-		anchor_content(){
-			return [(this.Query()), (this.Clear())];
-		}
-		menu_items(){
-			return [];
-		}
-		Menu(){
-			const obj = new this.$.$mol_list();
-			(obj.rows) = () => ((this.menu_items()));
-			return obj;
-		}
-		Bubble_pane(){
-			const obj = new this.$.$mol_scroll();
-			(obj.sub) = () => ([(this.Menu())]);
-			return obj;
-		}
-		suggest_select(id, next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		suggest_label(id){
-			return "";
-		}
-		Suggest_label(id){
-			const obj = new this.$.$mol_dimmer();
-			(obj.haystack) = () => ((this.suggest_label(id)));
-			(obj.needle) = () => ((this.query()));
-			return obj;
-		}
-		suggest_content(id){
-			return [(this.Suggest_label(id))];
-		}
-		suggests(){
-			return [];
-		}
-		plugins(){
-			return [
-				...(super.plugins()), 
-				(this.Hotkey()), 
-				(this.Nav())
-			];
-		}
-		showed(next){
-			return (this.suggests_showed(next));
-		}
-		align_hor(){
-			return "right";
-		}
-		Anchor(){
-			const obj = new this.$.$mol_view();
-			(obj.sub) = () => ((this.anchor_content()));
-			return obj;
-		}
-		bubble_content(){
-			return [(this.Bubble_pane())];
-		}
-		Suggest(id){
-			const obj = new this.$.$mol_button_minor();
-			(obj.click) = (next) => ((this.suggest_select(id, next)));
-			(obj.sub) = () => ((this.suggest_content(id)));
-			return obj;
-		}
-	};
-	($mol_mem(($.$mol_search.prototype), "clear"));
-	($mol_mem(($.$mol_search.prototype), "Hotkey"));
-	($mol_mem(($.$mol_search.prototype), "nav_focused"));
-	($mol_mem(($.$mol_search.prototype), "Nav"));
-	($mol_mem(($.$mol_search.prototype), "suggests_showed"));
-	($mol_mem(($.$mol_search.prototype), "query"));
-	($mol_mem(($.$mol_search.prototype), "submit"));
-	($mol_mem(($.$mol_search.prototype), "Query"));
-	($mol_mem(($.$mol_search.prototype), "Clear_icon"));
-	($mol_mem(($.$mol_search.prototype), "Clear"));
-	($mol_mem(($.$mol_search.prototype), "Menu"));
-	($mol_mem(($.$mol_search.prototype), "Bubble_pane"));
-	($mol_mem_key(($.$mol_search.prototype), "suggest_select"));
-	($mol_mem_key(($.$mol_search.prototype), "Suggest_label"));
-	($mol_mem(($.$mol_search.prototype), "Anchor"));
-	($mol_mem_key(($.$mol_search.prototype), "Suggest"));
-
-
-;
-"use strict";
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $mol_search extends $.$mol_search {
-            anchor_content() {
-                return [
-                    this.Query(),
-                    ...this.query() ? [this.Clear()] : [],
-                ];
-            }
-            suggests_showed(next = true) {
-                this.query();
-                if (!this.focused())
-                    return false;
-                return next;
-            }
-            suggest_selected(next) {
-                if (next === undefined)
-                    return;
-                this.query(next);
-                this.Query().focused(true);
-            }
-            nav_components() {
-                return [
-                    this.Query(),
-                    ...this.menu_items(),
-                ];
-            }
-            nav_focused(component) {
-                if (!this.focused())
-                    return null;
-                if (component == null) {
-                    for (let comp of this.nav_components()) {
-                        if (comp && comp.focused())
-                            return comp;
-                    }
-                    return null;
-                }
-                if (this.suggests_showed()) {
-                    this.ensure_visible(component, "center");
-                    component.focused(true);
-                }
-                return component;
-            }
-            suggest_label(key) {
-                return key;
-            }
-            menu_items() {
-                return this.suggests().map((suggest) => this.Suggest(suggest));
-            }
-            suggest_select(id, event) {
-                this.query(id);
-                this.Query().selection([id.length, id.length]);
-                this.Query().focused(true);
-            }
-            clear(event) {
-                this.query('');
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $mol_search.prototype, "anchor_content", null);
-        __decorate([
-            $mol_mem
-        ], $mol_search.prototype, "suggests_showed", null);
-        __decorate([
-            $mol_mem
-        ], $mol_search.prototype, "nav_focused", null);
-        __decorate([
-            $mol_mem
-        ], $mol_search.prototype, "menu_items", null);
-        $$.$mol_search = $mol_search;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_style_attach("mol/search/search.view.css", "[mol_search] {\n\talign-self: flex-start;\n\tflex: auto;\n}\n\n[mol_search_anchor] {\n\tflex: 1 1 auto;\n}\n\n[mol_search_query] {\n\tflex-grow: 1;\n}\n\n[mol_search_menu] {\n\tmin-height: .75rem;\n\tdisplay: flex;\n}\n\n[mol_search_suggest] {\n\ttext-align: left;\n}\n\n[mol_search_suggest_label_high] {\n\tcolor: var(--mol_theme_shade);\n\ttext-shadow: none;\n}\n");
-})($ || ($ = {}));
-
-;
-	($.$mol_icon_dots_vertical) = class $mol_icon_dots_vertical extends ($.$mol_icon) {
-		path(){
-			return "M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z";
-		}
-	};
-
-
-;
-"use strict";
-
-;
-	($.$mol_select) = class $mol_select extends ($.$mol_pick) {
-		enabled(){
-			return true;
-		}
-		event_select(id, next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		option_label(id){
-			return "";
-		}
-		filter_pattern(next){
-			if(next !== undefined) return next;
-			return "";
-		}
-		Option_label(id){
-			const obj = new this.$.$mol_dimmer();
-			(obj.haystack) = () => ((this.option_label(id)));
-			(obj.needle) = () => ((this.filter_pattern()));
-			return obj;
-		}
-		option_content(id){
-			return [(this.Option_label(id))];
-		}
-		no_options_message(){
-			return (this.$.$mol_locale.text("$mol_select_no_options_message"));
-		}
-		nav_components(){
-			return [];
-		}
-		option_focused(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		nav_cycle(next){
-			if(next !== undefined) return next;
-			return true;
-		}
-		Nav(){
-			const obj = new this.$.$mol_nav();
-			(obj.keys_y) = () => ((this.nav_components()));
-			(obj.current_y) = (next) => ((this.option_focused(next)));
-			(obj.cycle) = (next) => ((this.nav_cycle(next)));
-			return obj;
-		}
-		menu_content(){
-			return [];
-		}
-		Menu(){
-			const obj = new this.$.$mol_list();
-			(obj.rows) = () => ((this.menu_content()));
-			return obj;
-		}
-		Bubble_pane(){
-			const obj = new this.$.$mol_scroll();
-			(obj.sub) = () => ([(this.Menu())]);
-			return obj;
-		}
-		filter_hint(){
-			return (this.$.$mol_locale.text("$mol_select_filter_hint"));
-		}
-		submit(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		dictionary(next){
-			if(next !== undefined) return next;
-			return {};
-		}
-		options(){
-			return [];
-		}
-		value(next){
-			if(next !== undefined) return next;
-			return "";
-		}
-		option_label_default(){
-			return "";
-		}
-		Option_row(id){
-			const obj = new this.$.$mol_button_minor();
-			(obj.enabled) = () => ((this.enabled()));
-			(obj.event_click) = (next) => ((this.event_select(id, next)));
-			(obj.sub) = () => ((this.option_content(id)));
-			return obj;
-		}
-		No_options(){
-			const obj = new this.$.$mol_view();
-			(obj.sub) = () => ([(this.no_options_message())]);
-			return obj;
-		}
-		plugins(){
-			return [...(super.plugins()), (this.Nav())];
-		}
-		hint(){
-			return (this.$.$mol_locale.text("$mol_select_hint"));
-		}
-		bubble_content(){
-			return [(this.Filter()), (this.Bubble_pane())];
-		}
-		Filter(){
-			const obj = new this.$.$mol_search();
-			(obj.query) = (next) => ((this.filter_pattern(next)));
-			(obj.hint) = () => ((this.filter_hint()));
-			(obj.submit) = (next) => ((this.submit(next)));
-			(obj.enabled) = () => ((this.enabled()));
-			return obj;
-		}
-		Trigger_icon(){
-			const obj = new this.$.$mol_icon_dots_vertical();
-			return obj;
-		}
-		trigger_enabled(){
-			return (this.enabled());
-		}
-	};
-	($mol_mem_key(($.$mol_select.prototype), "event_select"));
-	($mol_mem(($.$mol_select.prototype), "filter_pattern"));
-	($mol_mem_key(($.$mol_select.prototype), "Option_label"));
-	($mol_mem(($.$mol_select.prototype), "option_focused"));
-	($mol_mem(($.$mol_select.prototype), "nav_cycle"));
-	($mol_mem(($.$mol_select.prototype), "Nav"));
-	($mol_mem(($.$mol_select.prototype), "Menu"));
-	($mol_mem(($.$mol_select.prototype), "Bubble_pane"));
-	($mol_mem(($.$mol_select.prototype), "submit"));
-	($mol_mem(($.$mol_select.prototype), "dictionary"));
-	($mol_mem(($.$mol_select.prototype), "value"));
-	($mol_mem_key(($.$mol_select.prototype), "Option_row"));
-	($mol_mem(($.$mol_select.prototype), "No_options"));
-	($mol_mem(($.$mol_select.prototype), "Filter"));
-	($mol_mem(($.$mol_select.prototype), "Trigger_icon"));
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    function $mol_match_text(query, values) {
-        const tags = query.toLowerCase().trim().split(/\s+/).filter(tag => tag);
-        if (tags.length === 0)
-            return () => true;
-        return (variant) => {
-            const vals = values(variant);
-            return tags.every(tag => vals.some(val => val.toLowerCase().indexOf(tag) >= 0));
-        };
-    }
-    $.$mol_match_text = $mol_match_text;
-})($ || ($ = {}));
-
-;
-"use strict";
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $mol_select extends $.$mol_select {
-            filter_pattern(next) {
-                this.focused();
-                return next || '';
-            }
-            open() {
-                this.showed(true);
-            }
-            options() {
-                return Object.keys(this.dictionary());
-            }
-            options_filtered() {
-                let options = this.options();
-                options = options.filter($mol_match_text(this.filter_pattern(), (id) => [this.option_label(id)]));
-                const index = options.indexOf(this.value());
-                if (index >= 0)
-                    options = [...options.slice(0, index), ...options.slice(index + 1)];
-                return options;
-            }
-            option_label(id) {
-                const value = this.dictionary()[id];
-                return (value == null ? id : value) || this.option_label_default();
-            }
-            option_rows() {
-                return this.options_filtered().map((option) => this.Option_row(option));
-            }
-            option_focused(component) {
-                if (component == null) {
-                    for (let comp of this.nav_components()) {
-                        if (comp && comp.focused())
-                            return comp;
-                    }
-                    return null;
-                }
-                if (this.showed()) {
-                    component.focused(true);
-                }
-                return component;
-            }
-            event_select(id, event) {
-                this.value(id);
-                this.showed(false);
-                event?.preventDefault();
-            }
-            nav_components() {
-                if (this.options().length > 1 && this.Filter()) {
-                    return [this.Filter(), ...this.option_rows()];
-                }
-                else {
-                    return this.option_rows();
-                }
-            }
-            trigger_content() {
-                return [
-                    ...this.option_content(this.value()),
-                    ...this.trigger_enabled() ? [this.Trigger_icon()] : [],
-                ];
-            }
-            menu_content() {
-                return [
-                    ...this.option_rows(),
-                    ...(this.options_filtered().length === 0) ? [this.No_options()] : []
-                ];
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $mol_select.prototype, "filter_pattern", null);
-        __decorate([
-            $mol_mem
-        ], $mol_select.prototype, "options", null);
-        __decorate([
-            $mol_mem
-        ], $mol_select.prototype, "options_filtered", null);
-        __decorate([
-            $mol_mem
-        ], $mol_select.prototype, "option_focused", null);
-        $$.$mol_select = $mol_select;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_style_attach("mol/select/select.view.css", "[mol_select] {\n\tdisplay: flex;\n\tword-break: normal;\n\talign-self: flex-start;\n}\n\n[mol_select_option_row] {\n\tmin-width: 100%;\n\tpadding: 0;\n\tjustify-content: flex-start;\n}\n\n[mol_select_filter] {\n\tflex: 1 0 auto;\n\talign-self: stretch;\n}\n\n[mol_select_option_label] {\n\tpadding: var(--mol_gap_text);\n\ttext-align: left;\n\tmin-height: 1.5em;\n\tdisplay: block;\n\twhite-space: nowrap;\n}\n\n[mol_select_clear_option_content] {\n\tpadding: .5em 1rem .5rem 0;\n\ttext-align: left;\n\tbox-shadow: var(--mol_theme_line);\n\tflex: 1 0 auto;\n}\n\n[mol_select_no_options] {\n\tpadding: var(--mol_gap_text);\n\ttext-align: left;\n\tdisplay: block;\n\tcolor: var(--mol_theme_shade);\n}\n\n[mol_select_trigger] {\n\tpadding: 0;\n\tflex: 1 1 auto;\n\tdisplay: flex;\n}\n\n[mol_select_trigger] > * {\n\tmargin-right: -1rem;\n}\n\n[mol_select_trigger] > *:last-child {\n\tmargin-right: 0;\n}\n\n[mol_select_menu] {\n\tdisplay: flex;\n\tflex-direction: column;\n}\n\n");
 })($ || ($ = {}));
 
 ;
@@ -14788,12 +17809,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Variant of [mol_book2](../book2.view.ts) which draws menu in side bar on opens one of taken spreads.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_book2_catalog_demo
+         */
         class $mol_book2_catalog extends $.$mol_book2_catalog {
             spread_current() {
                 return this.spread() === '' ? this.Spread_default() : this.Spread(this.spread());
@@ -14813,6 +17839,7 @@ var $;
                 const spread = this.spread_current();
                 if (spread instanceof $mol_book2)
                     spread.auto();
+                return [];
             }
             spread_ids() {
                 return Object.keys(this.spreads());
@@ -14921,15 +17948,78 @@ var $;
 })($ || ($ = {}));
 
 ;
-	($.$eve_app_page_sb_catalog) = class $eve_app_page_sb_catalog extends ($.$mol_book2_catalog) {
-		Placeholder(){
+	($.$eve_menu_link) = class $eve_menu_link extends ($.$mol_link) {
+		colors(next){
+			if(next !== undefined) return next;
+			return "medium";
+		}
+		size(next){
+			if(next !== undefined) return next;
+			return "m";
+		}
+		selected(next){
+			if(next !== undefined) return next;
 			return null;
 		}
 	};
+	($mol_mem(($.$eve_menu_link.prototype), "colors"));
+	($mol_mem(($.$eve_menu_link.prototype), "size"));
+	($mol_mem(($.$eve_menu_link.prototype), "selected"));
 
 
 ;
 "use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Пункт меню навигации. Ссылка остаётся ссылкой (семантика, адрес и текущее
+         * состояние берутся от мол-овской части), но облик — поверхности Eve: покой и
+         * состояния роли читаются из токенов палитры, а не из мол-овских цветов.
+         */
+        class $eve_menu_link extends $.$eve_menu_link {
+            colors(next) {
+                return next ?? 'medium';
+            }
+            size(next) {
+                return next ?? 'm';
+            }
+            /**
+             * Выбранный пункт меню: явный канал, иначе — ссылка, чей адрес совпал
+             * с состоянием страницы (текущий разворот каталога).
+             */
+            selected(next) {
+                if (next !== undefined)
+                    return next;
+                return this.current();
+            }
+            attr() {
+                return {
+                    ...super.attr(),
+                    eve_menu_link_color: this.colors(),
+                    eve_menu_link_size: this.size(),
+                    // Признак выбора общий для виджетов Eve, как в selection
+                    eve_selected: this.selected(),
+                };
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_menu_link.prototype, "colors", null);
+        __decorate([
+            $mol_mem
+        ], $eve_menu_link.prototype, "size", null);
+        __decorate([
+            $mol_mem
+        ], $eve_menu_link.prototype, "selected", null);
+        $$.$eve_menu_link = $eve_menu_link;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
 
 ;
 "use strict";
@@ -14938,21 +18028,137 @@ var $;
     var $$;
     (function ($$) {
         const { px } = $mol_style_unit;
+        /** Покойный вид и состояния призрачной поверхности роли — токены палитры */
+        const ghost = (color, state) => ({
+            background: {
+                color: var_token($eve_surface_get_token_surface(color, 'ghost', 'bg', state)),
+            },
+            color: var_token($eve_surface_get_token_surface(color, 'ghost', 'text', state)),
+        });
+        /** Роль пункта меню: ghost в покое, наведение и нажатие — состояния той же роли */
+        const color_styles = (color) => ({
+            ...ghost(color, 'enabled'),
+            ':hover': ghost(color, 'hovered'),
+            ':active': ghost(color, 'pressed'),
+            // Фокус видимый: кольцо цветом чернил роли поверх отмывки наведения
+            ':focus-visible': {
+                ...ghost(color, 'hovered'),
+                outline: {
+                    width: px(2),
+                    style: 'solid',
+                    color: var_token($eve_surface_get_token_surface(color, 'ghost', 'text', 'hovered')),
+                },
+                outlineOffset: px(-2),
+            },
+        });
+        /** Геометрия пункта меню — в шкале размеров поверхностей */
+        const size_styles = (size) => ({
+            minHeight: var_token(get_token_size(size, 'height')),
+            padding: [0, var_token(get_token_size(size, 'padding'))],
+            borderRadius: var_token(get_token_radius(size)),
+            fontSize: var_token(get_token_size(size, 'font')),
+        });
+        // TODO: подпись выбранного пункта переедет на состояние выбранности поверхности
+        // (токены ..._ghost_*_selected); пока выбор остаётся на состояниях роли: отмывка
+        // нажатия даёт усиленную подсветку, чернила наведения — усиленный текст
+        const selected_styles = (color) => ({
+            ...ghost(color, 'pressed'),
+            color: var_token($eve_surface_get_token_surface(color, 'ghost', 'text', 'hovered')),
+        });
+        const colors_map = (make) => Object.fromEntries($eve_surface.COLORS.map(color => [color, make(color)]));
+        const sizes_map = (make) => Object.fromEntries($eve_surface.SIZES.map(size => [size, make(size)]));
+        // Правило выбора идёт последним и держит приоритет над наведением: нажатие
+        // сильнее выбора, выбор устойчив к наведению
+        const selected_rule = (make) => ({
+            fontWeight: '600',
+            '@': { eve_menu_link_color: colors_map(make) },
+        });
+        $mol_style_define($eve_menu_link, {
+            // Ссылка остаётся ссылкой, но её облик задают токены Eve, а не мол-овские цвета
+            alignItems: 'center',
+            textDecoration: 'none',
+            transition: `all ${var_token(get_token_surface_property('transition_duration'))} ${var_token(get_token_surface_property('transition_easing'))}`,
+            '@': {
+                eve_menu_link_color: colors_map(color_styles),
+                eve_menu_link_size: sizes_map(size_styles),
+            },
+            // Признак выбора общий для виджетов Eve, как в selection
+            [$eve_selection_attr]: {
+                true: {
+                    ...selected_rule(selected_styles),
+                    ':hover': selected_rule(selected_styles),
+                    ':active': selected_rule(color => ghost(color, 'pressed')),
+                },
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_sb_catalog) = class $eve_app_page_sb_catalog extends ($.$mol_book2_catalog) {
+		Placeholder(){
+			return null;
+		}
+		Menu(){
+			const obj = new this.$.$eve_page();
+			(obj.title) = () => ((this.menu_title()));
+			(obj.tools) = () => ([...(this.menu_tools()), ...(this.addon_tools())]);
+			(obj.Head) = () => (null);
+			(obj.body) = () => ((this.menu_body()));
+			(obj.foot) = () => ((this.menu_foot()));
+			return obj;
+		}
+		Menu_link(id){
+			const obj = new this.$.$eve_menu_link();
+			(obj.arg) = () => ((this.menu_link_arg(id)));
+			(obj.sub) = () => ((this.menu_link_content(id)));
+			return obj;
+		}
+	};
+	($mol_mem(($.$eve_app_page_sb_catalog.prototype), "Menu"));
+	($mol_mem_key(($.$eve_app_page_sb_catalog.prototype), "Menu_link"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Каркас страницы-каталога на поверхностях и токенах Eve: фон меню — уровень
+         * поверхности, текст — наши текстовые токены, граница вокруг меню — отмывка
+         * роли вместо мол-овской линии.
+         */
         $mol_style_define($eve_app_page_sb_catalog, {
+            // Разделители разворотов книги (мол-овские полосы-специи) красим в свои тона
+            '--mol_theme_special': var_token($eve_surface_get_token_surface('primary', 'ghost', 'text', 'enabled')),
             Menu: {
+                background: {
+                    color: $eve_surface_get_token_surface_level_var('low'),
+                },
+                color: var_token($eve_surface_get_token_surface('medium', 'text', 'text', 'enabled')),
+                boxShadow: `inset -1px 0 0 ${var_token($eve_surface_get_token_surface('medium', 'soft', 'bg', 'enabled'))}`,
                 Body: {
                     background: {
                         color: $eve_surface_get_token_surface_level_var('low'),
                     },
                     boxShadow: 'none',
+                    color: 'inherit',
                 },
-                Head: {
-                    boxShadow: 'none',
+                Body_content: {
+                    color: 'inherit',
+                },
+                Foot: {
                     background: {
-                        color: $eve_surface_get_token_surface_level_var('low'),
+                        color: 'transparent',
                     },
-                    display: 'none',
-                }
+                    boxShadow: 'none',
+                },
             },
         });
     })($$ = $.$$ || ($.$$ = {}));
@@ -14972,55 +18178,13 @@ var $;
 			(obj.body) = () => ([(this.Playground_live())]);
 			return obj;
 		}
-		Hint(){
-			const obj = new this.$.$eve_text();
-			(obj.variant) = () => ("text");
-			(obj.colors) = () => ("low");
-			(obj.text_variant) = () => ("bodyMd");
-			(obj.content) = () => ("TODO: сделать по-другому селект этот, а то он путает...");
-			return obj;
-		}
-		variants(){
-			return {
-				"soft": "Soft", 
-				"solid": "Solid", 
-				"outline": "Outline", 
-				"ghost": "Ghost"
-			};
-		}
-		Variant_select_value(next){
-			if(next !== undefined) return next;
-			return "soft";
-		}
-		Variant_select(){
-			const obj = new this.$.$mol_select();
-			(obj.dictionary) = () => ((this.variants()));
-			(obj.value) = (next) => ((this.Variant_select_value(next)));
-			return obj;
-		}
-		grid_cells(){
+		showcase_groups(){
 			return [];
-		}
-		Showcase_grid(){
-			const obj = new this.$.$eve_surface();
-			(obj.sub) = () => ((this.grid_cells()));
-			return obj;
-		}
-		Card(){
-			const obj = new this.$.$eve_flex();
-			(obj.align_items) = () => ("center");
-			(obj.justify_content) = () => ("center");
-			(obj.sub) = () => ([(this.Showcase_grid())]);
-			return obj;
 		}
 		Showcase_page(){
 			const obj = new this.$.$eve_app_page_sb_page();
 			(obj.title) = () => ("Showcase");
-			(obj.body) = () => ([
-				(this.Hint()), 
-				(this.Variant_select()), 
-				(this.Card())
-			]);
+			(obj.body) = () => ((this.showcase_groups()));
 			return obj;
 		}
 		Surface_catalog(){
@@ -15029,10 +18193,32 @@ var $;
 			(obj.spreads) = () => ({"playground": (this.Playground_page()), "showcase": (this.Showcase_page())});
 			return obj;
 		}
+		group_title(id){
+			return "";
+		}
+		Group_title(id){
+			const obj = new this.$.$eve_text();
+			(obj.variant) = () => ("text");
+			(obj.colors) = () => ("high");
+			(obj.text_role) = () => ("body");
+			(obj.content) = () => ((this.group_title(id)));
+			return obj;
+		}
+		group_cells(id){
+			return [];
+		}
+		Group_grid(id){
+			const obj = new this.$.$eve_surface();
+			(obj.sub) = () => ((this.group_cells(id)));
+			return obj;
+		}
 		grid_header_text(id){
 			return "";
 		}
 		grid_row_text(id){
+			return "";
+		}
+		grid_cell_variant(id){
 			return "";
 		}
 		grid_cell_color(id){
@@ -15040,6 +18226,20 @@ var $;
 		}
 		grid_cell_state(id){
 			return "";
+		}
+		grid_cell_selected(id){
+			return false;
+		}
+		grid_cell_caption(id){
+			return "";
+		}
+		Cell_caption(id){
+			const obj = new this.$.$eve_text();
+			(obj.variant) = () => ("text");
+			(obj.colors) = (next) => (null);
+			(obj.text_role) = () => ("caption");
+			(obj.content) = () => ((this.grid_cell_caption(id)));
+			return obj;
 		}
 		title(){
 			return "Surface";
@@ -15050,38 +18250,51 @@ var $;
 		body(){
 			return [(this.Surface_catalog())];
 		}
-		Grid_empty(){
-			const obj = new this.$.$eve_surface();
+		Showcase_group(id){
+			const obj = new this.$.$eve_flex();
+			(obj.direction) = () => ("column");
+			(obj.sub) = () => ([(this.Group_title(id)), (this.Group_grid(id))]);
+			return obj;
+		}
+		Grid_empty(id){
+			const obj = new this.$.$mol_view();
 			return obj;
 		}
 		Grid_column_header(id){
-			const obj = new this.$.$mol_paragraph();
-			(obj.title) = () => ((this.grid_header_text(id)));
+			const obj = new this.$.$eve_text();
+			(obj.variant) = () => ("text");
+			(obj.colors) = () => ("medium");
+			(obj.text_role) = () => ("caption");
+			(obj.content) = () => ((this.grid_header_text(id)));
 			return obj;
 		}
 		Grid_row_header(id){
-			const obj = new this.$.$mol_paragraph();
-			(obj.title) = () => ((this.grid_row_text(id)));
+			const obj = new this.$.$eve_text();
+			(obj.variant) = () => ("text");
+			(obj.colors) = () => ("medium");
+			(obj.text_role) = () => ("caption");
+			(obj.content) = () => ((this.grid_row_text(id)));
 			return obj;
 		}
 		Grid_cell(id){
 			const obj = new this.$.$eve_surface();
-			(obj.variant) = () => ((this.Variant_select_value()));
+			(obj.variant) = () => ((this.grid_cell_variant(id)));
 			(obj.colors) = () => ((this.grid_cell_color(id)));
 			(obj.state) = () => ((this.grid_cell_state(id)));
+			(obj.attr) = () => ({...(this.$.$eve_surface.prototype.attr.call(obj)), "eve_selected": (this.grid_cell_selected(id))});
+			(obj.sub) = () => ([(this.Cell_caption(id))]);
 			return obj;
 		}
 	};
 	($mol_mem(($.$eve_app_page_components_surface.prototype), "Playground_live"));
 	($mol_mem(($.$eve_app_page_components_surface.prototype), "Playground_page"));
-	($mol_mem(($.$eve_app_page_components_surface.prototype), "Hint"));
-	($mol_mem(($.$eve_app_page_components_surface.prototype), "Variant_select_value"));
-	($mol_mem(($.$eve_app_page_components_surface.prototype), "Variant_select"));
-	($mol_mem(($.$eve_app_page_components_surface.prototype), "Showcase_grid"));
-	($mol_mem(($.$eve_app_page_components_surface.prototype), "Card"));
 	($mol_mem(($.$eve_app_page_components_surface.prototype), "Showcase_page"));
 	($mol_mem(($.$eve_app_page_components_surface.prototype), "Surface_catalog"));
-	($mol_mem(($.$eve_app_page_components_surface.prototype), "Grid_empty"));
+	($mol_mem_key(($.$eve_app_page_components_surface.prototype), "Group_title"));
+	($mol_mem_key(($.$eve_app_page_components_surface.prototype), "Group_grid"));
+	($mol_mem_key(($.$eve_app_page_components_surface.prototype), "Cell_caption"));
+	($mol_mem_key(($.$eve_app_page_components_surface.prototype), "Showcase_group"));
+	($mol_mem_key(($.$eve_app_page_components_surface.prototype), "Grid_empty"));
 	($mol_mem_key(($.$eve_app_page_components_surface.prototype), "Grid_column_header"));
 	($mol_mem_key(($.$eve_app_page_components_surface.prototype), "Grid_row_header"));
 	($mol_mem_key(($.$eve_app_page_components_surface.prototype), "Grid_cell"));
@@ -15090,6 +18303,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -15097,38 +18311,83 @@ var $;
     var $$;
     (function ($$) {
         class $eve_app_page_components_surface extends $.$eve_app_page_components_surface {
-            grid_cells() {
-                const cells = [];
-                cells.push(this.Grid_empty());
-                $eve_surface.STATE_MODIFIERS.forEach(state => {
-                    cells.push(this.Grid_column_header(state));
-                });
-                $eve_surface.COLORS.forEach(color => {
-                    cells.push(this.Grid_row_header(color));
-                    $eve_surface.STATE_MODIFIERS.forEach(state => {
-                        cells.push(this.Grid_cell(`${color}__${state}`));
-                    });
-                });
+            // Группы витрины: по лечению, как в референсе гипотезы.
+            // plain — вариант text, «только контент»; levels — уровни поверхностей.
+            showcase_group_defs() {
+                return [
+                    { title: 'solid', variant: 'solid', colors: $eve_surface.COLORS_BRAND },
+                    { title: 'soft', variant: 'soft', colors: $eve_surface.COLORS_BRAND },
+                    { title: 'outline', variant: 'outline', colors: $eve_surface.COLORS_BRAND },
+                    { title: 'ghost', variant: 'ghost', colors: $eve_surface.COLORS_BRAND },
+                    { title: 'plain', variant: 'text', colors: $eve_surface.COLORS_BRAND },
+                    { title: 'levels', variant: 'solid', colors: $eve_surface.COLORS_SURFACE_LEVELS },
+                ];
+            }
+            showcase_group_def(group) {
+                return this.showcase_group_defs()[group];
+            }
+            showcase_groups() {
+                return this.showcase_group_defs().map((_, group) => this.Showcase_group(group));
+            }
+            group_title(group) {
+                return this.showcase_group_def(group).title;
+            }
+            // Сетка группы: пустая ячейка + заголовки состояний,
+            // затем строки «цвет + все состояния этого вида»
+            group_cells(group) {
+                const def = this.showcase_group_def(group);
+                const states = $eve_surface.STATE_MODIFIERS;
+                const cells = [this.Grid_empty(group)];
+                for (const state of states) {
+                    cells.push(this.Grid_column_header(`${group}:${state}`));
+                }
+                for (const color of def.colors) {
+                    cells.push(this.Grid_row_header(`${group}:${color}`));
+                    for (const state of states) {
+                        cells.push(this.Grid_cell(`${group}:${color}:${state}`));
+                    }
+                }
                 return cells;
             }
-            grid_header_text(state) {
-                return state.toUpperCase();
+            // Текст заголовка состояния
+            grid_header_text(id) {
+                return id.split(':')[1];
             }
-            grid_row_text(color) {
-                return color.toUpperCase();
+            // Текст названия вида: «primary solid» и т.п.
+            grid_row_text(id) {
+                const [group, color] = id.split(':');
+                const def = this.showcase_group_def(Number(group));
+                return def.title === 'levels' ? color : `${color} ${def.title}`;
             }
             grid_cell_color(id) {
-                const [color, state] = id.split('__');
-                return color;
+                return id.split(':')[1];
             }
+            grid_cell_variant(id) {
+                const group = Number(id.split(':')[0]);
+                return this.showcase_group_def(group).variant;
+            }
+            // Выбор показывается атрибутом, остальные состояния форсятся каналом
             grid_cell_state(id) {
-                const [color, state] = id.split('__');
-                return state;
+                const state = id.split(':')[2];
+                return (state === 'selected' ? 'enabled' : state);
+            }
+            grid_cell_selected(id) {
+                return id.split(':')[2] === 'selected';
+            }
+            grid_cell_caption(id) {
+                const state = id.split(':')[2];
+                return state === 'selected' ? 'sel' : state.slice(0, 3);
             }
         }
         __decorate([
             $mol_mem
-        ], $eve_app_page_components_surface.prototype, "grid_cells", null);
+        ], $eve_app_page_components_surface.prototype, "showcase_groups", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_app_page_components_surface.prototype, "group_title", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_app_page_components_surface.prototype, "group_cells", null);
         __decorate([
             $mol_mem_key
         ], $eve_app_page_components_surface.prototype, "grid_header_text", null);
@@ -15140,7 +18399,16 @@ var $;
         ], $eve_app_page_components_surface.prototype, "grid_cell_color", null);
         __decorate([
             $mol_mem_key
+        ], $eve_app_page_components_surface.prototype, "grid_cell_variant", null);
+        __decorate([
+            $mol_mem_key
         ], $eve_app_page_components_surface.prototype, "grid_cell_state", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_app_page_components_surface.prototype, "grid_cell_selected", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_app_page_components_surface.prototype, "grid_cell_caption", null);
         $$.$eve_app_page_components_surface = $eve_app_page_components_surface;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
@@ -15153,14 +18421,18 @@ var $;
     (function ($$) {
         const { rem, px } = $mol_style_unit;
         $mol_style_define($eve_app_page_components_surface, {
-            Showcase_grid: {
+            Showcase_group: {
+                gap: $mol_gap.block,
+            },
+            Group_grid: {
                 display: 'grid',
-                gridTemplateColumns: `120px repeat(${$eve_surface.STATE_MODIFIERS.length}, 1fr)`,
-                gap: px(8),
-                padding: px(1),
+                gridTemplateColumns: `11rem repeat(${$eve_surface.STATE_MODIFIERS.length}, max-content)`,
+                gap: [rem(0.5), rem(1.25)],
+                alignItems: 'center',
+                padding: $mol_gap.block,
             },
             Grid_empty: {
-                background: { color: $mol_theme.card },
+                background: { color: 'transparent' },
             },
             Grid_column_header: {
                 display: 'flex',
@@ -15170,12 +18442,16 @@ var $;
             },
             Grid_row_header: {
                 display: 'flex',
-                justifyContent: 'center',
+                justifyContent: 'flex-start',
                 alignItems: 'center',
                 padding: $mol_gap.block,
             },
             Grid_cell: {
-                minHeight: rem(8),
+                minHeight: rem(3),
+                minWidth: rem(5.5),
+                display: 'grid',
+                placeItems: 'center',
+                padding: [rem(0.5), rem(1)],
             },
         });
     })($$ = $.$$ || ($.$$ = {}));
@@ -15183,23 +18459,30 @@ var $;
 
 ;
 	($.$eve_button_inline) = class $eve_button_inline extends ($.$eve_button) {
-		variant(){
+		variant(next){
+			if(next !== undefined) return next;
 			return "ghost";
 		}
-		colors(){
+		colors(next){
+			if(next !== undefined) return next;
 			return "primary";
 		}
-		size(){
+		size(next){
+			if(next !== undefined) return next;
 			return "s";
 		}
 		label(){
 			return "";
 		}
 	};
+	($mol_mem(($.$eve_button_inline.prototype), "variant"));
+	($mol_mem(($.$eve_button_inline.prototype), "colors"));
+	($mol_mem(($.$eve_button_inline.prototype), "size"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -15207,6 +18490,7 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /** Compact ghost button for inline toolbars / text flows (inherits `$eve_button`). */
         class $eve_button_inline extends $.$eve_button_inline {
         }
         $$.$eve_button_inline = $eve_button_inline;
@@ -15235,7 +18519,7 @@ var $;
 		Playground_live(){
 			const obj = new this.$.$eve_app_page_sb_playground();
 			(obj.component_name) = () => ("Live_text");
-			(obj.default_source) = () => ("Live_text $eve_text\n\tcolors \\medium\n\ttext_variant \\bodyMd\n\ttext_align \\start\n\tfont_weight_override? null\n\tvariable_font false\n\tmodifiers /\n\t\tunderline\n\tcontent \\The quick brown fox jumps over the lazy dog.\n");
+			(obj.default_source) = () => ("Live_text $eve_text\n\tcolors \\medium\n\ttext_role \\body\n\ttext_align \\start\n\tfont_weight_override? null\n\tvariable_font false\n\tmodifiers /\n\t\t\\underline\n\tcontent \\The quick brown fox jumps over the lazy dog.\n");
 			return obj;
 		}
 		Playground_page(){
@@ -15247,20 +18531,14 @@ var $;
 		H1(){
 			const obj = new this.$.$eve_text();
 			(obj.colors) = () => ("primary");
-			(obj.text_variant) = () => ("heading3xl");
-			(obj.content) = () => ("Heading 3xl");
+			(obj.text_role) = () => ("heading");
+			(obj.content) = () => ("Heading role");
 			return obj;
 		}
 		H2(){
 			const obj = new this.$.$eve_text();
-			(obj.text_variant) = () => ("heading2xl");
-			(obj.content) = () => ("Heading 2xl");
-			return obj;
-		}
-		H3(){
-			const obj = new this.$.$eve_text();
-			(obj.text_variant) = () => ("headingXl");
-			(obj.content) = () => ("Heading xl");
+			(obj.text_role) = () => ("subheading");
+			(obj.content) = () => ("Subheading role");
 			return obj;
 		}
 		H_stack(){
@@ -15269,89 +18547,109 @@ var $;
 			(obj.gap) = () => ("1.5rem");
 			(obj.wrap) = () => ("wrap");
 			(obj.align_items) = () => ("flex-start");
-			(obj.sub) = () => ([
-				(this.H1()), 
-				(this.H2()), 
-				(this.H3())
-			]);
-			return obj;
-		}
-		B_lg(){
-			const obj = new this.$.$eve_text();
-			(obj.text_variant) = () => ("bodyLg");
-			(obj.content) = () => ("Body large — quick brown fox");
+			(obj.sub) = () => ([(this.H1()), (this.H2())]);
 			return obj;
 		}
 		B_md(){
 			const obj = new this.$.$eve_text();
-			(obj.text_variant) = () => ("bodyMd");
-			(obj.content) = () => ("Body medium — quick brown fox");
+			(obj.text_role) = () => ("body");
+			(obj.content) = () => ("Body role — quick brown fox");
 			return obj;
 		}
 		B_sm(){
 			const obj = new this.$.$eve_text();
-			(obj.text_variant) = () => ("bodySm");
-			(obj.content) = () => ("Body small — quick brown fox");
+			(obj.text_role) = () => ("caption");
+			(obj.content) = () => ("Caption role — quick brown fox");
 			return obj;
 		}
 		Body_stack(){
 			const obj = new this.$.$eve_flex();
 			(obj.direction) = () => ("column");
 			(obj.gap) = () => ("0.5rem");
-			(obj.sub) = () => ([
-				(this.B_lg()), 
-				(this.B_md()), 
-				(this.B_sm())
-			]);
+			(obj.sub) = () => ([(this.B_md()), (this.B_sm())]);
+			return obj;
+		}
+		Scale_title(){
+			const obj = new this.$.$eve_text();
+			(obj.text_role) = () => ("subheading");
+			(obj.content) = () => ("Brand scale (active identity catalog)");
+			return obj;
+		}
+		style_variant(id){
+			return "";
+		}
+		style_label(id){
+			return "";
+		}
+		Style_row(id){
+			const obj = new this.$.$eve_text();
+			(obj.text_variant) = () => ((this.style_variant(id)));
+			(obj.content) = () => ((this.style_label(id)));
+			return obj;
+		}
+		style_rows(){
+			return [(this.Style_row(id))];
+		}
+		Style_list(){
+			const obj = new this.$.$eve_flex();
+			(obj.direction) = () => ("column");
+			(obj.gap) = () => ("0.25rem");
+			(obj.sub) = () => ((this.style_rows()));
+			return obj;
+		}
+		Brand_scale(){
+			const obj = new this.$.$eve_flex();
+			(obj.direction) = () => ("column");
+			(obj.gap) = () => ("0.5rem");
+			(obj.sub) = () => ([(this.Scale_title()), (this.Style_list())]);
 			return obj;
 		}
 		Align_demo(){
 			const obj = new this.$.$eve_text();
 			(obj.colors) = () => ("high");
-			(obj.text_variant) = () => ("bodyMd");
-			(obj.text_align) = () => ("center");
+			(obj.text_role) = () => ("body");
 			(obj.content) = () => ("Centered body (text_align)");
 			return obj;
 		}
 		Weight_demo(){
 			const obj = new this.$.$eve_text();
-			(obj.text_variant) = () => ("bodyMd");
+			(obj.text_role) = () => ("body");
 			(obj.font_weight_override) = () => ("bold");
-			(obj.content) = () => ("Bold override on bodyMd");
+			(obj.content) = () => ("Bold override on body role");
 			return obj;
 		}
 		Variable_hint(){
 			const obj = new this.$.$eve_text();
 			(obj.colors) = () => ("low");
-			(obj.text_variant) = () => ("bodySm");
+			(obj.text_role) = () => ("caption");
 			(obj.content) = () => ("Toggle variable_font in Playground for variable fonts (wght axis); static fonts ignore it.");
 			return obj;
 		}
 		Mod_upper(){
 			const obj = new this.$.$eve_text();
-			(obj.text_variant) = () => ("bodyMd");
-			(obj.modifiers) = () => ([uppercase]);
+			(obj.text_role) = () => ("body");
+			(obj.modifiers) = () => (["uppercase"]);
 			(obj.content) = () => ("uppercase");
 			return obj;
 		}
 		Mod_strike(){
 			const obj = new this.$.$eve_text();
-			(obj.text_variant) = () => ("bodyMd");
-			(obj.modifiers) = () => ([strikethrough]);
+			(obj.text_role) = () => ("body");
+			(obj.modifiers) = () => (["strikethrough"]);
 			(obj.content) = () => ("strikethrough");
 			return obj;
 		}
 		Mod_under(){
 			const obj = new this.$.$eve_text();
-			(obj.text_variant) = () => ("bodyMd");
-			(obj.modifiers) = () => ([underline]);
+			(obj.text_role) = () => ("body");
+			(obj.modifiers) = () => (["underline"]);
 			(obj.content) = () => ("underline");
 			return obj;
 		}
 		Mod_combo(){
 			const obj = new this.$.$eve_text();
-			(obj.text_variant) = () => ("bodyMd");
-			(obj.modifiers) = () => ([underline, strikethrough]);
+			(obj.text_role) = () => ("body");
+			(obj.modifiers) = () => (["underline", "strikethrough"]);
 			(obj.content) = () => ("underline + strikethrough");
 			return obj;
 		}
@@ -15395,6 +18693,7 @@ var $;
 			(obj.sub) = () => ([
 				(this.H_stack()), 
 				(this.Body_stack()), 
+				(this.Brand_scale()), 
 				(this.Align_demo()), 
 				(this.Weight_demo()), 
 				(this.Variable_hint()), 
@@ -15429,12 +18728,14 @@ var $;
 	($mol_mem(($.$eve_app_page_components_text.prototype), "Playground_page"));
 	($mol_mem(($.$eve_app_page_components_text.prototype), "H1"));
 	($mol_mem(($.$eve_app_page_components_text.prototype), "H2"));
-	($mol_mem(($.$eve_app_page_components_text.prototype), "H3"));
 	($mol_mem(($.$eve_app_page_components_text.prototype), "H_stack"));
-	($mol_mem(($.$eve_app_page_components_text.prototype), "B_lg"));
 	($mol_mem(($.$eve_app_page_components_text.prototype), "B_md"));
 	($mol_mem(($.$eve_app_page_components_text.prototype), "B_sm"));
 	($mol_mem(($.$eve_app_page_components_text.prototype), "Body_stack"));
+	($mol_mem(($.$eve_app_page_components_text.prototype), "Scale_title"));
+	($mol_mem_key(($.$eve_app_page_components_text.prototype), "Style_row"));
+	($mol_mem(($.$eve_app_page_components_text.prototype), "Style_list"));
+	($mol_mem(($.$eve_app_page_components_text.prototype), "Brand_scale"));
 	($mol_mem(($.$eve_app_page_components_text.prototype), "Align_demo"));
 	($mol_mem(($.$eve_app_page_components_text.prototype), "Weight_demo"));
 	($mol_mem(($.$eve_app_page_components_text.prototype), "Variable_hint"));
@@ -15454,14 +18755,44 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Витрина текста. Семантические образцы — по ролям (переносимы между
+         * брендами); секция Brand scale динамически перечисляет КАТАЛОГ активной
+         * идентики — имена стилей строго из её пака.
+         */
         class $eve_app_page_components_text extends $.$eve_app_page_components_text {
+            style_names() {
+                return Object.keys($eve_identity_active().text_styles);
+            }
+            style_rows() {
+                return this.style_names().map(name => this.Style_row(name));
+            }
+            style_variant(name) {
+                return name;
+            }
+            style_label(name) {
+                return name;
+            }
         }
+        __decorate([
+            $mol_mem
+        ], $eve_app_page_components_text.prototype, "style_names", null);
+        __decorate([
+            $mol_mem
+        ], $eve_app_page_components_text.prototype, "style_rows", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_app_page_components_text.prototype, "style_variant", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_app_page_components_text.prototype, "style_label", null);
         $$.$eve_app_page_components_text = $eve_app_page_components_text;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
@@ -15490,6 +18821,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -15499,6 +18831,104 @@ var $;
         class $eve_app_page_components_link extends $.$eve_app_page_components_link {
         }
         $$.$eve_app_page_components_link = $eve_app_page_components_link;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_components_menu) = class $eve_app_page_components_menu extends ($.$eve_app_page_sb_page) {
+		Bare_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_menu_link");
+			(obj.default_source) = () => ("Live_menu_link $eve_menu_link\n\t- Пункт меню: роль и размер берутся из осей поверхностей\n\tcolors \\medium\n\tsize \\m\n\ttitle \\Bare item\n\targ *\n\t\tcomponent \\link\n");
+			return obj;
+		}
+		Bare_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Bare");
+			(obj.body) = () => ([(this.Bare_playground())]);
+			return obj;
+		}
+		Roles_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_menu_link_roles");
+			(obj.default_source) = () => ("Live_menu_link_roles $eve_flex\n\t- Пункты меню в ролях поверхностей\n\tdirection \\column\n\tsub /\n\t\t<= Primary_item $eve_menu_link\n\t\t\tcolors \\primary\n\t\t\ttitle \\Primary item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Danger_item $eve_menu_link\n\t\t\tcolors \\danger\n\t\t\ttitle \\Danger item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= High_item $eve_menu_link\n\t\t\tcolors \\high\n\t\t\ttitle \\High item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n");
+			return obj;
+		}
+		Roles_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Roles");
+			(obj.body) = () => ([(this.Roles_playground())]);
+			return obj;
+		}
+		Sizes_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_menu_link_sizes");
+			(obj.default_source) = () => ("Live_menu_link_sizes $eve_flex\n\t- Пункты меню в размерах поверхностей\n\tdirection \\column\n\tsub /\n\t\t<= Small_item $eve_menu_link\n\t\t\tsize \\s\n\t\t\ttitle \\Small item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Medium_item $eve_menu_link\n\t\t\tsize \\m\n\t\t\ttitle \\Medium item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Large_item $eve_menu_link\n\t\t\tsize \\l\n\t\t\ttitle \\Large item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n");
+			return obj;
+		}
+		Sizes_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Sizes");
+			(obj.body) = () => ([(this.Sizes_playground())]);
+			return obj;
+		}
+		Selected_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_menu_link_selected");
+			(obj.default_source) = () => ("Live_menu_link_selected $eve_flex\n\t- Подпись выбранного пункта пока держится на состояниях роли\n\tdirection \\column\n\tsub /\n\t\t<= First_item $eve_menu_link\n\t\t\ttitle \\First item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Second_item $eve_menu_link\n\t\t\tselected true\n\t\t\ttitle \\Selected item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Third_item $eve_menu_link\n\t\t\ttitle \\Third item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n");
+			return obj;
+		}
+		Selected_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Selected");
+			(obj.body) = () => ([(this.Selected_playground())]);
+			return obj;
+		}
+		Menu_catalog(){
+			const obj = new this.$.$eve_app_page_sb_catalog();
+			(obj.param) = () => ("menu");
+			(obj.spreads) = () => ({
+				"bare": (this.Bare_page()), 
+				"roles": (this.Roles_page()), 
+				"sizes": (this.Sizes_page()), 
+				"selected": (this.Selected_page())
+			});
+			return obj;
+		}
+		title(){
+			return "Menu";
+		}
+		Head(){
+			return null;
+		}
+		body(){
+			return [(this.Menu_catalog())];
+		}
+	};
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Bare_playground"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Bare_page"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Roles_playground"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Roles_page"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Sizes_playground"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Sizes_page"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Selected_playground"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Selected_page"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Menu_catalog"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_app_page_components_menu extends $.$eve_app_page_components_menu {
+        }
+        $$.$eve_app_page_components_menu = $eve_app_page_components_menu;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
 
@@ -15528,6 +18958,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -15562,6 +18993,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 	($.$eve_app_page_components_button) = class $eve_app_page_components_button extends ($.$eve_app_page_sb_page) {
@@ -15614,6 +19046,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -15632,7 +19065,9 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
-        $mol_style_define($eve_app_page_components_button, {});
+        $mol_style_define($eve_app_page_components_button, {
+        // Styles moved to playground
+        });
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
 
@@ -15674,10 +19109,12 @@ var $;
 			(obj.sub) = () => ([(this.Close_icon())]);
 			return obj;
 		}
-		colors(){
+		colors(next){
+			if(next !== undefined) return next;
 			return "info";
 		}
-		variant(){
+		variant(next){
+			if(next !== undefined) return next;
 			return "soft";
 		}
 		enabled(next){
@@ -15705,6 +19142,8 @@ var $;
 	($mol_mem(($.$eve_alert.prototype), "Content"));
 	($mol_mem(($.$eve_alert.prototype), "Close_icon"));
 	($mol_mem(($.$eve_alert.prototype), "Close_button"));
+	($mol_mem(($.$eve_alert.prototype), "colors"));
+	($mol_mem(($.$eve_alert.prototype), "variant"));
 	($mol_mem(($.$eve_alert.prototype), "enabled"));
 	($mol_mem(($.$eve_alert.prototype), "close"));
 
@@ -15720,6 +19159,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 	($.$mol_icon_check_circle) = class $mol_icon_check_circle extends ($.$mol_icon) {
 		path(){
@@ -15730,6 +19170,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 	($.$mol_icon_information) = class $mol_icon_information extends ($.$mol_icon) {
@@ -15742,6 +19183,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 	($.$mol_icon_alert) = class $mol_icon_alert extends ($.$mol_icon) {
 		path(){
@@ -15752,6 +19194,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 	($.$mol_icon_close_circle) = class $mol_icon_close_circle extends ($.$mol_icon) {
@@ -15764,8 +19207,10 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -15773,6 +19218,9 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Icon mapping for alert colors
+         */
         const ALERT_ICONS = {
             success: $mol_icon_check_circle,
             info: $mol_icon_information,
@@ -15780,17 +19228,35 @@ var $;
             danger: $mol_icon_close_circle,
         };
         class $eve_alert extends $.$eve_alert {
+            // ===============================
+            // State
+            // ===============================
+            /**
+             * Whether alert is closed (hidden)
+             */
             enabled(next) {
                 return next ?? true;
             }
+            /**
+             * Handle close action
+             */
             close(event) {
                 this.enabled(false);
             }
+            // ===============================
+            // Internal implementation
+            // ===============================
+            /**
+             * Override Icon to use color-based icon
+             */
             Icon() {
                 const color = this.colors();
                 const IconClass = ALERT_ICONS[color] ?? $mol_icon_information;
                 return new IconClass();
             }
+            /**
+             * Override attr to add with_description and colors attributes
+             */
             attr() {
                 return {
                     ...super.attr(),
@@ -16046,6 +19512,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -16092,10 +19559,12 @@ var $;
 
 ;
 	($.$eve_avatar) = class $eve_avatar extends ($.$eve_surface) {
-		variant(){
+		variant(next){
+			if(next !== undefined) return next;
 			return "solid";
 		}
-		colors(){
+		colors(next){
+			if(next !== undefined) return next;
 			return "medium";
 		}
 		size(next){
@@ -16109,11 +19578,14 @@ var $;
 			return "";
 		}
 	};
+	($mol_mem(($.$eve_avatar.prototype), "variant"));
+	($mol_mem(($.$eve_avatar.prototype), "colors"));
 	($mol_mem(($.$eve_avatar.prototype), "size"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -16121,6 +19593,10 @@ var $;
 (function ($_1) {
     var $$;
     (function ($$) {
+        /**
+         * Image with required textual name, or initials fallback.
+         * Images: https://www.w3.org/WAI/tutorials/images/decision/
+         */
         class $eve_avatar extends $.$eve_avatar {
             uri() {
                 return '';
@@ -16201,6 +19677,7 @@ var $;
     var $$;
     (function ($$) {
         const { rem } = $mol_style_unit;
+        /* $mol_image is the <img>; fill the circular frame (SVGs often lack intrinsic size for flex). */
         $mol_style_attach('eve/avatar/avatar.view.css', `[eve_avatar] > [mol_image] {
 	width: 100%;
 	height: 100%;
@@ -16238,16 +19715,20 @@ var $;
 		Avatars(){
 			return [(this.Avatar(id))];
 		}
-		direction(){
+		direction(next){
+			if(next !== undefined) return next;
 			return "row";
 		}
-		align_items(){
+		align_items(next){
+			if(next !== undefined) return next;
 			return "center";
 		}
-		wrap(){
+		wrap(next){
+			if(next !== undefined) return next;
 			return "nowrap";
 		}
-		gap(){
+		gap(next){
+			if(next !== undefined) return next;
 			return null;
 		}
 		avatars(){
@@ -16270,10 +19751,15 @@ var $;
 		}
 	};
 	($mol_mem_key(($.$eve_avatar_group.prototype), "Avatar"));
+	($mol_mem(($.$eve_avatar_group.prototype), "direction"));
+	($mol_mem(($.$eve_avatar_group.prototype), "align_items"));
+	($mol_mem(($.$eve_avatar_group.prototype), "wrap"));
+	($mol_mem(($.$eve_avatar_group.prototype), "gap"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -16281,6 +19767,9 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Stacked avatars; APG group pattern: https://www.w3.org/WAI/ARIA/apg/patterns/group/
+         */
         class $eve_avatar_group extends $.$eve_avatar_group {
             group_aria_label() {
                 return 'People';
@@ -16330,6 +19819,7 @@ var $;
     var $$;
     (function ($$) {
         const { rem } = $mol_style_unit;
+        /* Ring via border: box-shadow on the same node as overflow:hidden can paint incorrectly with overlapping avatars. */
         $mol_style_attach('eve/avatar/group/group.view.css', `[eve_avatar_group] > [eve_avatar]:not(:first-child) {
 	margin-inline-start: ${rem(-0.5)};
 }
@@ -16366,7 +19856,7 @@ var $;
 		Group_playground(){
 			const obj = new this.$.$eve_app_page_sb_playground();
 			(obj.component_name) = () => ("Live_avatar_group");
-			(obj.default_source) = () => ("Live_avatar_group $eve_avatar_group\n\tgroup_aria_label \\Team\n\tavatars *\n\t\ta \\Alice\n\t\tb \\Bob\n\t\tc \\Carol\n\tavatar_uri*\n\t\ta \\https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg\n");
+			(obj.default_source) = () => ("Live_avatar_group $eve_avatar_group\n\tgroup_aria_label \\Team\n\tavatars *\n\t\ta \\Alice\n\t\tb \\Bob\n\t\tc \\Carol\n\t- Аватары без картинок: uri пустой, имена из avatars\n");
 			return obj;
 		}
 		Group_page(){
@@ -16402,6 +19892,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -16423,14 +19914,16 @@ var $;
 			const obj = new this.$.$eve_text();
 			(obj.variant) = () => ("text");
 			(obj.colors) = (next) => (null);
-			(obj.text_variant) = () => ("bodyMd");
+			(obj.text_role) = () => ("badge_text");
 			(obj.content) = () => ((this.value()));
 			return obj;
 		}
-		variant(){
+		variant(next){
+			if(next !== undefined) return next;
 			return "solid";
 		}
-		colors(){
+		colors(next){
+			if(next !== undefined) return next;
 			return "danger";
 		}
 		size(next){
@@ -16445,11 +19938,14 @@ var $;
 		}
 	};
 	($mol_mem(($.$eve_badge.prototype), "Text"));
+	($mol_mem(($.$eve_badge.prototype), "variant"));
+	($mol_mem(($.$eve_badge.prototype), "colors"));
 	($mol_mem(($.$eve_badge.prototype), "size"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -16457,6 +19953,7 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /** Numeric or textual count; role="status" for a static indicator. */
         class $eve_badge extends $.$eve_badge {
             value() {
                 return '';
@@ -16530,6 +20027,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -16567,7 +20065,8 @@ var $;
 			(obj.sub) = () => ((this.content()));
 			return obj;
 		}
-		direction(){
+		direction(next){
+			if(next !== undefined) return next;
 			return "column";
 		}
 		sub(){
@@ -16577,10 +20076,12 @@ var $;
 	($mol_mem(($.$eve_card.prototype), "Title"));
 	($mol_mem(($.$eve_card.prototype), "Head"));
 	($mol_mem(($.$eve_card.prototype), "Body"));
+	($mol_mem(($.$eve_card.prototype), "direction"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -16588,6 +20089,21 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Eve Card component
+         *
+         * Simple card with title and content
+         * Based on eve_surface for consistent styling
+         *
+         * @example
+         * ```tree
+         * <= My_card $eve_card
+         *     title \My Card Title
+         *     content /
+         *         <= Some_text $mol_paragraph
+         *             title \Card content goes here
+         * ```
+         */
         class $eve_card extends $.$eve_card {
         }
         $$.$eve_card = $eve_card;
@@ -16643,6 +20159,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 	($.$eve_chip) = class $eve_chip extends ($.$eve_flex) {
 		label(){
@@ -16652,7 +20169,7 @@ var $;
 			const obj = new this.$.$eve_text();
 			(obj.variant) = () => ("text");
 			(obj.colors) = (next) => (null);
-			(obj.text_variant) = () => ("bodyMd");
+			(obj.text_role) = () => ("chip_label");
 			(obj.content) = () => ((this.label()));
 			return obj;
 		}
@@ -16717,12 +20234,14 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /** Removable label; APG button pattern for the remove control: https://www.w3.org/WAI/ARIA/apg/patterns/button/ */
         class $eve_chip extends $.$eve_chip {
             label() {
                 return '';
@@ -16813,6 +20332,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -16835,6 +20355,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 	($.$eve_empty) = class $eve_empty extends ($.$eve_flex) {
@@ -16919,12 +20440,14 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /** Empty state region; label the block for SRs: https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/ */
         class $eve_empty extends $.$eve_empty {
             title() {
                 return 'Nothing here';
@@ -17030,6 +20553,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -17044,13 +20568,16 @@ var $;
 
 ;
 	($.$eve_pagination) = class $eve_pagination extends ($.$eve_flex) {
-		direction(){
+		direction(next){
+			if(next !== undefined) return next;
 			return "row";
 		}
-		align_items(){
+		align_items(next){
+			if(next !== undefined) return next;
 			return "center";
 		}
-		gap(){
+		gap(next){
+			if(next !== undefined) return next;
 			return "0.25rem";
 		}
 		flex_wrap(){
@@ -17060,10 +20587,14 @@ var $;
 			return {...(super.attr()), "role": "navigation"};
 		}
 	};
+	($mol_mem(($.$eve_pagination.prototype), "direction"));
+	($mol_mem(($.$eve_pagination.prototype), "align_items"));
+	($mol_mem(($.$eve_pagination.prototype), "gap"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -17071,6 +20602,9 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Page navigation; pattern: https://www.w3.org/WAI/ARIA/apg/patterns/pagination/
+         */
         class $eve_pagination extends $.$eve_pagination {
             pagination_label() {
                 return 'Pagination';
@@ -17296,6 +20830,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -17317,7 +20852,7 @@ var $;
 			const obj = new this.$.$eve_text();
 			(obj.variant) = () => ("text");
 			(obj.colors) = (next) => (null);
-			(obj.text_variant) = () => ("bodyMd");
+			(obj.text_role) = () => ("field_label");
 			(obj.content) = () => ((this.label()));
 			return obj;
 		}
@@ -17372,12 +20907,16 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Native range input; semantics: https://www.w3.org/WAI/ARIA/apg/patterns/slider/
+         */
         class $eve_slider extends $.$eve_slider {
             label() {
                 return '';
@@ -17455,7 +20994,7 @@ var $;
             },
             Input: {
                 width: '100%',
-                accentColor: 'currentcolor',
+                accentColor: 'currentColor',
             },
         });
     })($$ = $.$$ || ($.$$ = {}));
@@ -17491,6 +21030,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -17559,13 +21099,16 @@ var $;
 			if(next !== undefined) return next;
 			return "primary";
 		}
-		justify_content(){
+		justify_content(next){
+			if(next !== undefined) return next;
 			return "center";
 		}
-		align_items(){
+		align_items(next){
+			if(next !== undefined) return next;
 			return "center";
 		}
-		size(){
+		size(next){
+			if(next !== undefined) return next;
 			return null;
 		}
 		attr(){
@@ -17590,10 +21133,14 @@ var $;
 	($mol_mem(($.$eve_radio.prototype), "Disc"));
 	($mol_mem(($.$eve_radio.prototype), "disabled"));
 	($mol_mem(($.$eve_radio.prototype), "colors"));
+	($mol_mem(($.$eve_radio.prototype), "justify_content"));
+	($mol_mem(($.$eve_radio.prototype), "align_items"));
+	($mol_mem(($.$eve_radio.prototype), "size"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -17656,6 +21203,7 @@ var $;
     (function ($$) {
         const { rem } = $mol_style_unit;
         $mol_style_define($eve_radio, {
+            // Override button defaults to make it circular
             minHeight: rem(1),
             width: rem(1),
             height: rem(1),
@@ -17665,10 +21213,11 @@ var $;
                 shrink: 0,
             },
             border: {
-                radius: '50%',
+                radius: '50%', // Circular shape
             },
             position: 'relative',
             Input: {
+                // Hide native input but keep it functional for accessibility
                 position: 'absolute',
                 opacity: 0,
                 width: 0,
@@ -17678,6 +21227,7 @@ var $;
                 pointerEvents: 'none',
             },
             Disc: {
+                // Inner disc indicator (hidden by default)
                 border: {
                     radius: '50%',
                 },
@@ -17689,6 +21239,7 @@ var $;
                 width: rem(0.375),
                 height: rem(0.375),
             },
+            // Checked state: show disc with animation
             '[mol_check_checked]': {
                 true: {
                     Disc: {
@@ -17735,18 +21286,20 @@ var $;
 			const obj = new this.$.$eve_text();
 			(obj.variant) = () => ("text");
 			(obj.colors) = (next) => (null);
-			(obj.text_variant) = () => ("bodyMd");
+			(obj.text_role) = () => ("field_label");
 			(obj.content) = () => ((this.label()));
 			return obj;
 		}
-		variant(){
+		variant(next){
+			if(next !== undefined) return next;
 			return "ghost";
 		}
 		size(next){
 			if(next !== undefined) return next;
 			return "m";
 		}
-		justify_content(){
+		justify_content(next){
+			if(next !== undefined) return next;
 			return "flex-start";
 		}
 		attr(){
@@ -17760,11 +21313,14 @@ var $;
 	($mol_mem(($.$eve_radio_labelled.prototype), "disabled"));
 	($mol_mem(($.$eve_radio_labelled.prototype), "Radio"));
 	($mol_mem(($.$eve_radio_labelled.prototype), "Label"));
+	($mol_mem(($.$eve_radio_labelled.prototype), "variant"));
 	($mol_mem(($.$eve_radio_labelled.prototype), "size"));
+	($mol_mem(($.$eve_radio_labelled.prototype), "justify_content"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -17772,6 +21328,11 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Radio with label - based on eve_button ghost variant
+         * Radio size is fixed at 1rem, button size controls padding/spacing
+         * Uses native <label for="..."> to link with <input id="...">
+         */
         class $eve_radio_labelled extends $.$eve_radio_labelled {
             dom_name() {
                 return 'label';
@@ -17810,7 +21371,7 @@ var $;
 			const obj = new this.$.$eve_radio_labelled();
 			(obj.name) = () => ((this.group_name()));
 			(obj.value) = () => ((this.option_value(id)));
-			(obj.checked) = (next) => ((this.option_selected(id)));
+			(obj.checked) = () => ((this.option_selected(id)));
 			(obj.label) = () => ((this.option_label(id)));
 			(obj.event_click) = (next) => ((this.option_click(id, next)));
 			return obj;
@@ -17841,6 +21402,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -17848,8 +21410,9 @@ var $;
     var $$;
     (function ($$) {
         class $eve_radio_group extends $.$eve_radio_group {
-            group_name() {
-                return `${this}.${this.value()}`;
+            /** Имя группы: данные, а не зашитая производная (форма задаёт своё имя радиогруппы). */
+            group_name(next) {
+                return next ?? `${this}.${this.value()}`;
             }
             Options() {
                 return this.option_ids().map(id => this.Option(id));
@@ -17935,6 +21498,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -17946,6 +21510,416 @@ var $;
         $$.$eve_app_page_components_radio = $eve_app_page_components_radio;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
+
+;
+	($.$eve_field) = class $eve_field extends ($.$eve_surface) {
+		label_for(){
+			return null;
+		}
+		label(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		Label(){
+			const obj = new this.$.$eve_field_label();
+			(obj.attr) = () => ({...(this.$.$eve_field_label.prototype.attr.call(obj)), "for": (this.label_for())});
+			(obj.sub) = () => ([(this.label())]);
+			return obj;
+		}
+		describedby(){
+			return null;
+		}
+		aria_invalid(){
+			return null;
+		}
+		required_attr(){
+			return null;
+		}
+		disabled_attr(){
+			return null;
+		}
+		Contract(){
+			const obj = new this.$.$eve_field_contract();
+			(obj.Sub) = () => ((this.control()));
+			(obj.attr) = () => ({
+				...(this.$.$eve_field_contract.prototype.attr.call(obj)), 
+				"aria-describedby": (this.describedby()), 
+				"aria-invalid": (this.aria_invalid()), 
+				"aria-required": (this.required_attr()), 
+				"aria-disabled": (this.disabled_attr())
+			});
+			return obj;
+		}
+		content(){
+			return [(this.Contract())];
+		}
+		Body(){
+			const obj = new this.$.$eve_field_body();
+			(obj.sub) = () => ((this.content()));
+			return obj;
+		}
+		descr(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		Descr(){
+			const obj = new this.$.$eve_field_descr();
+			(obj.sub) = () => ([(this.descr())]);
+			return obj;
+		}
+		error_shown(){
+			return "";
+		}
+		Error(){
+			const obj = new this.$.$eve_field_error();
+			(obj.sub) = () => ([(this.error_shown())]);
+			return obj;
+		}
+		dom_name(){
+			return "div";
+		}
+		error(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		error_visible(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		required(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		disabled(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		control(){
+			return null;
+		}
+		sub(){
+			return [
+				(this.Label()), 
+				(this.Body()), 
+				(this.Descr()), 
+				(this.Error())
+			];
+		}
+	};
+	($mol_mem(($.$eve_field.prototype), "label"));
+	($mol_mem(($.$eve_field.prototype), "Label"));
+	($mol_mem(($.$eve_field.prototype), "Contract"));
+	($mol_mem(($.$eve_field.prototype), "Body"));
+	($mol_mem(($.$eve_field.prototype), "descr"));
+	($mol_mem(($.$eve_field.prototype), "Descr"));
+	($mol_mem(($.$eve_field.prototype), "Error"));
+	($mol_mem(($.$eve_field.prototype), "error"));
+	($mol_mem(($.$eve_field.prototype), "error_visible"));
+	($mol_mem(($.$eve_field.prototype), "required"));
+	($mol_mem(($.$eve_field.prototype), "disabled"));
+	($.$eve_field_label) = class $eve_field_label extends ($.$mol_view) {
+		dom_name(){
+			return "label";
+		}
+	};
+	($.$eve_field_body) = class $eve_field_body extends ($.$eve_surface) {};
+	($.$eve_field_descr) = class $eve_field_descr extends ($.$mol_view) {};
+	($.$eve_field_error) = class $eve_field_error extends ($.$mol_view) {};
+	($.$eve_field_contract) = class $eve_field_contract extends ($.$mol_ghost) {};
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Field contract (Ariakit Form/Field, Reka Field): label ↔ control link,
+         * `aria-describedby` for description + error, `aria-invalid` only for a
+         * visible error, `required?` and `disabled?` as plain channels.
+         *
+         * Contract attributes reach the control node through the `$eve_field_contract`
+         * ghost (a `$mol_ghost` mixin over `control()`), so widgets consume the
+         * contract by just binding their control: `control <= Edit $mol_string`.
+         */
+        class $eve_field extends $.$eve_field {
+            /** Empty control placeholder so the contract works without a widget. */
+            control() {
+                return new this.$.$mol_view();
+            }
+            /** Error text shown (and announced) only when the error is visible. */
+            error_shown() {
+                const error = this.error();
+                return this.error_visible() && error ? error : '';
+            }
+            /** `for` of the label points to the real DOM id of the control. */
+            label_for() {
+                const control = this.control();
+                return control?.dom_id() ?? null;
+            }
+            /** Ids of visible description and error nodes. */
+            describedby() {
+                const ids = [];
+                if (this.descr())
+                    ids.push(this.Descr().dom_id());
+                if (this.error_shown())
+                    ids.push(this.Error().dom_id());
+                return ids.length ? ids.join(' ') : null;
+            }
+            aria_invalid() {
+                return this.error_shown() ? 'true' : null;
+            }
+            required_attr() {
+                return this.required() ? 'true' : null;
+            }
+            disabled_attr() {
+                return this.disabled() ? 'true' : null;
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_field.prototype, "control", null);
+        $$.$eve_field = $eve_field;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_input) = class $eve_input extends ($.$eve_field) {
+		Edit(){
+			const obj = new this.$.$mol_string();
+			(obj.value) = (next) => ((this.value(next)));
+			(obj.hint) = () => ((this.hint()));
+			(obj.type) = () => ((this.type()));
+			(obj.keyboard) = () => ((this.keyboard()));
+			(obj.length_max) = () => ((this.length_max()));
+			(obj.field) = () => ({
+				...(this.$.$mol_string.prototype.field.call(obj)), 
+				"disabled": (this.disabled()), 
+				"readOnly": (this.readonly())
+			});
+			return obj;
+		}
+		clear_enabled(){
+			return false;
+		}
+		value(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		hint(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		clearable(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		readonly(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		length_max(next){
+			if(next !== undefined) return next;
+			return +Infinity;
+		}
+		type(next){
+			if(next !== undefined) return next;
+			return "text";
+		}
+		keyboard(next){
+			if(next !== undefined) return next;
+			return "text";
+		}
+		clear(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		control(){
+			return (this.Edit());
+		}
+		Clear(){
+			const obj = new this.$.$eve_button();
+			(obj.size) = () => ("xs");
+			(obj.variant) = () => ("ghost");
+			(obj.colors) = () => (null);
+			(obj.label) = () => ("×");
+			(obj.hint) = () => ((this.$.$mol_locale.text("$eve_input_Clear_hint")));
+			(obj.enabled) = () => ((this.clear_enabled()));
+			(obj.click) = (next) => ((this.clear(next)));
+			return obj;
+		}
+	};
+	($mol_mem(($.$eve_input.prototype), "Edit"));
+	($mol_mem(($.$eve_input.prototype), "value"));
+	($mol_mem(($.$eve_input.prototype), "hint"));
+	($mol_mem(($.$eve_input.prototype), "clearable"));
+	($mol_mem(($.$eve_input.prototype), "readonly"));
+	($mol_mem(($.$eve_input.prototype), "length_max"));
+	($mol_mem(($.$eve_input.prototype), "type"));
+	($mol_mem(($.$eve_input.prototype), "keyboard"));
+	($mol_mem(($.$eve_input.prototype), "clear"));
+	($mol_mem(($.$eve_input.prototype), "Clear"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Text input: thin stock `$mol_string` control wrapped into the `$eve_field`
+         * contract (label/descr/error) and `$eve_surface` material. Ant Design Input
+         * parity: value round trip via `value?`, allowClear (`clearable?` + `clear?event`),
+         * maxlength (`length_max?`), placeholder (`hint?`), `disabled?` and `readonly?`.
+         */
+        class $eve_input extends $.$eve_input {
+            /** Clear affordance only for non-empty, editable, clearable inputs. */
+            clear_enabled() {
+                return this.clearable() && !this.disabled() && !this.readonly() && this.value() !== '';
+            }
+            content() {
+                return [
+                    ...super.content(),
+                    ...(this.clear_enabled() ? [this.Clear()] : []),
+                ];
+            }
+            /** `clear?event` is an event channel: preventDefault keeps the value. */
+            clear(next) {
+                if (!next)
+                    return null;
+                if (next.defaultPrevented)
+                    return next;
+                this.value('');
+                next.preventDefault();
+                return next;
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_input.prototype, "content", null);
+        $$.$eve_input = $eve_input;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_input_textarea) = class $eve_input_textarea extends ($.$eve_input) {
+		Edit(){
+			const obj = new this.$.$mol_textarea_edit();
+			(obj.value) = (next) => ((this.value(next)));
+			(obj.hint) = () => ((this.hint()));
+			(obj.keyboard) = () => ((this.keyboard()));
+			(obj.length_max) = () => ((this.length_max()));
+			(obj.attr) = () => ({...(this.$.$mol_textarea_edit.prototype.attr.call(obj)), "type": null});
+			(obj.field) = () => ({
+				...(this.$.$mol_textarea_edit.prototype.field.call(obj)), 
+				"disabled": (this.disabled()), 
+				"readOnly": (this.readonly())
+			});
+			return obj;
+		}
+	};
+	($mol_mem(($.$eve_input_textarea.prototype), "Edit"));
+
+
+;
+"use strict";
+
+
+;
+	($.$eve_app_page_components_input) = class $eve_app_page_components_input extends ($.$eve_app_page_sb_page) {
+		Basic_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_input");
+			(obj.default_source) = () => ("Live_input $eve_input\n\t- Text input: stock $mol_string control inside the field contract\n\tlabel \\E-mail\n\thint \\name@domain.com\n\tvalue? \\me@example.com\n\tclearable? true\n");
+			return obj;
+		}
+		Basic_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Basic");
+			(obj.body) = () => ([(this.Basic_playground())]);
+			return obj;
+		}
+		States_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_input_states");
+			(obj.default_source) = () => ("Live_input_states $eve_input\n\t- Validation contract: describe, visible error, required, limits\n\tlabel \\Password\n\tdescr \\At least 8 characters\n\terror? \\Too short\n\terror_visible? true\n\trequired? true\n\tlength_max? +32\n\ttype \\password\n\tclearable? true\n");
+			return obj;
+		}
+		States_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("States");
+			(obj.body) = () => ([(this.States_playground())]);
+			return obj;
+		}
+		Disabled_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_input_disabled");
+			(obj.default_source) = () => ("Live_input_disabled $eve_input\n\t- Disabled and readonly in two forms\n\tlabel \\Nickname\n\tvalue? \\eve_user\n\tdisabled? false\n\treadonly? false\n");
+			return obj;
+		}
+		Disabled_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Disabled and ReadOnly");
+			(obj.body) = () => ([(this.Disabled_playground())]);
+			return obj;
+		}
+		Textarea_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_input_textarea");
+			(obj.default_source) = () => ("Live_input_textarea $eve_input_textarea\n\t- Multiline variant on stock $mol_textarea_edit\n\tlabel \\Comment\n\thint \\Say something\n\tvalue? \\\n\tdescr \\Three rows tall\n");
+			return obj;
+		}
+		Textarea_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Textarea");
+			(obj.body) = () => ([(this.Textarea_playground())]);
+			return obj;
+		}
+		Input_catalog(){
+			const obj = new this.$.$eve_app_page_sb_catalog();
+			(obj.param) = () => ("input");
+			(obj.spreads) = () => ({
+				"basic": (this.Basic_page()), 
+				"states": (this.States_page()), 
+				"disabled": (this.Disabled_page()), 
+				"textarea": (this.Textarea_page())
+			});
+			return obj;
+		}
+		title(){
+			return "Input";
+		}
+		Head(){
+			return null;
+		}
+		body(){
+			return [(this.Input_catalog())];
+		}
+	};
+	($mol_mem(($.$eve_app_page_components_input.prototype), "Basic_playground"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "Basic_page"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "States_playground"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "States_page"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "Disabled_playground"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "Disabled_page"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "Textarea_playground"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "Textarea_page"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "Input_catalog"));
+
+
+;
+"use strict";
+
 
 ;
 	($.$eve_checkbox) = class $eve_checkbox extends ($.$eve_button) {
@@ -18013,6 +21987,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -18029,6 +22004,9 @@ var $;
             indeterminate(next) {
                 return next ?? false;
             }
+            /**
+             * When false, click does not toggle `checked` (parent drives state, e.g. checkbox group).
+             */
             click_toggle(next) {
                 return next ?? true;
             }
@@ -18077,6 +22055,7 @@ var $;
     (function ($$) {
         const { rem } = $mol_style_unit;
         $mol_style_define($eve_checkbox, {
+            // Override button defaults to make it square
             minHeight: rem(1),
             width: rem(1),
             height: rem(1),
@@ -18088,13 +22067,16 @@ var $;
                 radius: rem(0.25),
             },
             Icon: {
+                // Icon is hidden by default
                 visibility: 'hidden',
                 opacity: 0,
                 transition: 'opacity 0.15s ease, transform 0.2s ease',
                 transform: 'translateY(-0.125rem)',
                 width: rem(0.625),
                 height: rem(0.625),
+                // Color is inherited from eve_surface text color token
             },
+            // Checked state: show icon with animation
             '[mol_check_checked]': {
                 true: {
                     Icon: {
@@ -18136,18 +22118,20 @@ var $;
 			const obj = new this.$.$eve_text();
 			(obj.variant) = () => ("text");
 			(obj.colors) = (next) => (null);
-			(obj.text_variant) = () => ("bodyMd");
+			(obj.text_role) = () => ("field_label");
 			(obj.content) = () => ((this.label()));
 			return obj;
 		}
-		variant(){
+		variant(next){
+			if(next !== undefined) return next;
 			return "ghost";
 		}
 		size(next){
 			if(next !== undefined) return next;
 			return "m";
 		}
-		justify_content(){
+		justify_content(next){
+			if(next !== undefined) return next;
 			return "flex-start";
 		}
 		sub(){
@@ -18159,11 +22143,14 @@ var $;
 	($mol_mem(($.$eve_checkbox_labelled.prototype), "indeterminate"));
 	($mol_mem(($.$eve_checkbox_labelled.prototype), "Checkbox"));
 	($mol_mem(($.$eve_checkbox_labelled.prototype), "Label"));
+	($mol_mem(($.$eve_checkbox_labelled.prototype), "variant"));
 	($mol_mem(($.$eve_checkbox_labelled.prototype), "size"));
+	($mol_mem(($.$eve_checkbox_labelled.prototype), "justify_content"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -18171,6 +22158,10 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Checkbox with label - based on eve_button ghost variant
+         * Checkbox size is fixed at 1rem, button size controls padding/spacing
+         */
         class $eve_checkbox_labelled extends $.$eve_checkbox_labelled {
             dom_name() {
                 return 'label';
@@ -18187,7 +22178,7 @@ var $;
 })($ || ($ = {}));
 
 ;
-	($.$eve_selection_multiple) = class $eve_selection_multiple extends ($.$eve_surface) {
+	($.$eve_selection_multiple) = class $eve_selection_multiple extends ($.$eve_collection) {
 		options(){
 			return {};
 		}
@@ -18220,12 +22211,16 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Multi-select option list: `selected()` holds chosen option ids (from `options()` keys).
+         */
         class $eve_selection_multiple extends $.$eve_selection_multiple {
             options() {
                 return {};
@@ -18250,6 +22245,9 @@ var $;
             }
             option_indeterminate(id) {
                 return false;
+            }
+            option_typeahead(id) {
+                return this.option_label(id);
             }
             option_click(id, event) {
                 if (!event)
@@ -18286,6 +22284,9 @@ var $;
         __decorate([
             $mol_mem_key
         ], $eve_selection_multiple.prototype, "option_indeterminate", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_selection_multiple.prototype, "option_typeahead", null);
         __decorate([
             $mol_mem_key
         ], $eve_selection_multiple.prototype, "option_click", null);
@@ -18327,7 +22328,7 @@ var $;
 			const obj = new this.$.$eve_text();
 			(obj.variant) = () => ("text");
 			(obj.colors) = (next) => (null);
-			(obj.text_variant) = () => ("bodyMd");
+			(obj.text_role) = () => ("field_label");
 			(obj.content) = () => ((this.label()));
 			return obj;
 		}
@@ -18346,6 +22347,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -18360,14 +22362,15 @@ var $;
 
 ;
 	($.$eve_checkbox_group) = class $eve_checkbox_group extends ($.$eve_selection_multiple) {
-		group_aria_label(){
+		group_aria_label(next){
+			if(next !== undefined) return next;
 			return "Options";
 		}
 		Option(id){
 			const obj = new this.$.$eve_checkbox_group_labelled();
-			(obj.checked) = (next) => ((this.option_selected(id)));
-			(obj.disabled) = (next) => ((this.option_disabled(id)));
-			(obj.indeterminate) = (next) => ((this.option_indeterminate(id)));
+			(obj.checked) = () => ((this.option_selected(id)));
+			(obj.disabled) = () => ((this.option_disabled(id)));
+			(obj.indeterminate) = () => ((this.option_indeterminate(id)));
 			(obj.label) = () => ((this.option_label(id)));
 			(obj.event_click) = (next) => ((this.option_click(id, next)));
 			return obj;
@@ -18388,12 +22391,14 @@ var $;
 			return [(this.Layout())];
 		}
 	};
+	($mol_mem(($.$eve_checkbox_group.prototype), "group_aria_label"));
 	($mol_mem_key(($.$eve_checkbox_group.prototype), "Option"));
 	($mol_mem(($.$eve_checkbox_group.prototype), "Layout"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -18402,8 +22407,9 @@ var $;
     var $$;
     (function ($$) {
         class $eve_checkbox_group extends $.$eve_checkbox_group {
-            group_aria_label() {
-                return 'Options';
+            /** Доступное имя группы: данные, а не зашитая константа (может быть выставлено формой). */
+            group_aria_label(next) {
+                return next ?? 'Options';
             }
             Options() {
                 return this.option_ids().map(id => this.Option(id));
@@ -18489,6 +22495,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -18571,12 +22578,23 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Switch control - based on eve_button
+         * Uses eve_surface token system for consistent styling
+         *
+         * Fixed size: 2rem × 1rem (slider 0.75rem)
+         * Uses variant system: outline (unchecked) → solid (checked)
+         * Uses flex direction: row (unchecked) → row-reverse (checked)
+         *
+         * For labeled version use $eve_input_logical_switch_labelled
+         */
         class $eve_input_logical_switch extends $.$eve_input_logical_switch {
             dom_name() {
                 return 'button';
@@ -18639,15 +22657,21 @@ var $;
         const { rem } = $mol_style_unit;
         $mol_style_define($eve_input_logical_switch, {
             boxSizing: 'border-box',
+            // Fixed size switch: 2rem × 1rem
             minHeight: rem(1),
             width: rem(2),
             height: rem(1),
             padding: rem(0.125),
             flex: { shrink: 0 },
             border: { radius: rem(0.5) },
+            // transition: 'all 0.5s ease',
+            // Slider (inner circle)
             Slider: {
-                background: { color: 'currentcolor' },
+                background: { color: 'currentColor' },
                 border: { radius: '50%' },
+                // Animation for smooth movement
+                // transition: 'all 0.5s ease',
+                // Size
                 width: rem(0.75),
                 height: rem(0.75),
             },
@@ -18675,14 +22699,16 @@ var $;
 			(obj.disabled) = (next) => ((this.disabled(next)));
 			return obj;
 		}
-		variant(){
+		variant(next){
+			if(next !== undefined) return next;
 			return "ghost";
 		}
 		size(next){
 			if(next !== undefined) return next;
 			return "m";
 		}
-		justify_content(){
+		justify_content(next){
+			if(next !== undefined) return next;
 			return "flex-start";
 		}
 		sub(){
@@ -18692,11 +22718,14 @@ var $;
 	($mol_mem(($.$eve_input_logical_switch_labelled.prototype), "checked"));
 	($mol_mem(($.$eve_input_logical_switch_labelled.prototype), "disabled"));
 	($mol_mem(($.$eve_input_logical_switch_labelled.prototype), "Switch"));
+	($mol_mem(($.$eve_input_logical_switch_labelled.prototype), "variant"));
 	($mol_mem(($.$eve_input_logical_switch_labelled.prototype), "size"));
+	($mol_mem(($.$eve_input_logical_switch_labelled.prototype), "justify_content"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -18704,6 +22733,18 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Switch with label - based on eve_button with ghost variant
+         * Inherits size system from eve_surface through eve_button
+         *
+         * Props:
+         * - size: from eve_surface (xs, s, m, l, xl) - affects button height and label
+         * - checked: boolean
+         * - disabled: boolean
+         * - label: string (button label text)
+         *
+         * Note: Switch itself has fixed 2rem × 1rem size
+         */
         class $eve_input_logical_switch_labelled extends $.$eve_input_logical_switch_labelled {
             dom_name() {
                 return 'label';
@@ -18730,6 +22771,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 	($.$eve_switch_labelled) = class $eve_switch_labelled extends ($.$eve_input_logical_switch_labelled) {};
 
@@ -18737,12 +22779,24 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Switch with label - combines switch control with text label
+         * Based on eve_flex for proper layout
+         * Inherits size from eve_surface
+         *
+         * Props:
+         * - size: 's' | 'm' | 'l' (from eve_surface)
+         * - checked: boolean
+         * - disabled: boolean
+         * - title: string (label text)
+         */
         class $eve_switch_labelled extends $.$eve_switch_labelled {
             dom_name() {
                 return 'label';
@@ -18752,6 +22806,7 @@ var $;
                     next?.preventDefault();
                     return;
                 }
+                // Click is handled by the switch itself
             }
         }
         $$.$eve_switch_labelled = $eve_switch_labelled;
@@ -18826,6 +22881,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -18890,6 +22946,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 	($.$eve_segmented_option) = class $eve_segmented_option extends ($.$eve_button) {
 		selected(){
@@ -18898,12 +22955,16 @@ var $;
 		aria_checked(){
 			return "false";
 		}
-		variant(){
+		variant(next){
+			if(next !== undefined) return next;
 			return "text";
 		}
 		size(next){
 			if(next !== undefined) return next;
 			return "s";
+		}
+		label_text_role(){
+			return "option_text";
 		}
 		label(){
 			return "";
@@ -18918,11 +22979,13 @@ var $;
 			};
 		}
 	};
+	($mol_mem(($.$eve_segmented_option.prototype), "variant"));
 	($mol_mem(($.$eve_segmented_option.prototype), "size"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -18931,6 +22994,9 @@ var $;
     var $$;
     (function ($$) {
         class $eve_segmented_option extends $.$eve_segmented_option {
+            aria_checked() {
+                return String(this.selected());
+            }
         }
         $$.$eve_segmented_option = $eve_segmented_option;
     })($$ = $.$$ || ($.$$ = {}));
@@ -18956,22 +23022,47 @@ var $;
             cursor: 'pointer',
             userSelect: 'none',
             textAlign: 'center',
-            transition: 'none',
+            transition: 'none', // Disable transitions for instant color change
         });
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
 
 ;
 	($.$eve_segmented) = class $eve_segmented extends ($.$eve_selection_single) {
+		substrate_variant(){
+			return "solid";
+		}
+		substrate_color(){
+			return "low";
+		}
+		plate_color(){
+			return "lowest";
+		}
+		plate_variant(){
+			return "solid";
+		}
 		Plate(){
 			const obj = new this.$.$eve_surface();
 			(obj.interactive) = (next) => (false);
-			(obj.colors) = () => ("lowest");
+			(obj.colors) = () => ((this.plate_color()));
+			(obj.variant) = () => ((this.plate_variant()));
 			(obj.style) = () => ({"width": (this.plate_width()), "insetInlineStart": (this.plate_inset_start())});
 			return obj;
 		}
+		option_variant(){
+			return "text";
+		}
+		option_color(){
+			return "text";
+		}
+		option_label_text_role(){
+			return "option_text";
+		}
 		Segment(id){
 			const obj = new this.$.$eve_segmented_option();
+			(obj.variant) = () => ((this.option_variant()));
+			(obj.colors) = () => ((this.option_color()));
+			(obj.label_text_role) = () => ((this.option_label_text_role()));
 			(obj.selected) = () => ((this.option_selected(id)));
 			(obj.label) = () => ((this.option_label(id)));
 			(obj.event_click) = (next) => ((this.option_click(id, next)));
@@ -18986,10 +23077,10 @@ var $;
 			return obj;
 		}
 		variant(){
-			return "solid";
+			return (this.substrate_variant());
 		}
 		colors(){
-			return "low";
+			return (this.substrate_color());
 		}
 		size(next){
 			if(next !== undefined) return next;
@@ -19023,13 +23114,51 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Сегментированный контрол с агрегирующей «пробой»: подложка, опции и
+         * плашка получают рецептуры из component bindings активной идентики
+         * ($eve_identity_part), а не зашиты литералами. Мнение unstyled-ядра —
+         * $eve_identity_part_defaults.segmented, бренд с собственными наборами
+         * (как Wildberries) перекрывает слот целиком.
+         */
         class $eve_segmented extends $.$eve_segmented {
+            substrate_binding() {
+                return $eve_identity_part('segmented', 'substrate');
+            }
+            plate_binding() {
+                return $eve_identity_part('segmented', 'plate');
+            }
+            option_binding() {
+                return $eve_identity_part('segmented', 'option');
+            }
+            substrate_color() {
+                return this.substrate_binding().surface.color;
+            }
+            substrate_variant() {
+                return this.substrate_binding().surface.variant;
+            }
+            plate_color() {
+                return this.plate_binding().surface.color;
+            }
+            plate_variant() {
+                return this.plate_binding().surface.variant;
+            }
+            option_color() {
+                return this.option_binding().surface.color;
+            }
+            option_variant() {
+                return this.option_binding().surface.variant;
+            }
+            option_label_text_role() {
+                return this.option_binding().text ?? 'option_text';
+            }
             segments() {
                 return this.option_ids().map(id => this.Segment(id));
             }
@@ -19040,6 +23169,15 @@ var $;
                 return `calc(${this.option_ids().indexOf(this.value())} * ${this.plate_width()})`;
             }
         }
+        __decorate([
+            $mol_mem
+        ], $eve_segmented.prototype, "substrate_binding", null);
+        __decorate([
+            $mol_mem
+        ], $eve_segmented.prototype, "plate_binding", null);
+        __decorate([
+            $mol_mem
+        ], $eve_segmented.prototype, "option_binding", null);
         __decorate([
             $mol_mem
         ], $eve_segmented.prototype, "segments", null);
@@ -19061,6 +23199,7 @@ var $;
     (function ($$) {
         const { rem } = $mol_style_unit;
         $mol_style_define($eve_segmented, {
+            // TODO потом доверстать
             padding: '0rem',
             display: 'flex',
             alignItems: 'center',
@@ -19122,6 +23261,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -19156,6 +23296,10 @@ var $;
 		}
 		Link(){
 			const obj = new this.$.$eve_app_page_components_link();
+			return obj;
+		}
+		Menu(){
+			const obj = new this.$.$eve_app_page_components_menu();
 			return obj;
 		}
 		Flex(){
@@ -19202,6 +23346,10 @@ var $;
 			const obj = new this.$.$eve_app_page_components_radio();
 			return obj;
 		}
+		Input(){
+			const obj = new this.$.$eve_app_page_components_input();
+			return obj;
+		}
 		Checkbox(){
 			const obj = new this.$.$eve_app_page_components_checkbox();
 			return obj;
@@ -19226,6 +23374,7 @@ var $;
 				"surfaces": (this.Surfaces()), 
 				"text": (this.Text()), 
 				"link": (this.Link()), 
+				"menu": (this.Menu()), 
 				"flex": (this.Flex()), 
 				"button": (this.Button()), 
 				"alert": (this.Alert()), 
@@ -19237,6 +23386,7 @@ var $;
 				"pagination": (this.Pagination()), 
 				"slider": (this.Slider()), 
 				"radio": (this.Radio()), 
+				"input": (this.Input()), 
 				"checkbox": (this.Checkbox()), 
 				"switch": (this.Switch()), 
 				"tab": (this.Tab()), 
@@ -19257,6 +23407,7 @@ var $;
 	($mol_mem(($.$eve_app_page_components.prototype), "Surfaces"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Text"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Link"));
+	($mol_mem(($.$eve_app_page_components.prototype), "Menu"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Flex"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Button"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Alert"));
@@ -19268,6 +23419,7 @@ var $;
 	($mol_mem(($.$eve_app_page_components.prototype), "Pagination"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Slider"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Radio"));
+	($mol_mem(($.$eve_app_page_components.prototype), "Input"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Checkbox"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Switch"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Tab"));
@@ -19277,6 +23429,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -19293,65 +23446,21 @@ var $;
                     alert: 'Alert',
                     card: 'Card',
                     radio: 'Radio',
+                    input: 'Input',
                     checkbox: 'Checkbox',
                     switch: 'Switch',
                     tab: 'Tabs',
                     segmented: 'Segmented Control',
+                    menu: 'Menu',
                     inputs: 'Inputs',
                     tables: 'Tables',
                 };
                 return titles[id] || id;
             }
-            size_rows() {
-                return $eve_surface.SIZES.map(size => this.Size_row(size));
-            }
-            size_surfaces(size) {
-                return $eve_surface.COLORS.map(color => this.Surface_cell(`${color}__${size}`));
-            }
-            surface_color(id) {
-                return id.split('__')[0];
-            }
-            surface_interactive(id) {
-                return id.split('__')[1];
-            }
-            grid_header_text(state) {
-                return state.toUpperCase();
-            }
-            grid_row_text(color) {
-                return color.toUpperCase();
-            }
-            Grid_cell(id) {
-                const [color, state] = id.split('__');
-                const surface = new this.$.$eve_surface();
-                surface.colors(color);
-                surface.state(state);
-                return surface;
-            }
         }
         __decorate([
             $mol_mem_key
         ], $eve_app_page_components.prototype, "spread_title", null);
-        __decorate([
-            $mol_mem
-        ], $eve_app_page_components.prototype, "size_rows", null);
-        __decorate([
-            $mol_mem_key
-        ], $eve_app_page_components.prototype, "size_surfaces", null);
-        __decorate([
-            $mol_mem_key
-        ], $eve_app_page_components.prototype, "surface_color", null);
-        __decorate([
-            $mol_mem_key
-        ], $eve_app_page_components.prototype, "surface_interactive", null);
-        __decorate([
-            $mol_mem_key
-        ], $eve_app_page_components.prototype, "grid_header_text", null);
-        __decorate([
-            $mol_mem_key
-        ], $eve_app_page_components.prototype, "grid_row_text", null);
-        __decorate([
-            $mol_mem_key
-        ], $eve_app_page_components.prototype, "Grid_cell", null);
         $$.$eve_app_page_components = $eve_app_page_components;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
@@ -19379,6 +23488,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -19404,6 +23514,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 	($.$eve_app_color) = class $eve_app_color extends ($.$mol_view) {
@@ -19449,6 +23560,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -19456,14 +23568,18 @@ var $;
     var $$;
     (function ($$) {
         class $eve_app_color extends $.$eve_app_color {
+            // Convert any color format to hex for native picker
             hex_value() {
                 const val = this.value();
                 if (!val)
                     return '#3b82f6';
+                // If already hex
                 if (val.startsWith('#'))
                     return val;
+                // Try to convert from oklch/rgb/hsl
                 return this.color_to_hex(val) || '#3b82f6';
             }
+            // Convert color to hex using canvas
             color_to_hex(color) {
                 try {
                     const ctx = document.createElement('canvas').getContext('2d');
@@ -19476,11 +23592,15 @@ var $;
                     return null;
                 }
             }
+            // Convert hex to oklch (approximate)
             hex_to_oklch(hex) {
+                // Remove # if present
                 hex = hex.replace('#', '');
+                // Parse RGB
                 const r = parseInt(hex.slice(0, 2), 16) / 255;
                 const g = parseInt(hex.slice(2, 4), 16) / 255;
                 const b = parseInt(hex.slice(4, 6), 16) / 255;
+                // Simple approximation: convert to lightness and chroma
                 const max = Math.max(r, g, b);
                 const min = Math.min(r, g, b);
                 const l = (max + min) / 2;
@@ -19498,25 +23618,31 @@ var $;
                         h = ((r - g) / c + 4) * 60;
                     }
                 }
+                // Convert to oklch format (approximation)
                 const lightness = Math.round(l * 100);
                 const chroma = (c * 0.2).toFixed(2);
                 const hue = Math.round(h);
                 return `oklch(${lightness}% ${chroma} ${hue}deg)`;
             }
+            // Handle picker input
             picker_input() {
                 const input = this.Picker().dom_node();
                 const hex = input.value;
+                // Try to keep the current format
                 const current = this.value();
                 if (current.startsWith('oklch')) {
+                    // Convert hex to oklch
                     this.value(this.hex_to_oklch(hex));
                 }
                 else if (current.startsWith('rgb')) {
+                    // Convert hex to rgb
                     const r = parseInt(hex.slice(1, 3), 16);
                     const g = parseInt(hex.slice(3, 5), 16);
                     const b = parseInt(hex.slice(5, 7), 16);
                     this.value(`rgb(${r}, ${g}, ${b})`);
                 }
                 else {
+                    // Use hex
                     this.value(hex);
                 }
             }
@@ -19531,6 +23657,7 @@ var $;
                     input: (e) => {
                         const target = e.target;
                         const hex = target.value;
+                        // Try to preserve format
                         const current = this.value();
                         if (current.startsWith('oklch')) {
                             this.value(this.hex_to_oklch(hex));
@@ -19630,14 +23757,18 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("mol/labeler/labeler.view.css", "[mol_labeler] {\n\tdisplay: flex;\n\tflex-direction: column;\n\talign-items: stretch;\n\tcursor: inherit;\n}\n\n[mol_labeler_label] {\n\tmin-height: 2rem;\n\tcolor: var(--mol_theme_shade);\n\tpadding: .5rem .75rem 0;\n\tgap: 0 var(--mol_gap_block);\n\tflex-wrap: wrap;\n}\n\n[mol_labeler_content] {\n\tdisplay: flex;\n\tpadding: var(--mol_gap_text);\n\tmin-height: 2.5rem;\n}\n");
+    $mol_style_attach("mol/labeler/labeler.view.css", "[mol_labeler] {\n\tdisplay: flex;\n\tflex-direction: column;\n\talign-items: stretch;\n\tcursor: inherit;\n}\n\n[mol_labeler_label] {\n\tmin-height: 2rem;\n\tcolor: var(--mol_theme_shade);\n\tpadding: 0;\n\tpadding-top: .5rem;\n\tpadding-inline: .75rem;\n\tgap: 0 var(--mol_gap_block);\n\tflex-wrap: wrap;\n}\n\n[mol_labeler_content] {\n\tdisplay: flex;\n\tpadding: var(--mol_gap_text);\n\tmin-height: 2.5rem;\n}\n");
 })($ || ($ = {}));
 
 ;
 "use strict";
 
+
 ;
 	($.$mol_form_field) = class $mol_form_field extends ($.$mol_labeler) {
+		state(){
+			return null;
+		}
 		name(){
 			return "";
 		}
@@ -19651,6 +23782,9 @@ var $;
 		}
 		control(){
 			return null;
+		}
+		attr(){
+			return {...(super.attr()), "mol_form_field_state": (this.state())};
 		}
 		bids(){
 			return [];
@@ -19667,6 +23801,35 @@ var $;
 
 ;
 "use strict";
+var $;
+(function ($) {
+    function pass(data) {
+        return data;
+    }
+    function $mol_error_fence(task, fallback, loading = pass) {
+        try {
+            return task();
+        }
+        catch (error) {
+            let normalized;
+            try {
+                normalized = $mol_promise_like(error) ? loading(error) : fallback(error);
+            }
+            catch (sub_error) {
+                normalized = $mol_promise_like(sub_error) ? sub_error : new $mol_error_mix(sub_error.message, { error }, sub_error);
+            }
+            if (normalized instanceof Error || $mol_promise_like(normalized)) {
+                $mol_fail_hidden(normalized);
+            }
+            return normalized;
+        }
+    }
+    $.$mol_error_fence = $mol_error_fence;
+})($ || ($ = {}));
+
+;
+"use strict";
+
 
 ;
 "use strict";
@@ -19674,9 +23837,22 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_form_demo
+         */
         class $mol_form_field extends $.$mol_form_field {
+            state() {
+                return $mol_error_fence(() => this.bid() ? 'bid' : null, e => e, p => null // do not flash all form field if bid is async
+                );
+            }
+            label() {
+                // flash label if bids async
+                // bid handles error - prevent hiding label on first fetch error
+                this.bid();
+                return super.label();
+            }
             bid() {
-                return this.bids().filter(Boolean)[0] ?? '';
+                return $mol_error_fence(() => this.bids().filter(Boolean)[0] ?? '', e => ($mol_fail_log(e), this.$.$mol_error_message(e)));
             }
         }
         __decorate([
@@ -19704,6 +23880,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 	($.$mol_check_box) = class $mol_check_box extends ($.$mol_check) {
 		Icon(){
@@ -19724,6 +23901,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 	($.$mol_button_major) = class $mol_button_major extends ($.$mol_button_minor) {
 		theme(){
@@ -19741,6 +23919,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 	($.$eve_app_demo) = class $eve_app_demo extends ($.$eve_page) {
@@ -20233,6 +24412,7 @@ var $;
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -20797,6 +24977,7 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
@@ -20930,12 +25111,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Form, that contains form fields and action buttons.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_form_demo
+         */
         class $mol_form extends $.$mol_form {
             form_fields() {
                 return [...this.view_find(view => view instanceof $mol_form_field)]
@@ -21002,10 +25188,420 @@ var $;
 ;
 "use strict";
 
+
+;
+	($.$eve_app_page_themer_matrix_toggle) = class $eve_app_page_themer_matrix_toggle extends ($.$eve_button) {
+		selected(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		attr(){
+			return {...(super.attr()), "eve_selected": (this.selected())};
+		}
+	};
+	($mol_mem(($.$eve_app_page_themer_matrix_toggle.prototype), "selected"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Образец ячейки матрицы: клик переключает выбор,
+         * а состояние показывается атрибутом выбора на поверхности.
+         */
+        class $eve_app_page_themer_matrix_toggle extends $.$eve_app_page_themer_matrix_toggle {
+            event_click(next) {
+                if (next?.defaultPrevented)
+                    return;
+                this.selected(!this.selected());
+                if (next)
+                    next.preventDefault();
+            }
+        }
+        $$.$eve_app_page_themer_matrix_toggle = $eve_app_page_themer_matrix_toggle;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_themer_matrix_cell) = class $eve_app_page_themer_matrix_cell extends ($.$eve_flex) {
+		Not_selected(){
+			const obj = new this.$.$eve_app_page_themer_matrix_toggle();
+			(obj.variant) = () => ((this.sample_variant()));
+			(obj.colors) = () => ((this.sample_color()));
+			(obj.label) = () => ((this.label()));
+			return obj;
+		}
+		Not_selected_caption(){
+			const obj = new this.$.$eve_text();
+			(obj.content) = () => ("не выбран");
+			(obj.text_role) = () => ("caption");
+			return obj;
+		}
+		Not_selected_column(){
+			const obj = new this.$.$eve_flex();
+			(obj.direction) = () => ("column");
+			(obj.gap) = () => ("0.25rem");
+			(obj.align_items) = () => ("center");
+			(obj.sub) = () => ([(this.Not_selected()), (this.Not_selected_caption())]);
+			return obj;
+		}
+		Selected(){
+			const obj = new this.$.$eve_app_page_themer_matrix_toggle();
+			(obj.variant) = () => ((this.sample_variant()));
+			(obj.colors) = () => ((this.sample_color()));
+			(obj.label) = () => ((this.label()));
+			return obj;
+		}
+		Selected_caption(){
+			const obj = new this.$.$eve_text();
+			(obj.content) = () => ("выбран");
+			(obj.text_role) = () => ("caption");
+			return obj;
+		}
+		Selected_column(){
+			const obj = new this.$.$eve_flex();
+			(obj.direction) = () => ("column");
+			(obj.gap) = () => ("0.25rem");
+			(obj.align_items) = () => ("center");
+			(obj.sub) = () => ([(this.Selected()), (this.Selected_caption())]);
+			return obj;
+		}
+		direction(){
+			return "row";
+		}
+		gap(){
+			return "1rem";
+		}
+		size(){
+			return "s";
+		}
+		colors(){
+			return "low";
+		}
+		variant(){
+			return "soft";
+		}
+		sample_variant(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		sample_color(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		label(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		sub(){
+			return [(this.Not_selected_column()), (this.Selected_column())];
+		}
+	};
+	($mol_mem(($.$eve_app_page_themer_matrix_cell.prototype), "Not_selected"));
+	($mol_mem(($.$eve_app_page_themer_matrix_cell.prototype), "Not_selected_caption"));
+	($mol_mem(($.$eve_app_page_themer_matrix_cell.prototype), "Not_selected_column"));
+	($mol_mem(($.$eve_app_page_themer_matrix_cell.prototype), "Selected"));
+	($mol_mem(($.$eve_app_page_themer_matrix_cell.prototype), "Selected_caption"));
+	($mol_mem(($.$eve_app_page_themer_matrix_cell.prototype), "Selected_column"));
+	($mol_mem(($.$eve_app_page_themer_matrix_cell.prototype), "sample_variant"));
+	($mol_mem(($.$eve_app_page_themer_matrix_cell.prototype), "sample_color"));
+	($mol_mem(($.$eve_app_page_themer_matrix_cell.prototype), "label"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_app_page_themer_matrix_cell extends $.$eve_app_page_themer_matrix_cell {
+            // Правый образец сразу выбран: в ячейке видны оба состояния рядом
+            Selected() {
+                const obj = super.Selected();
+                obj.selected(true);
+                return obj;
+            }
+        }
+        $$.$eve_app_page_themer_matrix_cell = $eve_app_page_themer_matrix_cell;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_themer_matrix) = class $eve_app_page_themer_matrix extends ($.$eve_flex) {
+		Title(){
+			const obj = new this.$.$eve_text();
+			(obj.content) = () => ("Матрица состояний");
+			(obj.text_role) = () => ("subheading");
+			return obj;
+		}
+		Hint(){
+			const obj = new this.$.$eve_text();
+			(obj.content) = () => ("Каждая ячейка показывает пару состояний рядом: обычное и выбранное. Клик по образцу переключает выбор.");
+			(obj.text_role) = () => ("body");
+			return obj;
+		}
+		cell_variant(id){
+			return "";
+		}
+		cell_color(id){
+			return "";
+		}
+		cell_label(id){
+			return "";
+		}
+		Cell(id){
+			const obj = new this.$.$eve_app_page_themer_matrix_cell();
+			(obj.sample_variant) = () => ((this.cell_variant(id)));
+			(obj.sample_color) = () => ((this.cell_color(id)));
+			(obj.label) = () => ((this.cell_label(id)));
+			return obj;
+		}
+		Cells(){
+			return [(this.Cell(id))];
+		}
+		Grid(){
+			const obj = new this.$.$eve_flex();
+			(obj.wrap) = () => ("wrap");
+			(obj.gap) = () => ("1.5rem");
+			(obj.sub) = () => ((this.Cells()));
+			return obj;
+		}
+		direction(){
+			return "column";
+		}
+		gap(){
+			return "1rem";
+		}
+		sub(){
+			return [
+				(this.Title()), 
+				(this.Hint()), 
+				(this.Grid())
+			];
+		}
+	};
+	($mol_mem(($.$eve_app_page_themer_matrix.prototype), "Title"));
+	($mol_mem(($.$eve_app_page_themer_matrix.prototype), "Hint"));
+	($mol_mem_key(($.$eve_app_page_themer_matrix.prototype), "Cell"));
+	($mol_mem(($.$eve_app_page_themer_matrix.prototype), "Grid"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /** Ключи ячеек матрицы: приём × роль, в порядке каталога комбинаций */
+        $$.$eve_app_page_themer_matrix_cells = [
+            'solid_primary', 'solid_secondary', 'solid_tertiary',
+            'soft_primary', 'soft_secondary', 'soft_tertiary',
+            'outline_primary', 'outline_secondary', 'outline_tertiary',
+            'ghost_primary', 'ghost_secondary', 'ghost_tertiary',
+            'text_primary', 'text_secondary', 'text_tertiary',
+        ];
+        /**
+         * Матрица комбинаций: приём × роль, у каждой ячейки пара
+         * обычного и выбранного состояний, как в каталоге гипотезы.
+         */
+        class $eve_app_page_themer_matrix extends $.$eve_app_page_themer_matrix {
+            Cells() {
+                return $$.$eve_app_page_themer_matrix_cells.map(key => this.Cell(key));
+            }
+            // Приём ячейки: текстовый вариант здесь гомолог варианта plane
+            cell_variant(key) {
+                return key.split('_')[0];
+            }
+            cell_color(key) {
+                return key.split('_')[1];
+            }
+            // Подпись образца: имя комбинации роль-приём, как в каталоге гипотезы
+            // Текстовый вариант подписывается строкой plane: это его гомолог
+            cell_label(key) {
+                const variant = this.cell_variant(key);
+                return `${this.cell_color(key)}-${variant === 'text' ? 'plane' : variant}`;
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_app_page_themer_matrix.prototype, "Cells", null);
+        $$.$eve_app_page_themer_matrix = $eve_app_page_themer_matrix;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_themer_sample) = class $eve_app_page_themer_sample extends ($.$eve_flex) {
+		theme_name(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		Title(){
+			const obj = new this.$.$eve_text();
+			(obj.content) = () => ((this.theme_name()));
+			(obj.text_role) = () => ("body");
+			return obj;
+		}
+		Solid(){
+			const obj = new this.$.$eve_button();
+			(obj.colors) = () => ("primary");
+			(obj.variant) = () => ("solid");
+			(obj.label) = () => ("Primary");
+			return obj;
+		}
+		Soft(){
+			const obj = new this.$.$eve_button();
+			(obj.colors) = () => ("primary");
+			(obj.variant) = () => ("soft");
+			(obj.label) = () => ("Soft");
+			return obj;
+		}
+		Outline(){
+			const obj = new this.$.$eve_button();
+			(obj.colors) = () => ("primary");
+			(obj.variant) = () => ("outline");
+			(obj.label) = () => ("Outline");
+			return obj;
+		}
+		Ghost(){
+			const obj = new this.$.$eve_button();
+			(obj.colors) = () => ("primary");
+			(obj.variant) = () => ("ghost");
+			(obj.label) = () => ("Ghost");
+			return obj;
+		}
+		Danger(){
+			const obj = new this.$.$eve_button();
+			(obj.colors) = () => ("danger");
+			(obj.variant) = () => ("solid");
+			(obj.label) = () => ("Danger");
+			return obj;
+		}
+		Success(){
+			const obj = new this.$.$eve_button();
+			(obj.colors) = () => ("success");
+			(obj.variant) = () => ("soft");
+			(obj.label) = () => ("Success");
+			return obj;
+		}
+		Tools(){
+			const obj = new this.$.$eve_flex();
+			(obj.sub) = () => ([
+				(this.Solid()), 
+				(this.Soft()), 
+				(this.Outline()), 
+				(this.Ghost()), 
+				(this.Danger()), 
+				(this.Success())
+			]);
+			return obj;
+		}
+		theme_attr(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		direction(){
+			return "column";
+		}
+		sub(){
+			return [(this.Title()), (this.Tools())];
+		}
+	};
+	($mol_mem(($.$eve_app_page_themer_sample.prototype), "theme_name"));
+	($mol_mem(($.$eve_app_page_themer_sample.prototype), "Title"));
+	($mol_mem(($.$eve_app_page_themer_sample.prototype), "Solid"));
+	($mol_mem(($.$eve_app_page_themer_sample.prototype), "Soft"));
+	($mol_mem(($.$eve_app_page_themer_sample.prototype), "Outline"));
+	($mol_mem(($.$eve_app_page_themer_sample.prototype), "Ghost"));
+	($mol_mem(($.$eve_app_page_themer_sample.prototype), "Danger"));
+	($mol_mem(($.$eve_app_page_themer_sample.prototype), "Success"));
+	($mol_mem(($.$eve_app_page_themer_sample.prototype), "Tools"));
+	($mol_mem(($.$eve_app_page_themer_sample.prototype), "theme_attr"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_app_page_themer_sample extends $.$eve_app_page_themer_sample {
+            // Тема применяется атрибутом на корне образца: так видно настройки темы вживую
+            attr() {
+                return {
+                    ...super.attr(),
+                    mol_theme: this.theme_attr(),
+                };
+            }
+        }
+        $$.$eve_app_page_themer_sample = $eve_app_page_themer_sample;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        $mol_style_define($eve_app_page_themer_sample, {
+            padding: $mol_gap.block,
+            gap: $mol_gap.space,
+            borderRadius: $mol_style_unit.rem(1),
+            background: {
+                color: $eve_surface_get_token_surface_level_var('medium'),
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
 ;
 	($.$eve_app_page_themer) = class $eve_app_page_themer extends ($.$eve_page) {
 		Colors(){
 			const obj = new this.$.$eve_app_page_themer_colors();
+			return obj;
+		}
+		Matrix(){
+			const obj = new this.$.$eve_app_page_themer_matrix();
+			return obj;
+		}
+		sample_name(id){
+			return "";
+		}
+		sample_attr(id){
+			return "";
+		}
+		Theme_sample(id){
+			const obj = new this.$.$eve_app_page_themer_sample();
+			(obj.theme_name) = () => ((this.sample_name(id)));
+			(obj.theme_attr) = () => ((this.sample_attr(id)));
+			return obj;
+		}
+		theme_samples(){
+			return [(this.Theme_sample(id))];
+		}
+		Themes(){
+			const obj = new this.$.$eve_flex();
+			(obj.direction) = () => ("column");
+			(obj.sub) = () => ((this.theme_samples()));
 			return obj;
 		}
 		title(){
@@ -21015,14 +25611,22 @@ var $;
 			return null;
 		}
 		body(){
-			return [(this.Colors())];
+			return [
+				(this.Colors()), 
+				(this.Matrix()), 
+				(this.Themes())
+			];
 		}
 	};
 	($mol_mem(($.$eve_app_page_themer.prototype), "Colors"));
+	($mol_mem(($.$eve_app_page_themer.prototype), "Matrix"));
+	($mol_mem_key(($.$eve_app_page_themer.prototype), "Theme_sample"));
+	($mol_mem(($.$eve_app_page_themer.prototype), "Themes"));
 
 
 ;
 "use strict";
+
 
 ;
 "use strict";
@@ -21031,7 +25635,22 @@ var $;
     var $$;
     (function ($$) {
         class $eve_app_page_themer extends $.$eve_app_page_themer {
+            theme_samples() {
+                return $eve_palette_theme_presets.map(theme => this.Theme_sample(theme.name));
+            }
+            sample_name(name) {
+                const theme = $eve_palette_theme_presets.find(theme => theme.name === name);
+                return theme ? theme.title : name;
+            }
+            // Значение атрибута темы: под ним включается пресет
+            sample_attr(name) {
+                const theme = $eve_palette_theme_presets.find(theme => theme.name === name);
+                return theme ? theme.names[0] : '';
+            }
         }
+        __decorate([
+            $mol_mem
+        ], $eve_app_page_themer.prototype, "theme_samples", null);
         $$.$eve_app_page_themer = $eve_app_page_themer;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
@@ -21092,12 +25711,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * List of checkboxes
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_check_list_demo
+         */
         class $mol_check_list extends $.$mol_check_list {
             options() {
                 return {};
@@ -21154,12 +25778,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Buttons which switching the state
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_switch_demo
+         */
         class $mol_switch extends $.$mol_switch {
             value(next) {
                 return $mol_state_session.value(`${this}.value()`, next) ?? '';
@@ -21209,12 +25838,17 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * The component which arrange content in multiple tabs.
+         * @seehttps://mol.hyoo.ru/#!section=demos/demo=mol_deck_demo
+         */
         class $mol_deck extends $.$mol_deck {
             current(next) {
                 return $mol_state_session.value(`${this}.current()`, next) || '0';
@@ -21239,8 +25873,27 @@ var $;
 
 ;
 	($.$eve_app) = class $eve_app extends ($.$eve_page) {
+		theme_preset(next){
+			if(next !== undefined) return next;
+			return "";
+		}
 		Theme(){
-			const obj = new this.$.$mol_theme_auto();
+			const obj = new this.$.$eve_theme_auto();
+			(obj.preset) = (next) => ((this.theme_preset(next)));
+			return obj;
+		}
+		identity_preset(next){
+			if(next !== undefined) return next;
+			return "mol";
+		}
+		Identity_select(){
+			const obj = new this.$.$eve_identity_select();
+			(obj.value) = (next) => ((this.identity_preset(next)));
+			return obj;
+		}
+		Theme_select(){
+			const obj = new this.$.$eve_theme_select();
+			(obj.value) = (next) => ((this.theme_preset(next)));
 			return obj;
 		}
 		Sources(){
@@ -21252,6 +25905,10 @@ var $;
 		Lights(){
 			const obj = new this.$.$mol_lights_toggle();
 			return obj;
+		}
+		deck_page(next){
+			if(next !== undefined) return next;
+			return "";
 		}
 		Switch(){
 			return (this.Deck().Switch());
@@ -21289,13 +25946,19 @@ var $;
 			];
 		}
 		tools(){
-			return [(this.Sources()), (this.Lights())];
+			return [
+				(this.Identity_select()), 
+				(this.Theme_select()), 
+				(this.Sources()), 
+				(this.Lights())
+			];
 		}
 		body(){
 			return [(this.Content())];
 		}
 		Deck(){
 			const obj = new this.$.$mol_deck();
+			(obj.current) = (next) => ((this.deck_page(next)));
 			(obj.items) = () => ([
 				(this.Libraries()), 
 				(this.Components_page()), 
@@ -21305,9 +25968,14 @@ var $;
 			return obj;
 		}
 	};
+	($mol_mem(($.$eve_app.prototype), "theme_preset"));
 	($mol_mem(($.$eve_app.prototype), "Theme"));
+	($mol_mem(($.$eve_app.prototype), "identity_preset"));
+	($mol_mem(($.$eve_app.prototype), "Identity_select"));
+	($mol_mem(($.$eve_app.prototype), "Theme_select"));
 	($mol_mem(($.$eve_app.prototype), "Sources"));
 	($mol_mem(($.$eve_app.prototype), "Lights"));
+	($mol_mem(($.$eve_app.prototype), "deck_page"));
 	($mol_mem(($.$eve_app.prototype), "Libraries"));
 	($mol_mem(($.$eve_app.prototype), "Components_page"));
 	($mol_mem(($.$eve_app.prototype), "Design_page"));
@@ -21338,14 +26006,86 @@ var $;
 ;
 "use strict";
 
+
 ;
 "use strict";
 var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Main application component using mol_deck for tabbed page navigation
+         * The deck automatically creates tab switcher from item titles
+         */
         class $eve_app extends $.$eve_app {
+            /**
+             * Набор идентик бренда в бандле витрины (пребилд: приложения берут
+             * столько паков, сколько брендов обслуживают).
+             */
+            identity_packs() {
+                return [$eve_identity_mol, $eve_identity_geist, $eve_identity_wildberries];
+            }
+            // Выбранная идентика бренда живёт в адресе страницы, иначе запоминается локально.
+            // Строго: выбор закрепляет идентику за сессией; дернувший резолвер лочит её,
+            // и любая попытка «селектора» переключиться дальше — падение.
+            identity_preset(next) {
+                const arg = this.$.$mol_state_arg;
+                const local = this.$.$mol_state_local;
+                const name = (next !== undefined ? next : null)
+                    ?? arg.value('identity')
+                    ?? local.value('$eve_identity')
+                    ?? 'mol';
+                const pack = this.identity_packs().find(pack => pack.name === name);
+                if (!pack) {
+                    throw new $eve_identity_failure(`Неизвестная идентика «${name}».`);
+                }
+                $eve_identity_ensure(pack);
+                if (next === undefined)
+                    return name;
+                if (arg.value('identity') === null) {
+                    local.value('$eve_identity', next === 'mol' ? null : next);
+                }
+                else {
+                    arg.value('identity', next === 'mol' ? null : next);
+                }
+                return next;
+            }
+            // Выбранная тема живёт в адресе страницы, иначе запоминается локально
+            theme_preset(next) {
+                const arg = this.$.$mol_state_arg;
+                const local = this.$.$mol_state_local;
+                if (next === undefined) {
+                    return arg.value('theme') ?? local.value('$eve_theme') ?? 'auto';
+                }
+                if (arg.value('theme') === null) {
+                    local.value('$eve_theme', next === 'auto' ? null : next);
+                }
+                else {
+                    arg.value('theme', next === 'auto' ? null : next);
+                }
+                return next;
+            }
+            // Текущая страница навигации: адрес важнее сессии,
+            // а ссылка на компонент сама открывает страницу Components.
+            deck_page(next) {
+                const arg = this.$.$mol_state_arg;
+                if (next !== undefined)
+                    return arg.value('page', next) ?? '0';
+                return arg.value('page') ?? (arg.value('component') ? '1' : '0');
+            }
         }
+        __decorate([
+            $mol_mem
+        ], $eve_app.prototype, "identity_packs", null);
+        __decorate([
+            $mol_mem
+        ], $eve_app.prototype, "identity_preset", null);
+        __decorate([
+            $mol_mem
+        ], $eve_app.prototype, "theme_preset", null);
+        __decorate([
+            $mol_mem
+        ], $eve_app.prototype, "deck_page", null);
         $$.$eve_app = $eve_app;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
