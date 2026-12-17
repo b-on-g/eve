@@ -34,9 +34,9 @@ npm start     # dev-сервер + REPL; обязательно в живом т
 
 * витрина: <http://localhost:9080/eve/app/-/index.html>
 * тесты в браузере: <http://localhost:9080/eve/app/-/test.html>
-* переключатель идентики/темы — в тулбаре витрины; полная смена идентики = новая
-  сессия: хеш-канон mol — `#!identity=geist`, `#!theme=…`; query-форма
-  (`?identity=geist`) — равноправный алиас.
+* переключатели темы/идентики — в тулбаре витрины; адрес — хеш-канон mol
+  (`#!identity=geist`, `#!theme=…`), query-форма (`?identity=geist`) — равноправный
+  алиас. Правила строгости и сессии — [../identity/readme.md](../identity/readme.md).
 
 Порт дев-сервера меняется переменной `MAM_BUILD_SERVER_PORT` (по умолчанию `9080`).
 
