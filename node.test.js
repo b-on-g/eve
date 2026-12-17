@@ -15516,6 +15516,9 @@ var $;
 		aria_checked(){
 			return "false";
 		}
+		aria_controls_valid(){
+			return null;
+		}
 		size(next){
 			if(next !== undefined) return next;
 			return null;
@@ -15527,19 +15530,25 @@ var $;
 		colors(){
 			return (this.tab_colors());
 		}
+		aria_controls(next){
+			if(next !== undefined) return next;
+			return "";
+		}
 		attr(){
 			return {
 				...(super.attr()), 
 				"eve_selected": (this.selected()), 
 				"aria-checked": (this.aria_checked()), 
 				"role": "tab", 
-				"aria-selected": (this.aria_checked())
+				"aria-selected": (this.aria_checked()), 
+				"aria-controls": (this.aria_controls_valid())
 			};
 		}
 	};
 	($mol_mem(($.$eve_tab.prototype), "selected"));
 	($mol_mem(($.$eve_tab.prototype), "size"));
 	($mol_mem(($.$eve_tab.prototype), "variant"));
+	($mol_mem(($.$eve_tab.prototype), "aria_controls"));
 
 
 ;
@@ -15570,6 +15579,10 @@ var $;
             aria_checked() {
                 return String(this.selected());
             }
+            /** APG: tab ↔ tabpanel; пустая связь не выкладывается атрибутом. */
+            aria_controls_valid() {
+                return this.aria_controls() || null;
+            }
         }
         $$.$eve_tab = $eve_tab;
     })($$ = $.$$ || ($.$$ = {}));
@@ -15593,6 +15606,206 @@ var $;
                         color: 'currentcolor',
                     }
                 },
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_tab_panel) = class $eve_tab_panel extends ($.$eve_surface) {
+		label_id_valid(){
+			return null;
+		}
+		content(next){
+			if(next !== undefined) return next;
+			return [];
+		}
+		label_id(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		attr(){
+			return {
+				...(super.attr()), 
+				"role": "tabpanel", 
+				"tabindex": 0, 
+				"aria-labelledby": (this.label_id_valid())
+			};
+		}
+		sub(){
+			return (this.content());
+		}
+	};
+	($mol_mem(($.$eve_tab_panel.prototype), "content"));
+	($mol_mem(($.$eve_tab_panel.prototype), "label_id"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Панель вкладки (WAI-ARIA APG Tabs): `role=tabpanel`, `tabindex=0`,
+         * связь с язычком через `aria-labelledby` (id язычка — `label_id`).
+         * Содержимое — слот `content`; наружу несёт материал `$eve_surface`.
+         */
+        class $eve_tab_panel extends $.$eve_tab_panel {
+            /** Пустая связь не выкладывается атрибутом. */
+            label_id_valid() {
+                return this.label_id() || null;
+            }
+        }
+        $$.$eve_tab_panel = $eve_tab_panel;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_tab_container) = class $eve_tab_container extends ($.$eve_surface) {
+		tabs(){
+			return [];
+		}
+		Tabs(){
+			const obj = new this.$.$eve_tab_group();
+			(obj.value) = (next) => ((this.value(next)));
+			(obj.options) = () => ((this.tabs()));
+			(obj.option_label) = (id) => ((this.spread_title(id)));
+			(obj.option_selected) = (id) => ((this.option_selected(id)));
+			(obj.option_click) = (id, next) => ((this.option_click(id, next)));
+			(obj.option_controls) = (id) => ((this.option_panel_id(id)));
+			return obj;
+		}
+		Content(){
+			const obj = new this.$.$eve_tab_panel();
+			(obj.label_id) = () => ((this.tab_label_id()));
+			(obj.sub) = () => ((this.content()));
+			return obj;
+		}
+		value(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		spreads(){
+			return {};
+		}
+		spread_title(id){
+			return "";
+		}
+		option_panel_id(id){
+			return "";
+		}
+		tab_label_id(){
+			return "";
+		}
+		option_selected(id){
+			return false;
+		}
+		option_click(id, next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		content(){
+			return [];
+		}
+		sub(){
+			return [(this.Tabs()), (this.Content())];
+		}
+	};
+	($mol_mem(($.$eve_tab_container.prototype), "Tabs"));
+	($mol_mem(($.$eve_tab_container.prototype), "Content"));
+	($mol_mem(($.$eve_tab_container.prototype), "value"));
+	($mol_mem_key(($.$eve_tab_container.prototype), "option_click"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Вкладки с панелями (WAI-ARIA APG Tabs): слева `$eve_tab_group`
+         * (tablist с roving tabindex и стрелками), справа — панель `$eve_tab_panel`
+         * активного разворота. Связка обоих направлений: у язычков —
+         * `aria-controls` на панель (`tab_panel_id`), у панели — `aria-labelledby`
+         * на активный язычок (`tab_label_id`).
+         */
+        class $eve_tab_container extends $.$eve_tab_container {
+            spread_ids() {
+                return Object.keys(this.spreads());
+            }
+            Spread(id) {
+                const dict = this.spreads();
+                return dict?.[id] ?? new this.$.$eve_surface();
+            }
+            spread_title(id) { return id; }
+            content() {
+                const active = this.value();
+                return active ? [this.Spread(active)] : [];
+            }
+            /** DOM id панели: одна панель на контейнер, ярлыки всех язычков ведут в неё. */
+            option_panel_id(id) {
+                return this.Content().dom_id();
+            }
+            /** Связь панели с активным язычком (`aria-labelledby`). */
+            tab_label_id() {
+                const value = this.value();
+                return value ? this.Tabs().option_dom_id(value) : '';
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_tab_container.prototype, "spread_ids", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_tab_container.prototype, "Spread", null);
+        __decorate([
+            $mol_mem
+        ], $eve_tab_container.prototype, "content", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_tab_container.prototype, "option_panel_id", null);
+        __decorate([
+            $mol_mem
+        ], $eve_tab_container.prototype, "tab_label_id", null);
+        $$.$eve_tab_container = $eve_tab_container;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        const { rem } = $mol_style_unit;
+        $mol_style_define($eve_tab_container, {
+            flex: {
+                grow: 1,
+            },
+            display: 'flex',
+            flexDirection: 'column',
+            Tabs: {
+                flex: {
+                    shrink: 0,
+                },
+            },
+            Content: {
+                flex: {
+                    grow: 1,
+                },
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'hidden',
             },
         });
     })($$ = $.$$ || ($.$$ = {}));
@@ -16105,7 +16318,7 @@ var $;
 })($ || ($ = {}));
 
 ;
-	($.$eve_selection_single) = class $eve_selection_single extends ($.$eve_collection) {
+	($.$eve_selection_single) = class $eve_selection_single extends ($.$eve_composite) {
 		options(){
 			return {};
 		}
@@ -16146,6 +16359,12 @@ var $;
     (function ($$) {
         /**
          * Abstract base class for single-selection option groups.
+         *
+         * Развитие: база `$eve_composite` даёт группам (tabs, segmented, radio)
+         * одну таб-остановку, roving tabindex (`option_tab_index*`) и стрелки/
+         * Home/End/typeahead. Клик пункта — `option_click*?event` (только по
+         * событию), «выбор следует за фокусом» — опцией `focus_select?` через
+         * `option_select*?event` ядра composite. Значение — **ключ** пункта.
          */
         class $eve_selection_single extends $.$eve_selection_single {
             options() {
@@ -16163,11 +16382,16 @@ var $;
             option_typeahead(id) {
                 return this.option_label(id);
             }
+            /** Выбор пункта (focus_select и клик): значение — ключ пункта. */
+            option_select(id, event) {
+                if (id)
+                    this.value(id);
+                return event ?? null;
+            }
             option_click(id, event) {
                 if (!event)
                     return null;
-                this.value(id);
-                return event;
+                return this.option_select(id, event);
             }
         }
         __decorate([
@@ -16190,6 +16414,9 @@ var $;
         ], $eve_selection_single.prototype, "option_typeahead", null);
         __decorate([
             $mol_mem_key
+        ], $eve_selection_single.prototype, "option_select", null);
+        __decorate([
+            $mol_mem_key
         ], $eve_selection_single.prototype, "option_click", null);
         $$.$eve_selection_single = $eve_selection_single;
     })($$ = $.$$ || ($.$$ = {}));
@@ -16201,6 +16428,8 @@ var $;
 			const obj = new this.$.$eve_tab();
 			(obj.label) = () => ((this.option_label(id)));
 			(obj.selected) = () => ((this.option_selected(id)));
+			(obj.tab_index) = () => ((this.option_tab_index(id)));
+			(obj.aria_controls) = () => ((this.option_controls(id)));
 			(obj.event_click) = (next) => ((this.option_click(id, next)));
 			return obj;
 		}
@@ -16214,6 +16443,13 @@ var $;
 			(obj.sub) = () => ((this.Options()));
 			return obj;
 		}
+		orientation(next){
+			if(next !== undefined) return next;
+			return "horizontal";
+		}
+		option_controls(id){
+			return "";
+		}
 		attr(){
 			return {...(super.attr()), "role": "tablist"};
 		}
@@ -16223,6 +16459,7 @@ var $;
 	};
 	($mol_mem_key(($.$eve_tab_group.prototype), "Option"));
 	($mol_mem(($.$eve_tab_group.prototype), "Layout"));
+	($mol_mem(($.$eve_tab_group.prototype), "orientation"));
 
 
 ;
@@ -16235,14 +16472,36 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
+        /**
+         * Строй вкладок (WAI-ARIA APG Tabs): `role=tablist`, одна таб-остановка
+         * (roving tabindex), стрелки/Home/End/typeahead — из `$eve_composite`
+         * (база `$eve_selection_single`). Клик выбирает вкладку (`option_click*?event`),
+         * «выбор следует за фокусом» — опцией `focus_select?` (по умолчанию выключен:
+         * ручная активация — безопасный дефолт APG).
+         *
+         * Связь с панелью: `option_controls*( id )` — DOM id панели вкладки
+         * (контейнер `$eve_tab_container` заполняет его своим `Content`).
+         */
         class $eve_tab_group extends $.$eve_tab_group {
             Options() {
                 return this.option_ids().map(id => this.Option(id));
+            }
+            /** DOM id язычка — для `aria-labelledby` панели и фокус-поиска. */
+            option_dom_id(id) {
+                return this.Option(id).dom_id();
+            }
+            /** Фокус переносится на реальный узел язычка. */
+            focus_option(id) {
+                ;
+                this.Option(id).dom_node().focus();
             }
         }
         __decorate([
             $mol_mem
         ], $eve_tab_group.prototype, "Options", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_tab_group.prototype, "option_dom_id", null);
         $$.$eve_tab_group = $eve_tab_group;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
@@ -16262,122 +16521,6 @@ var $;
                     // TODO перееехать на eve
                     color: 'var(--mol_theme_line)',
                 },
-            },
-        });
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_tab_container) = class $eve_tab_container extends ($.$eve_surface) {
-		tabs(){
-			return [];
-		}
-		Tabs(){
-			const obj = new this.$.$eve_tab_group();
-			(obj.value) = (next) => ((this.value(next)));
-			(obj.options) = () => ((this.tabs()));
-			(obj.option_label) = (id) => ((this.spread_title(id)));
-			(obj.option_selected) = (id) => ((this.option_selected(id)));
-			(obj.option_click) = (id, next) => ((this.option_click(id, next)));
-			return obj;
-		}
-		Content(){
-			const obj = new this.$.$eve_surface();
-			(obj.sub) = () => ((this.content()));
-			return obj;
-		}
-		value(next){
-			if(next !== undefined) return next;
-			return "";
-		}
-		spreads(){
-			return {};
-		}
-		spread_title(id){
-			return "";
-		}
-		option_selected(id){
-			return false;
-		}
-		option_click(id, next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		content(){
-			return [];
-		}
-		sub(){
-			return [(this.Tabs()), (this.Content())];
-		}
-	};
-	($mol_mem(($.$eve_tab_container.prototype), "Tabs"));
-	($mol_mem(($.$eve_tab_container.prototype), "Content"));
-	($mol_mem(($.$eve_tab_container.prototype), "value"));
-	($mol_mem_key(($.$eve_tab_container.prototype), "option_click"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $eve_tab_container extends $.$eve_tab_container {
-            spread_ids() {
-                return Object.keys(this.spreads());
-            }
-            Spread(id) {
-                const dict = this.spreads();
-                return dict?.[id] ?? new this.$.$eve_surface();
-            }
-            spread_title(id) { return id; }
-            content() {
-                const active = this.value();
-                return active ? [this.Spread(active)] : [];
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_tab_container.prototype, "spread_ids", null);
-        __decorate([
-            $mol_mem_key
-        ], $eve_tab_container.prototype, "Spread", null);
-        __decorate([
-            $mol_mem
-        ], $eve_tab_container.prototype, "content", null);
-        $$.$eve_tab_container = $eve_tab_container;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        const { rem } = $mol_style_unit;
-        $mol_style_define($eve_tab_container, {
-            flex: {
-                grow: 1,
-            },
-            display: 'flex',
-            flexDirection: 'column',
-            Tabs: {
-                flex: {
-                    shrink: 0,
-                },
-            },
-            Content: {
-                flex: {
-                    grow: 1,
-                },
-                display: 'flex',
-                flexDirection: 'column',
-                overflow: 'hidden',
             },
         });
     })($$ = $.$$ || ($.$$ = {}));
@@ -18095,9 +18238,63 @@ var $;
 })($ || ($ = {}));
 
 ;
+	($.$eve_app_page_sb_menu_group) = class $eve_app_page_sb_menu_group extends ($.$eve_text) {
+		title(){
+			return "";
+		}
+		text_role(){
+			return "caption";
+		}
+		content(){
+			return (this.title());
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_app_page_sb_menu_group extends $.$eve_app_page_sb_menu_group {
+        }
+        $$.$eve_app_page_sb_menu_group = $eve_app_page_sb_menu_group;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Заголовок группы в боковом меню витрины («delimiter» навигации из TODO.md):
+         * мелкий неакцентный текст — роль `caption`, приглушение через прозрачность,
+         * верхний отступ отделяет группу от предыдущей. Брендовых значений нет:
+         * размер/шрифт приходят из текстовой роли идентики.
+         */
+        $mol_style_define($.$eve_app_page_sb_menu_group, {
+            opacity: .6,
+            margin: {
+                top: $mol_gap.block,
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
 	($.$eve_app_page_sb_catalog) = class $eve_app_page_sb_catalog extends ($.$mol_book2_catalog) {
 		Placeholder(){
 			return null;
+		}
+		menu_group_of(id){
+			return "";
 		}
 		Menu(){
 			const obj = new this.$.$eve_page();
@@ -18114,14 +18311,65 @@ var $;
 			(obj.sub) = () => ((this.menu_link_content(id)));
 			return obj;
 		}
+		Menu_group(id){
+			const obj = new this.$.$eve_app_page_sb_menu_group();
+			(obj.title) = () => ((this.menu_group_of(id)));
+			return obj;
+		}
 	};
 	($mol_mem(($.$eve_app_page_sb_catalog.prototype), "Menu"));
 	($mol_mem_key(($.$eve_app_page_sb_catalog.prototype), "Menu_link"));
+	($mol_mem_key(($.$eve_app_page_sb_catalog.prototype), "Menu_group"));
 
 
 ;
 "use strict";
 
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Каталог витрины: боковое меню `$mol_book2_catalog` поверх страницы Eve.
+         * Локальный патч для навигации: пункты разбиваются группами с мелкими
+         * неакцентными заголовками (`menu_group_of*` → `Menu_group*`, «разделитель»
+         * из TODO.md). При активном поисковом фильтре заголовки прячем: смешение
+         * отфильтрованных групп путает больше, чем помогает.
+         */
+        class $eve_app_page_sb_catalog extends $.$eve_app_page_sb_catalog {
+            /** Имя группы пункта: пусто — пункт без заголовка группы. */
+            menu_group_of(id) {
+                return '';
+            }
+            /** Заголовок группы перед первым пунктом своей группы. */
+            Menu_group(id) {
+                return super.Menu_group(id);
+            }
+            menu_links() {
+                const ids = this.spread_ids_filtered();
+                if (this.menu_filter())
+                    return ids.map(id => this.Menu_item(id));
+                const rows = [];
+                let group = null;
+                for (const id of ids) {
+                    const title = this.menu_group_of(id);
+                    if (title && title !== group)
+                        rows.push(this.Menu_group(id));
+                    group = title || group;
+                    rows.push(this.Menu_item(id));
+                }
+                return rows;
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_app_page_sb_catalog.prototype, "menu_links", null);
+        $$.$eve_app_page_sb_catalog = $eve_app_page_sb_catalog;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
 
 ;
 "use strict";
@@ -18798,141 +19046,6 @@ var $;
 })($ || ($ = {}));
 
 ;
-	($.$eve_app_page_components_link) = class $eve_app_page_components_link extends ($.$eve_app_page_sb_page) {
-		Playground_live(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_link");
-			(obj.default_source) = () => ("Live_link $eve_link\n\tcontent \\Follow link\n\ttext_align \\start\n\tfont_weight_override? null\n\tvariable_font false\n");
-			return obj;
-		}
-		title(){
-			return "Link";
-		}
-		Head(){
-			return null;
-		}
-		body(){
-			return [(this.Playground_live())];
-		}
-	};
-	($mol_mem(($.$eve_app_page_components_link.prototype), "Playground_live"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $eve_app_page_components_link extends $.$eve_app_page_components_link {
-        }
-        $$.$eve_app_page_components_link = $eve_app_page_components_link;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_app_page_components_menu) = class $eve_app_page_components_menu extends ($.$eve_app_page_sb_page) {
-		Bare_playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_menu_link");
-			(obj.default_source) = () => ("Live_menu_link $eve_menu_link\n\t- Пункт меню: роль и размер берутся из осей поверхностей\n\tcolors \\medium\n\tsize \\m\n\ttitle \\Bare item\n\targ *\n\t\tcomponent \\link\n");
-			return obj;
-		}
-		Bare_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ("Bare");
-			(obj.body) = () => ([(this.Bare_playground())]);
-			return obj;
-		}
-		Roles_playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_menu_link_roles");
-			(obj.default_source) = () => ("Live_menu_link_roles $eve_flex\n\t- Пункты меню в ролях поверхностей\n\tdirection \\column\n\tsub /\n\t\t<= Primary_item $eve_menu_link\n\t\t\tcolors \\primary\n\t\t\ttitle \\Primary item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Danger_item $eve_menu_link\n\t\t\tcolors \\danger\n\t\t\ttitle \\Danger item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= High_item $eve_menu_link\n\t\t\tcolors \\high\n\t\t\ttitle \\High item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n");
-			return obj;
-		}
-		Roles_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ("Roles");
-			(obj.body) = () => ([(this.Roles_playground())]);
-			return obj;
-		}
-		Sizes_playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_menu_link_sizes");
-			(obj.default_source) = () => ("Live_menu_link_sizes $eve_flex\n\t- Пункты меню в размерах поверхностей\n\tdirection \\column\n\tsub /\n\t\t<= Small_item $eve_menu_link\n\t\t\tsize \\s\n\t\t\ttitle \\Small item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Medium_item $eve_menu_link\n\t\t\tsize \\m\n\t\t\ttitle \\Medium item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Large_item $eve_menu_link\n\t\t\tsize \\l\n\t\t\ttitle \\Large item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n");
-			return obj;
-		}
-		Sizes_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ("Sizes");
-			(obj.body) = () => ([(this.Sizes_playground())]);
-			return obj;
-		}
-		Selected_playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_menu_link_selected");
-			(obj.default_source) = () => ("Live_menu_link_selected $eve_flex\n\t- Подпись выбранного пункта пока держится на состояниях роли\n\tdirection \\column\n\tsub /\n\t\t<= First_item $eve_menu_link\n\t\t\ttitle \\First item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Second_item $eve_menu_link\n\t\t\tselected true\n\t\t\ttitle \\Selected item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Third_item $eve_menu_link\n\t\t\ttitle \\Third item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n");
-			return obj;
-		}
-		Selected_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ("Selected");
-			(obj.body) = () => ([(this.Selected_playground())]);
-			return obj;
-		}
-		Menu_catalog(){
-			const obj = new this.$.$eve_app_page_sb_catalog();
-			(obj.param) = () => ("menu");
-			(obj.spreads) = () => ({
-				"bare": (this.Bare_page()), 
-				"roles": (this.Roles_page()), 
-				"sizes": (this.Sizes_page()), 
-				"selected": (this.Selected_page())
-			});
-			return obj;
-		}
-		title(){
-			return "Menu";
-		}
-		Head(){
-			return null;
-		}
-		body(){
-			return [(this.Menu_catalog())];
-		}
-	};
-	($mol_mem(($.$eve_app_page_components_menu.prototype), "Bare_playground"));
-	($mol_mem(($.$eve_app_page_components_menu.prototype), "Bare_page"));
-	($mol_mem(($.$eve_app_page_components_menu.prototype), "Roles_playground"));
-	($mol_mem(($.$eve_app_page_components_menu.prototype), "Roles_page"));
-	($mol_mem(($.$eve_app_page_components_menu.prototype), "Sizes_playground"));
-	($mol_mem(($.$eve_app_page_components_menu.prototype), "Sizes_page"));
-	($mol_mem(($.$eve_app_page_components_menu.prototype), "Selected_playground"));
-	($mol_mem(($.$eve_app_page_components_menu.prototype), "Selected_page"));
-	($mol_mem(($.$eve_app_page_components_menu.prototype), "Menu_catalog"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $eve_app_page_components_menu extends $.$eve_app_page_components_menu {
-        }
-        $$.$eve_app_page_components_menu = $eve_app_page_components_menu;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
 	($.$eve_app_page_components_flex) = class $eve_app_page_components_flex extends ($.$eve_app_page_sb_page) {
 		Playground(){
 			const obj = new this.$.$eve_app_page_sb_playground();
@@ -19072,81 +19185,41 @@ var $;
 })($ || ($ = {}));
 
 ;
-	($.$eve_alert) = class $eve_alert extends ($.$eve_flex) {
-		Icon(){
-			const obj = new this.$.$mol_icon();
+	($.$eve_app_page_components_link) = class $eve_app_page_components_link extends ($.$eve_app_page_sb_page) {
+		Playground_live(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_link");
+			(obj.default_source) = () => ("Live_link $eve_link\n\tcontent \\Follow link\n\ttext_align \\start\n\tfont_weight_override? null\n\tvariable_font false\n");
 			return obj;
 		}
-		message(){
-			return [];
+		title(){
+			return "Link";
 		}
-		Message(){
-			const obj = new this.$.$eve_surface();
-			(obj.sub) = () => ((this.message()));
-			return obj;
-		}
-		description(){
-			return [];
-		}
-		Description(){
-			const obj = new this.$.$eve_surface();
-			(obj.sub) = () => ((this.description()));
-			return obj;
-		}
-		Content(){
-			const obj = new this.$.$eve_surface();
-			(obj.sub) = () => ([(this.Message()), (this.Description())]);
-			return obj;
-		}
-		Close_icon(){
-			const obj = new this.$.$mol_icon_close();
-			return obj;
-		}
-		Close_button(){
-			const obj = new this.$.$eve_button();
-			(obj.variant) = () => ("ghost");
-			(obj.click) = (next) => ((this.close(next)));
-			(obj.sub) = () => ([(this.Close_icon())]);
-			return obj;
-		}
-		colors(next){
-			if(next !== undefined) return next;
-			return "info";
-		}
-		variant(next){
-			if(next !== undefined) return next;
-			return "soft";
-		}
-		enabled(next){
-			if(next !== undefined) return next;
-			return true;
-		}
-		close(next){
-			if(next !== undefined) return next;
+		Head(){
 			return null;
 		}
-		attr(){
-			return {...(super.attr()), "role": "alert"};
-		}
-		sub(){
-			return [
-				(this.Icon()), 
-				(this.Content()), 
-				(this.Close_button())
-			];
+		body(){
+			return [(this.Playground_live())];
 		}
 	};
-	($mol_mem(($.$eve_alert.prototype), "Icon"));
-	($mol_mem(($.$eve_alert.prototype), "Message"));
-	($mol_mem(($.$eve_alert.prototype), "Description"));
-	($mol_mem(($.$eve_alert.prototype), "Content"));
-	($mol_mem(($.$eve_alert.prototype), "Close_icon"));
-	($mol_mem(($.$eve_alert.prototype), "Close_button"));
-	($mol_mem(($.$eve_alert.prototype), "colors"));
-	($mol_mem(($.$eve_alert.prototype), "variant"));
-	($mol_mem(($.$eve_alert.prototype), "enabled"));
-	($mol_mem(($.$eve_alert.prototype), "close"));
+	($mol_mem(($.$eve_app_page_components_link.prototype), "Playground_live"));
 
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_app_page_components_link extends $.$eve_app_page_components_link {
+        }
+        $$.$eve_app_page_components_link = $eve_app_page_components_link;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
 
 ;
 	($.$mol_icon_check) = class $mol_icon_check extends ($.$mol_icon) {
@@ -19154,2767 +19227,6 @@ var $;
 			return "M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z";
 		}
 	};
-
-
-;
-"use strict";
-
-
-;
-	($.$mol_icon_check_circle) = class $mol_icon_check_circle extends ($.$mol_icon) {
-		path(){
-			return "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z";
-		}
-	};
-
-
-;
-"use strict";
-
-
-;
-	($.$mol_icon_information) = class $mol_icon_information extends ($.$mol_icon) {
-		path(){
-			return "M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z";
-		}
-	};
-
-
-;
-"use strict";
-
-
-;
-	($.$mol_icon_alert) = class $mol_icon_alert extends ($.$mol_icon) {
-		path(){
-			return "M13 14H11V9H13M13 18H11V16H13M1 21H23L12 2L1 21Z";
-		}
-	};
-
-
-;
-"use strict";
-
-
-;
-	($.$mol_icon_close_circle) = class $mol_icon_close_circle extends ($.$mol_icon) {
-		path(){
-			return "M12,2C17.53,2 22,6.47 22,12C22,17.53 17.53,22 12,22C6.47,22 2,17.53 2,12C2,6.47 6.47,2 12,2M15.59,7L12,10.59L8.41,7L7,8.41L10.59,12L7,15.59L8.41,17L12,13.41L15.59,17L17,15.59L13.41,12L17,8.41L15.59,7Z";
-		}
-	};
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /**
-         * Icon mapping for alert colors
-         */
-        const ALERT_ICONS = {
-            success: $mol_icon_check_circle,
-            info: $mol_icon_information,
-            warning: $mol_icon_alert,
-            danger: $mol_icon_close_circle,
-        };
-        class $eve_alert extends $.$eve_alert {
-            // ===============================
-            // State
-            // ===============================
-            /**
-             * Whether alert is closed (hidden)
-             */
-            enabled(next) {
-                return next ?? true;
-            }
-            /**
-             * Handle close action
-             */
-            close(event) {
-                this.enabled(false);
-            }
-            // ===============================
-            // Internal implementation
-            // ===============================
-            /**
-             * Override Icon to use color-based icon
-             */
-            Icon() {
-                const color = this.colors();
-                const IconClass = ALERT_ICONS[color] ?? $mol_icon_information;
-                return new IconClass();
-            }
-            /**
-             * Override attr to add with_description and colors attributes
-             */
-            attr() {
-                return {
-                    ...super.attr(),
-                    eve_alert_with_description: this.description().length > 0 || undefined,
-                    eve_alert_colors: this.colors(),
-                };
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_alert.prototype, "enabled", null);
-        __decorate([
-            $mol_mem
-        ], $eve_alert.prototype, "Icon", null);
-        __decorate([
-            $mol_mem
-        ], $eve_alert.prototype, "attr", null);
-        $$.$eve_alert = $eve_alert;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        const { rem } = $mol_style_unit;
-        $mol_style_define($eve_alert, {
-            position: 'relative',
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'flex-start',
-            gap: rem(0.75),
-            padding: rem(1),
-            width: '100%',
-            maxWidth: '100%',
-            boxSizing: 'border-box',
-            textAlign: 'left',
-            Icon: {
-                flex: {
-                    shrink: 0,
-                },
-                fontSize: rem(1.25),
-                lineHeight: '1',
-                marginTop: rem(0.125),
-                marginRight: 'fit-content',
-            },
-            Content: {
-                flex: {
-                    grow: 1,
-                    shrink: 1,
-                },
-                minWidth: rem(0),
-                maxWidth: '100%',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: rem(0.5),
-                overflow: 'hidden',
-            },
-            Message: {
-                fontSize: rem(0.875),
-                fontWeight: '500',
-                lineHeight: '1.5',
-                maxWidth: '100%',
-                wordBreak: 'break-word',
-                overflowWrap: 'break-word',
-            },
-            Description: {
-                fontSize: rem(0.875),
-                lineHeight: '1.5',
-                opacity: 0.85,
-                maxWidth: '100%',
-                wordBreak: 'break-word',
-                overflowWrap: 'break-word',
-                whiteSpace: 'pre-wrap',
-            },
-            Close_button: {
-                flex: {
-                    shrink: 0,
-                },
-                padding: rem(0.25),
-                opacity: 0.6,
-                transition: 'opacity 0.2s',
-                ':hover': {
-                    opacity: 1,
-                },
-            },
-            Close_icon: {
-                fontSize: rem(0.875),
-            },
-        });
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_app_page_components_alert) = class $eve_app_page_components_alert extends ($.$eve_app_page_sb_page) {
-		Playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_alert");
-			(obj.default_source) = () => ("Live_alert $eve_alert\n\t- Edit values of Alert component\n\tcolors \\info\n\tvariant \\soft\n\tmessage /\n\t\t\\This is an alert message\n\tdescription /\n\t\t\\This is a detailed description providing additional context.\n\t- Icon null\n\t- Close_button null\n");
-			return obj;
-		}
-		Overview(){
-			const obj = new this.$.$eve_surface();
-			(obj.sub) = () => ([(this.Playground())]);
-			return obj;
-		}
-		Overview_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => (null);
-			(obj.body) = () => ([(this.Overview())]);
-			return obj;
-		}
-		Info_alert(){
-			const obj = new this.$.$eve_alert();
-			(obj.colors) = () => ("info");
-			(obj.message) = () => (["Info alert message"]);
-			return obj;
-		}
-		Success_alert(){
-			const obj = new this.$.$eve_alert();
-			(obj.colors) = () => ("success");
-			(obj.message) = () => (["Success alert message"]);
-			return obj;
-		}
-		Warning_alert(){
-			const obj = new this.$.$eve_alert();
-			(obj.colors) = () => ("warning");
-			(obj.message) = () => (["Warning alert message"]);
-			return obj;
-		}
-		Error_alert(){
-			const obj = new this.$.$eve_alert();
-			(obj.colors) = () => ("danger");
-			(obj.message) = () => (["Error alert message"]);
-			return obj;
-		}
-		Variants(){
-			const obj = new this.$.$eve_surface();
-			(obj.sub) = () => ([
-				(this.Info_alert()), 
-				(this.Success_alert()), 
-				(this.Warning_alert()), 
-				(this.Error_alert())
-			]);
-			return obj;
-		}
-		Variants_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ((this.$.$mol_locale.text("$eve_app_page_components_alert_Variants_page_title")));
-			(obj.body) = () => ([(this.Variants())]);
-			return obj;
-		}
-		Description_alert(){
-			const obj = new this.$.$eve_alert();
-			(obj.colors) = () => ("info");
-			(obj.message) = () => (["Alert with description"]);
-			(obj.description) = () => (["This is a detailed description of the alert. It provides additional context and information."]);
-			return obj;
-		}
-		With_description(){
-			const obj = new this.$.$eve_surface();
-			(obj.sub) = () => ([(this.Description_alert())]);
-			return obj;
-		}
-		With_description_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ((this.$.$mol_locale.text("$eve_app_page_components_alert_With_description_page_title")));
-			(obj.body) = () => ([(this.With_description())]);
-			return obj;
-		}
-		Closable_alert(){
-			const obj = new this.$.$eve_alert();
-			(obj.colors) = () => ("warning");
-			(obj.message) = () => (["Closable alert"]);
-			(obj.description) = () => (["You can close this alert by clicking the close button."]);
-			return obj;
-		}
-		Closable(){
-			const obj = new this.$.$eve_surface();
-			(obj.sub) = () => ([(this.Closable_alert())]);
-			return obj;
-		}
-		Closable_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ((this.$.$mol_locale.text("$eve_app_page_components_alert_Closable_page_title")));
-			(obj.body) = () => ([(this.Closable())]);
-			return obj;
-		}
-		Without_icon_alert(){
-			const obj = new this.$.$eve_alert();
-			(obj.colors) = () => ("info");
-			(obj.Icon) = () => (null);
-			(obj.message) = () => (["Alert without icon"]);
-			return obj;
-		}
-		No_close_button_alert(){
-			const obj = new this.$.$eve_alert();
-			(obj.colors) = () => ("success");
-			(obj.Close_button) = () => (null);
-			(obj.message) = () => (["Alert without close button"]);
-			return obj;
-		}
-		Without_icon(){
-			const obj = new this.$.$eve_surface();
-			(obj.sub) = () => ([(this.Without_icon_alert()), (this.No_close_button_alert())]);
-			return obj;
-		}
-		Without_icon_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ((this.$.$mol_locale.text("$eve_app_page_components_alert_Without_icon_page_title")));
-			(obj.body) = () => ([(this.Without_icon())]);
-			return obj;
-		}
-		Head(){
-			return null;
-		}
-		title(){
-			return (this.$.$mol_locale.text("$eve_app_page_components_alert_title"));
-		}
-		body(){
-			return [
-				(this.Overview_page()), 
-				(this.Variants_page()), 
-				(this.With_description_page()), 
-				(this.Closable_page()), 
-				(this.Without_icon_page())
-			];
-		}
-	};
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Playground"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Overview"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Overview_page"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Info_alert"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Success_alert"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Warning_alert"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Error_alert"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Variants"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Variants_page"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Description_alert"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "With_description"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "With_description_page"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Closable_alert"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Closable"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Closable_page"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Without_icon_alert"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "No_close_button_alert"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Without_icon"));
-	($mol_mem(($.$eve_app_page_components_alert.prototype), "Without_icon_page"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $eve_app_page_components_alert extends $.$eve_app_page_components_alert {
-        }
-        $$.$eve_app_page_components_alert = $eve_app_page_components_alert;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        const { rem } = $mol_style_unit;
-        $mol_style_define($eve_app_page_components_alert, {
-            Variants: {
-                display: 'flex',
-                flexDirection: 'column',
-                gap: rem(1),
-            },
-            With_description: {
-                display: 'flex',
-                flexDirection: 'column',
-                gap: rem(1),
-            },
-            Closable: {
-                display: 'flex',
-                flexDirection: 'column',
-                gap: rem(1),
-            },
-            Without_icon: {
-                display: 'flex',
-                flexDirection: 'column',
-                gap: rem(1),
-            },
-        });
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_avatar) = class $eve_avatar extends ($.$eve_surface) {
-		variant(next){
-			if(next !== undefined) return next;
-			return "solid";
-		}
-		colors(next){
-			if(next !== undefined) return next;
-			return "medium";
-		}
-		size(next){
-			if(next !== undefined) return next;
-			return "m";
-		}
-		name(){
-			return "";
-		}
-		uri(){
-			return "";
-		}
-	};
-	($mol_mem(($.$eve_avatar.prototype), "variant"));
-	($mol_mem(($.$eve_avatar.prototype), "colors"));
-	($mol_mem(($.$eve_avatar.prototype), "size"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    var $$;
-    (function ($$) {
-        /**
-         * Image with required textual name, or initials fallback.
-         * Images: https://www.w3.org/WAI/tutorials/images/decision/
-         */
-        class $eve_avatar extends $.$eve_avatar {
-            uri() {
-                return '';
-            }
-            name() {
-                return '';
-            }
-            initials() {
-                const n = this.name().trim();
-                if (!n)
-                    return '?';
-                const parts = n.split(/\s+/u);
-                const a = parts[0]?.[0] ?? '';
-                const b = parts[1]?.[0] ?? '';
-                return (a + b).toUpperCase();
-            }
-            sub() {
-                const $ = this.$;
-                if (this.uri()) {
-                    const self = this;
-                    const Img = class extends $.$mol_image {
-                        uri() {
-                            return self.uri();
-                        }
-                        title() {
-                            return self.name();
-                        }
-                    };
-                    const img = new Img();
-                    img.$ = $;
-                    return [img];
-                }
-                const self = this;
-                const Fallback = class extends $.$mol_paragraph {
-                    title() {
-                        return self.initials();
-                    }
-                };
-                const fb = new Fallback();
-                fb.$ = $;
-                return [fb];
-            }
-            attr() {
-                const base = super.attr();
-                if (this.uri())
-                    return base;
-                const label = this.name() || this.initials();
-                return {
-                    ...base,
-                    role: 'img',
-                    ...(label ? { 'aria-label': label } : {}),
-                };
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_avatar.prototype, "uri", null);
-        __decorate([
-            $mol_mem
-        ], $eve_avatar.prototype, "name", null);
-        __decorate([
-            $mol_mem
-        ], $eve_avatar.prototype, "initials", null);
-        __decorate([
-            $mol_mem
-        ], $eve_avatar.prototype, "sub", null);
-        __decorate([
-            $mol_mem
-        ], $eve_avatar.prototype, "attr", null);
-        $$.$eve_avatar = $eve_avatar;
-    })($$ = $_1.$$ || ($_1.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        const { rem } = $mol_style_unit;
-        /* $mol_image is the <img>; fill the circular frame (SVGs often lack intrinsic size for flex). */
-        $mol_style_attach('eve/avatar/avatar.view.css', `[eve_avatar] > [mol_image] {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	display: block;
-}
-`);
-        $mol_style_define($eve_avatar, {
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: rem(2.5),
-            height: rem(2.5),
-            borderRadius: '50%',
-            overflow: 'hidden',
-            flex: {
-                shrink: 0,
-            },
-            boxSizing: 'border-box',
-        });
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_avatar_group) = class $eve_avatar_group extends ($.$eve_flex) {
-		group_aria_label(){
-			return "";
-		}
-		Avatar(id){
-			const obj = new this.$.$eve_avatar();
-			(obj.name) = () => ((this.avatar_name(id)));
-			(obj.uri) = () => ((this.avatar_uri(id)));
-			return obj;
-		}
-		Avatars(){
-			return [(this.Avatar(id))];
-		}
-		direction(next){
-			if(next !== undefined) return next;
-			return "row";
-		}
-		align_items(next){
-			if(next !== undefined) return next;
-			return "center";
-		}
-		wrap(next){
-			if(next !== undefined) return next;
-			return "nowrap";
-		}
-		gap(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		avatars(){
-			return {};
-		}
-		avatar_ids(){
-			return [];
-		}
-		avatar_name(id){
-			return "";
-		}
-		avatar_uri(id){
-			return "";
-		}
-		attr(){
-			return {"role": "group", "aria-label": (this.group_aria_label())};
-		}
-		sub(){
-			return (this.Avatars());
-		}
-	};
-	($mol_mem_key(($.$eve_avatar_group.prototype), "Avatar"));
-	($mol_mem(($.$eve_avatar_group.prototype), "direction"));
-	($mol_mem(($.$eve_avatar_group.prototype), "align_items"));
-	($mol_mem(($.$eve_avatar_group.prototype), "wrap"));
-	($mol_mem(($.$eve_avatar_group.prototype), "gap"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /**
-         * Stacked avatars; APG group pattern: https://www.w3.org/WAI/ARIA/apg/patterns/group/
-         */
-        class $eve_avatar_group extends $.$eve_avatar_group {
-            group_aria_label() {
-                return 'People';
-            }
-            avatars() {
-                return {};
-            }
-            Avatars() {
-                return this.avatar_ids().map(id => this.Avatar(id));
-            }
-            avatar_ids() {
-                return Object.keys(this.avatars());
-            }
-            avatar_name(id) {
-                return this.avatars()[id] || id;
-            }
-            avatar_uri(id) {
-                return '';
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_avatar_group.prototype, "group_aria_label", null);
-        __decorate([
-            $mol_mem
-        ], $eve_avatar_group.prototype, "avatars", null);
-        __decorate([
-            $mol_mem
-        ], $eve_avatar_group.prototype, "Avatars", null);
-        __decorate([
-            $mol_mem
-        ], $eve_avatar_group.prototype, "avatar_ids", null);
-        __decorate([
-            $mol_mem_key
-        ], $eve_avatar_group.prototype, "avatar_name", null);
-        __decorate([
-            $mol_mem_key
-        ], $eve_avatar_group.prototype, "avatar_uri", null);
-        $$.$eve_avatar_group = $eve_avatar_group;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        const { rem } = $mol_style_unit;
-        /* Ring via border: box-shadow on the same node as overflow:hidden can paint incorrectly with overlapping avatars. */
-        $mol_style_attach('eve/avatar/group/group.view.css', `[eve_avatar_group] > [eve_avatar]:not(:first-child) {
-	margin-inline-start: ${rem(-0.5)};
-}
-[eve_avatar_group] > [eve_avatar] {
-	position: relative;
-	border: ${rem(0.125)} solid var(--mol_theme_back);
-}
-`);
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_app_page_components_avatar) = class $eve_app_page_components_avatar extends ($.$eve_app_page_sb_page) {
-		Playground_photo(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_avatar_photo");
-			(obj.default_source) = () => ("Live_avatar_photo $eve_avatar\n\tname \\W3C\n\turi \\https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg\n");
-			return obj;
-		}
-		Row(){
-			const obj = new this.$.$eve_flex();
-			(obj.direction) = () => ("row");
-			(obj.gap) = () => ("1rem");
-			(obj.align_items) = () => ("center");
-			(obj.sub) = () => ([(this.Playground_photo())]);
-			return obj;
-		}
-		Single_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ("Single");
-			(obj.body) = () => ([(this.Row())]);
-			return obj;
-		}
-		Group_playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_avatar_group");
-			(obj.default_source) = () => ("Live_avatar_group $eve_avatar_group\n\tgroup_aria_label \\Team\n\tavatars *\n\t\ta \\Alice\n\t\tb \\Bob\n\t\tc \\Carol\n\t- Аватары без картинок: uri пустой, имена из avatars\n");
-			return obj;
-		}
-		Group_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ("Avatar Group");
-			(obj.body) = () => ([(this.Group_playground())]);
-			return obj;
-		}
-		Avatar_catalog(){
-			const obj = new this.$.$eve_app_page_sb_catalog();
-			(obj.param) = () => ("avatar");
-			(obj.spreads) = () => ({"single": (this.Single_page()), "group": (this.Group_page())});
-			return obj;
-		}
-		title(){
-			return "Avatar";
-		}
-		Head(){
-			return null;
-		}
-		body(){
-			return [(this.Avatar_catalog())];
-		}
-	};
-	($mol_mem(($.$eve_app_page_components_avatar.prototype), "Playground_photo"));
-	($mol_mem(($.$eve_app_page_components_avatar.prototype), "Row"));
-	($mol_mem(($.$eve_app_page_components_avatar.prototype), "Single_page"));
-	($mol_mem(($.$eve_app_page_components_avatar.prototype), "Group_playground"));
-	($mol_mem(($.$eve_app_page_components_avatar.prototype), "Group_page"));
-	($mol_mem(($.$eve_app_page_components_avatar.prototype), "Avatar_catalog"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $eve_app_page_components_avatar extends $.$eve_app_page_components_avatar {
-        }
-        $$.$eve_app_page_components_avatar = $eve_app_page_components_avatar;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_badge) = class $eve_badge extends ($.$eve_surface) {
-		value(){
-			return "";
-		}
-		Text(){
-			const obj = new this.$.$eve_text();
-			(obj.variant) = () => ("text");
-			(obj.colors) = (next) => (null);
-			(obj.text_role) = () => ("badge_text");
-			(obj.content) = () => ((this.value()));
-			return obj;
-		}
-		variant(next){
-			if(next !== undefined) return next;
-			return "solid";
-		}
-		colors(next){
-			if(next !== undefined) return next;
-			return "danger";
-		}
-		size(next){
-			if(next !== undefined) return next;
-			return "xs";
-		}
-		attr(){
-			return {...(super.attr()), "role": "status"};
-		}
-		sub(){
-			return [(this.Text())];
-		}
-	};
-	($mol_mem(($.$eve_badge.prototype), "Text"));
-	($mol_mem(($.$eve_badge.prototype), "variant"));
-	($mol_mem(($.$eve_badge.prototype), "colors"));
-	($mol_mem(($.$eve_badge.prototype), "size"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /** Numeric or textual count; role="status" for a static indicator. */
-        class $eve_badge extends $.$eve_badge {
-            value() {
-                return '';
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_badge.prototype, "value", null);
-        $$.$eve_badge = $eve_badge;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        const { rem } = $mol_style_unit;
-        $mol_style_define($eve_badge, {
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            minWidth: rem(1.125),
-            height: rem(1.125),
-            padding: {
-                left: rem(0.375),
-                right: rem(0.375),
-                top: 0,
-                bottom: 0,
-            },
-            borderRadius: rem(62.4375),
-            boxSizing: 'border-box',
-            Text: {
-                fontSize: rem(0.6875),
-                fontWeight: '600',
-                lineHeight: '1',
-            },
-        });
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_app_page_components_badge) = class $eve_app_page_components_badge extends ($.$eve_app_page_sb_page) {
-		Playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_badge");
-			(obj.default_source) = () => ("Live_badge $eve_badge\n\tvalue \\7\n\tcolors \\danger\n");
-			return obj;
-		}
-		Overview_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => (null);
-			(obj.body) = () => ([(this.Playground())]);
-			return obj;
-		}
-		title(){
-			return "Badge";
-		}
-		Head(){
-			return null;
-		}
-		body(){
-			return [(this.Overview_page())];
-		}
-	};
-	($mol_mem(($.$eve_app_page_components_badge.prototype), "Playground"));
-	($mol_mem(($.$eve_app_page_components_badge.prototype), "Overview_page"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $eve_app_page_components_badge extends $.$eve_app_page_components_badge {
-        }
-        $$.$eve_app_page_components_badge = $eve_app_page_components_badge;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_card) = class $eve_card extends ($.$eve_flex) {
-		title(){
-			return "";
-		}
-		Title(){
-			const obj = new this.$.$mol_paragraph();
-			(obj.title) = () => ((this.title()));
-			return obj;
-		}
-		Head(){
-			const obj = new this.$.$eve_surface();
-			(obj.variant) = () => ("ghost");
-			(obj.sub) = () => ([(this.Title())]);
-			return obj;
-		}
-		content(){
-			return [];
-		}
-		Body(){
-			const obj = new this.$.$eve_flex();
-			(obj.direction) = () => ("column");
-			(obj.sub) = () => ((this.content()));
-			return obj;
-		}
-		direction(next){
-			if(next !== undefined) return next;
-			return "column";
-		}
-		sub(){
-			return [(this.Head()), (this.Body())];
-		}
-	};
-	($mol_mem(($.$eve_card.prototype), "Title"));
-	($mol_mem(($.$eve_card.prototype), "Head"));
-	($mol_mem(($.$eve_card.prototype), "Body"));
-	($mol_mem(($.$eve_card.prototype), "direction"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /**
-         * Eve Card component
-         *
-         * Simple card with title and content
-         * Based on eve_surface for consistent styling
-         *
-         * @example
-         * ```tree
-         * <= My_card $eve_card
-         *     title \My Card Title
-         *     content /
-         *         <= Some_text $mol_paragraph
-         *             title \Card content goes here
-         * ```
-         */
-        class $eve_card extends $.$eve_card {
-        }
-        $$.$eve_card = $eve_card;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        const { rem } = $mol_style_unit;
-        $mol_style_define($eve_card, {
-            border: {
-                radius: rem(0.5),
-            },
-            overflow: 'hidden',
-            Title: {
-                fontWeight: '600',
-                fontSize: rem(1),
-            },
-            Body: {
-                flex: {
-                    grow: 1,
-                },
-            },
-        });
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_app_page_components_card) = class $eve_app_page_components_card extends ($.$eve_app_page_sb_page) {
-		Playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_card");
-			(obj.default_source) = () => ("Live_card $eve_card\n\ttitle \\My Card Title\n\tcontent /\n\t\t<= Content_text $mol_paragraph\n\t\t\ttitle \\This is the card content. You can put any components here.\n\t\t<= Content_button $eve_button\n\t\t\tsub /\n\t\t\t\t<= Button_label $mol_paragraph\n\t\t\t\t\ttitle \\Action Button\n");
-			return obj;
-		}
-		title(){
-			return "Card";
-		}
-		Head(){
-			return null;
-		}
-		body(){
-			return [(this.Playground())];
-		}
-	};
-	($mol_mem(($.$eve_app_page_components_card.prototype), "Playground"));
-
-
-;
-"use strict";
-
-
-;
-	($.$eve_chip) = class $eve_chip extends ($.$eve_flex) {
-		label(){
-			return "";
-		}
-		Label(){
-			const obj = new this.$.$eve_text();
-			(obj.variant) = () => ("text");
-			(obj.colors) = (next) => (null);
-			(obj.text_role) = () => ("chip_label");
-			(obj.content) = () => ((this.label()));
-			return obj;
-		}
-		remove_hint(){
-			return "Remove";
-		}
-		remove_click(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		Remove_icon(){
-			const obj = new this.$.$mol_icon_close();
-			return obj;
-		}
-		Remove(){
-			const obj = new this.$.$eve_button();
-			(obj.variant) = () => ("ghost");
-			(obj.colors) = (next) => ("lowest");
-			(obj.size) = (next) => ("xs");
-			(obj.hint) = () => ((this.remove_hint()));
-			(obj.click) = (next) => ((this.remove_click(next)));
-			(obj.sub) = () => ([(this.Remove_icon())]);
-			return obj;
-		}
-		direction(){
-			return "row";
-		}
-		align_items(){
-			return "center";
-		}
-		justify_content(){
-			return "flex-start";
-		}
-		colors(next){
-			if(next !== undefined) return next;
-			return "low";
-		}
-		variant(next){
-			if(next !== undefined) return next;
-			return "soft";
-		}
-		size(next){
-			if(next !== undefined) return next;
-			return "s";
-		}
-		attr(){
-			return {...(super.attr()), "role": "group"};
-		}
-		sub(){
-			return [(this.Label()), (this.Remove())];
-		}
-	};
-	($mol_mem(($.$eve_chip.prototype), "Label"));
-	($mol_mem(($.$eve_chip.prototype), "remove_click"));
-	($mol_mem(($.$eve_chip.prototype), "Remove_icon"));
-	($mol_mem(($.$eve_chip.prototype), "Remove"));
-	($mol_mem(($.$eve_chip.prototype), "colors"));
-	($mol_mem(($.$eve_chip.prototype), "variant"));
-	($mol_mem(($.$eve_chip.prototype), "size"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /** Removable label; APG button pattern for the remove control: https://www.w3.org/WAI/ARIA/apg/patterns/button/ */
-        class $eve_chip extends $.$eve_chip {
-            label() {
-                return '';
-            }
-            remove_hint() {
-                return 'Remove';
-            }
-            remove_click(event) {
-                void event;
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_chip.prototype, "label", null);
-        __decorate([
-            $mol_mem
-        ], $eve_chip.prototype, "remove_hint", null);
-        $$.$eve_chip = $eve_chip;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        const { rem } = $mol_style_unit;
-        $mol_style_define($eve_chip, {
-            display: 'inline-flex',
-            maxWidth: '100%',
-            padding: {
-                left: rem(0.5),
-                right: rem(0.5),
-                top: rem(0.125),
-                bottom: rem(0.125),
-            },
-            borderRadius: rem(62.4375),
-            gap: rem(0.25),
-            boxSizing: 'border-box',
-            Label: {
-                fontSize: rem(0.8125),
-                lineHeight: '1.25',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-            },
-            Remove: {
-                minHeight: rem(1.25),
-                minWidth: rem(1.25),
-                padding: 0,
-            },
-            Remove_icon: {
-                fontSize: rem(0.75),
-            },
-        });
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_app_page_components_chip) = class $eve_app_page_components_chip extends ($.$eve_app_page_sb_page) {
-		Playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_chip");
-			(obj.default_source) = () => ("Live_chip $eve_chip\n\tlabel \\Filter\n");
-			return obj;
-		}
-		Overview_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => (null);
-			(obj.body) = () => ([(this.Playground())]);
-			return obj;
-		}
-		title(){
-			return "Chip";
-		}
-		Head(){
-			return null;
-		}
-		body(){
-			return [(this.Overview_page())];
-		}
-	};
-	($mol_mem(($.$eve_app_page_components_chip.prototype), "Playground"));
-	($mol_mem(($.$eve_app_page_components_chip.prototype), "Overview_page"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $eve_app_page_components_chip extends $.$eve_app_page_components_chip {
-        }
-        $$.$eve_app_page_components_chip = $eve_app_page_components_chip;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$mol_icon_inbox) = class $mol_icon_inbox extends ($.$mol_icon) {
-		path(){
-			return "M19,15H15A3,3 0 0,1 12,18A3,3 0 0,1 9,15H5V5H19M19,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3Z";
-		}
-	};
-
-
-;
-"use strict";
-
-
-;
-	($.$eve_empty) = class $eve_empty extends ($.$eve_flex) {
-		Icon(){
-			const obj = new this.$.$mol_icon_inbox();
-			return obj;
-		}
-		Icon_wrap(){
-			const obj = new this.$.$eve_surface();
-			(obj.variant) = () => ("ghost");
-			(obj.colors) = () => ("lowest");
-			(obj.sub) = () => ([(this.Icon())]);
-			return obj;
-		}
-		title(){
-			return "";
-		}
-		Title(){
-			const obj = new this.$.$mol_paragraph();
-			(obj.title) = () => ((this.title()));
-			return obj;
-		}
-		description(){
-			return "";
-		}
-		Description(){
-			const obj = new this.$.$mol_paragraph();
-			(obj.title) = () => ((this.description()));
-			return obj;
-		}
-		action(){
-			return [];
-		}
-		Actions(){
-			const obj = new this.$.$eve_flex();
-			(obj.direction) = () => ("row");
-			(obj.gap) = () => ("0.5rem");
-			(obj.sub) = () => ((this.action()));
-			return obj;
-		}
-		direction(){
-			return "column";
-		}
-		align_items(){
-			return "center";
-		}
-		justify_content(){
-			return "center";
-		}
-		gap(){
-			return "1rem";
-		}
-		colors(next){
-			if(next !== undefined) return next;
-			return "low";
-		}
-		variant(next){
-			if(next !== undefined) return next;
-			return "ghost";
-		}
-		attr(){
-			return {...(super.attr()), "role": "region"};
-		}
-		sub(){
-			return [
-				(this.Icon_wrap()), 
-				(this.Title()), 
-				(this.Description()), 
-				(this.Actions())
-			];
-		}
-	};
-	($mol_mem(($.$eve_empty.prototype), "Icon"));
-	($mol_mem(($.$eve_empty.prototype), "Icon_wrap"));
-	($mol_mem(($.$eve_empty.prototype), "Title"));
-	($mol_mem(($.$eve_empty.prototype), "Description"));
-	($mol_mem(($.$eve_empty.prototype), "Actions"));
-	($mol_mem(($.$eve_empty.prototype), "colors"));
-	($mol_mem(($.$eve_empty.prototype), "variant"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /** Empty state region; label the block for SRs: https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/ */
-        class $eve_empty extends $.$eve_empty {
-            title() {
-                return 'Nothing here';
-            }
-            description() {
-                return '';
-            }
-            attr() {
-                return {
-                    ...super.attr(),
-                    'aria-label': this.title(),
-                };
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_empty.prototype, "title", null);
-        __decorate([
-            $mol_mem
-        ], $eve_empty.prototype, "description", null);
-        __decorate([
-            $mol_mem
-        ], $eve_empty.prototype, "attr", null);
-        $$.$eve_empty = $eve_empty;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        const { rem } = $mol_style_unit;
-        $mol_style_define($eve_empty, {
-            padding: rem(2),
-            textAlign: 'center',
-            maxWidth: rem(28),
-            margin: {
-                top: 0,
-                bottom: 0,
-                left: 'auto',
-                right: 'auto',
-            },
-            boxSizing: 'border-box',
-            Icon_wrap: {
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: rem(4),
-                height: rem(4),
-                borderRadius: '50%',
-            },
-            Icon: {
-                fontSize: rem(2),
-                opacity: 0.45,
-            },
-            Title: {
-                fontSize: rem(1.125),
-                fontWeight: '600',
-                margin: 0,
-            },
-            Description: {
-                fontSize: rem(0.875),
-                opacity: 0.8,
-                margin: 0,
-            },
-            Actions: {
-                justifyContent: 'center',
-            },
-        });
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_app_page_components_empty) = class $eve_app_page_components_empty extends ($.$eve_app_page_sb_page) {
-		Playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_empty");
-			(obj.default_source) = () => ("Live_empty $eve_empty\n\ttitle \\No items\n\tdescription /\n\t\t\\Try adjusting filters or add new data.\n\taction /\n\t\t<= Retry $eve_button\n\t\t\tlabel \\Refresh\n\t\t\tcolors \\primary\n\t\t\tvariant \\outline\n");
-			return obj;
-		}
-		Overview_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => (null);
-			(obj.body) = () => ([(this.Playground())]);
-			return obj;
-		}
-		title(){
-			return "Empty";
-		}
-		Head(){
-			return null;
-		}
-		body(){
-			return [(this.Overview_page())];
-		}
-	};
-	($mol_mem(($.$eve_app_page_components_empty.prototype), "Playground"));
-	($mol_mem(($.$eve_app_page_components_empty.prototype), "Overview_page"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $eve_app_page_components_empty extends $.$eve_app_page_components_empty {
-        }
-        $$.$eve_app_page_components_empty = $eve_app_page_components_empty;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_pagination) = class $eve_pagination extends ($.$eve_flex) {
-		direction(next){
-			if(next !== undefined) return next;
-			return "row";
-		}
-		align_items(next){
-			if(next !== undefined) return next;
-			return "center";
-		}
-		gap(next){
-			if(next !== undefined) return next;
-			return "0.25rem";
-		}
-		flex_wrap(){
-			return "wrap";
-		}
-		attr(){
-			return {...(super.attr()), "role": "navigation"};
-		}
-	};
-	($mol_mem(($.$eve_pagination.prototype), "direction"));
-	($mol_mem(($.$eve_pagination.prototype), "align_items"));
-	($mol_mem(($.$eve_pagination.prototype), "gap"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /**
-         * Page navigation; pattern: https://www.w3.org/WAI/ARIA/apg/patterns/pagination/
-         */
-        class $eve_pagination extends $.$eve_pagination {
-            pagination_label() {
-                return 'Pagination';
-            }
-            attr() {
-                return {
-                    ...super.attr(),
-                    'aria-label': this.pagination_label(),
-                };
-            }
-            page(next) {
-                const max = this.page_count();
-                const v = next ?? 1;
-                return Math.min(max, Math.max(1, v));
-            }
-            page_count() {
-                return 1;
-            }
-            prev_label() {
-                return 'Previous';
-            }
-            next_label() {
-                return 'Next';
-            }
-            prev_disabled() {
-                return this.page() <= 1;
-            }
-            next_disabled() {
-                return this.page() >= this.page_count();
-            }
-            prev_click(event) {
-                event?.preventDefault();
-                if (this.prev_disabled())
-                    return;
-                this.page(this.page() - 1);
-            }
-            next_click(event) {
-                event?.preventDefault();
-                if (this.next_disabled())
-                    return;
-                this.page(this.page() + 1);
-            }
-            page_ids() {
-                const n = this.page_count();
-                return Array.from({ length: n }, (_, i) => String(i + 1));
-            }
-            page_click(id, event) {
-                event?.preventDefault();
-                const num = Number(id);
-                if (!Number.isFinite(num))
-                    return;
-                this.page(num);
-            }
-            Page(id) {
-                const self = this;
-                const num = Number(id);
-                const current = self.page();
-                const Btn = class extends self.$.$eve_button {
-                    label() {
-                        return id;
-                    }
-                    variant() {
-                        return num === current ? 'solid' : 'outline';
-                    }
-                    colors() {
-                        return 'low';
-                    }
-                    size() {
-                        return 's';
-                    }
-                    enabled() {
-                        return num !== current;
-                    }
-                    event_activate(event) {
-                        self.page_click(id, event);
-                    }
-                };
-                const b = new Btn();
-                b.$ = this.$;
-                return b;
-            }
-            Prev() {
-                const self = this;
-                const Btn = class extends self.$.$eve_button {
-                    label() {
-                        return self.prev_label();
-                    }
-                    enabled() {
-                        return !self.prev_disabled();
-                    }
-                    variant() {
-                        return 'outline';
-                    }
-                    colors() {
-                        return 'low';
-                    }
-                    size() {
-                        return 's';
-                    }
-                    event_activate(event) {
-                        self.prev_click(event);
-                    }
-                };
-                const b = new Btn();
-                b.$ = this.$;
-                return b;
-            }
-            Next() {
-                const self = this;
-                const Btn = class extends self.$.$eve_button {
-                    label() {
-                        return self.next_label();
-                    }
-                    enabled() {
-                        return !self.next_disabled();
-                    }
-                    variant() {
-                        return 'outline';
-                    }
-                    colors() {
-                        return 'low';
-                    }
-                    size() {
-                        return 's';
-                    }
-                    event_activate(event) {
-                        self.next_click(event);
-                    }
-                };
-                const b = new Btn();
-                b.$ = this.$;
-                return b;
-            }
-            sub() {
-                return [
-                    this.Prev(),
-                    ...this.page_ids().map(id => this.Page(id)),
-                    this.Next(),
-                ];
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_pagination.prototype, "pagination_label", null);
-        __decorate([
-            $mol_mem
-        ], $eve_pagination.prototype, "attr", null);
-        __decorate([
-            $mol_mem
-        ], $eve_pagination.prototype, "page", null);
-        __decorate([
-            $mol_mem
-        ], $eve_pagination.prototype, "page_count", null);
-        __decorate([
-            $mol_mem
-        ], $eve_pagination.prototype, "prev_label", null);
-        __decorate([
-            $mol_mem
-        ], $eve_pagination.prototype, "next_label", null);
-        __decorate([
-            $mol_mem
-        ], $eve_pagination.prototype, "page_ids", null);
-        __decorate([
-            $mol_mem_key
-        ], $eve_pagination.prototype, "page_click", null);
-        __decorate([
-            $mol_mem_key
-        ], $eve_pagination.prototype, "Page", null);
-        __decorate([
-            $mol_mem
-        ], $eve_pagination.prototype, "Prev", null);
-        __decorate([
-            $mol_mem
-        ], $eve_pagination.prototype, "Next", null);
-        __decorate([
-            $mol_mem
-        ], $eve_pagination.prototype, "sub", null);
-        $$.$eve_pagination = $eve_pagination;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        $mol_style_define($eve_pagination, {
-            display: 'inline-flex',
-            alignItems: 'center',
-        });
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_app_page_components_pagination) = class $eve_app_page_components_pagination extends ($.$eve_app_page_sb_page) {
-		Playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_pagination");
-			(obj.default_source) = () => ("Live_pagination $eve_pagination\n\tpage_count 7\n\tpage? 2\n");
-			return obj;
-		}
-		Overview_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => (null);
-			(obj.body) = () => ([(this.Playground())]);
-			return obj;
-		}
-		title(){
-			return "Pagination";
-		}
-		Head(){
-			return null;
-		}
-		body(){
-			return [(this.Overview_page())];
-		}
-	};
-	($mol_mem(($.$eve_app_page_components_pagination.prototype), "Playground"));
-	($mol_mem(($.$eve_app_page_components_pagination.prototype), "Overview_page"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $eve_app_page_components_pagination extends $.$eve_app_page_components_pagination {
-        }
-        $$.$eve_app_page_components_pagination = $eve_app_page_components_pagination;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_slider) = class $eve_slider extends ($.$eve_flex) {
-		label(){
-			return "";
-		}
-		Label(){
-			const obj = new this.$.$eve_text();
-			(obj.variant) = () => ("text");
-			(obj.colors) = (next) => (null);
-			(obj.text_role) = () => ("field_label");
-			(obj.content) = () => ((this.label()));
-			return obj;
-		}
-		event_input(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		Input(){
-			const obj = new this.$.$mol_view();
-			(obj.dom_name) = () => ("input");
-			(obj.attr) = () => ({
-				"type": "range", 
-				"min": (this.min_str()), 
-				"max": (this.max_str()), 
-				"step": (this.step_str()), 
-				"aria_valuetext": (this.value_text())
-			});
-			(obj.field) = () => ({"value": (this.value_str())});
-			(obj.event) = () => ({"input": (next) => (this.event_input(next))});
-			return obj;
-		}
-		direction(){
-			return "column";
-		}
-		gap(){
-			return "0.5rem";
-		}
-		min_str(){
-			return "";
-		}
-		max_str(){
-			return "";
-		}
-		step_str(){
-			return "";
-		}
-		value_str(){
-			return "";
-		}
-		value_text(){
-			return "";
-		}
-		sub(){
-			return [(this.Label()), (this.Input())];
-		}
-	};
-	($mol_mem(($.$eve_slider.prototype), "Label"));
-	($mol_mem(($.$eve_slider.prototype), "event_input"));
-	($mol_mem(($.$eve_slider.prototype), "Input"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /**
-         * Native range input; semantics: https://www.w3.org/WAI/ARIA/apg/patterns/slider/
-         */
-        class $eve_slider extends $.$eve_slider {
-            label() {
-                return '';
-            }
-            value(next) {
-                const min = this.min();
-                const max = this.max();
-                const cur = next ?? min;
-                return Math.min(max, Math.max(min, cur));
-            }
-            min() {
-                return 0;
-            }
-            max() {
-                return 100;
-            }
-            step() {
-                return 1;
-            }
-            min_str() {
-                return String(this.min());
-            }
-            max_str() {
-                return String(this.max());
-            }
-            step_str() {
-                return String(this.step());
-            }
-            value_str() {
-                return String(this.value());
-            }
-            value_text() {
-                return this.value_str();
-            }
-            event_input(next) {
-                const t = next?.target;
-                if (!t)
-                    return;
-                const v = Number(t.value);
-                if (Number.isFinite(v))
-                    this.value(v);
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_slider.prototype, "label", null);
-        __decorate([
-            $mol_mem
-        ], $eve_slider.prototype, "value", null);
-        __decorate([
-            $mol_mem
-        ], $eve_slider.prototype, "min", null);
-        __decorate([
-            $mol_mem
-        ], $eve_slider.prototype, "max", null);
-        __decorate([
-            $mol_mem
-        ], $eve_slider.prototype, "step", null);
-        $$.$eve_slider = $eve_slider;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        const { rem } = $mol_style_unit;
-        $mol_style_define($eve_slider, {
-            alignItems: 'stretch',
-            maxWidth: rem(24),
-            Label: {
-                fontSize: rem(0.875),
-            },
-            Input: {
-                width: '100%',
-                accentColor: 'currentColor',
-            },
-        });
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_app_page_components_slider) = class $eve_app_page_components_slider extends ($.$eve_app_page_sb_page) {
-		Playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_slider");
-			(obj.default_source) = () => ("Live_slider $eve_slider\n\tlabel \\Volume\n\tvalue? 40\n\tmin 0\n\tmax 100\n\tstep 5\n");
-			return obj;
-		}
-		Overview_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => (null);
-			(obj.body) = () => ([(this.Playground())]);
-			return obj;
-		}
-		title(){
-			return "Slider";
-		}
-		Head(){
-			return null;
-		}
-		body(){
-			return [(this.Overview_page())];
-		}
-	};
-	($mol_mem(($.$eve_app_page_components_slider.prototype), "Playground"));
-	($mol_mem(($.$eve_app_page_components_slider.prototype), "Overview_page"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $eve_app_page_components_slider extends $.$eve_app_page_components_slider {
-        }
-        $$.$eve_app_page_components_slider = $eve_app_page_components_slider;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_radio) = class $eve_radio extends ($.$eve_button) {
-		checked(next){
-			if(next !== undefined) return next;
-			return false;
-		}
-		aria_checked(){
-			return "false";
-		}
-		aria_role(){
-			return "radio";
-		}
-		event_click(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		dom_id(){
-			return "";
-		}
-		name(){
-			return "";
-		}
-		value(){
-			return "";
-		}
-		input_checked(next){
-			if(next !== undefined) return next;
-			return false;
-		}
-		Input(){
-			const obj = new this.$.$mol_view();
-			(obj.dom_name) = () => ("input");
-			(obj.attr) = () => ({
-				"type": "radio", 
-				"id": (this.dom_id()), 
-				"name": (this.name()), 
-				"value": (this.value()), 
-				"checked": (this.input_checked()), 
-				"tabindex": "-1"
-			});
-			return obj;
-		}
-		Disc(){
-			const obj = new this.$.$eve_surface();
-			(obj.colors) = (next) => ("primary");
-			return obj;
-		}
-		disabled(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		colors(next){
-			if(next !== undefined) return next;
-			return "primary";
-		}
-		justify_content(next){
-			if(next !== undefined) return next;
-			return "center";
-		}
-		align_items(next){
-			if(next !== undefined) return next;
-			return "center";
-		}
-		size(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		attr(){
-			return {
-				...(super.attr()), 
-				"mol_check_checked": (this.checked()), 
-				"aria-checked": (this.aria_checked()), 
-				"role": (this.aria_role())
-			};
-		}
-		event(){
-			return {...(super.event()), "click": (next) => (this.event_click(next))};
-		}
-		sub(){
-			return [(this.Input()), (this.Disc())];
-		}
-	};
-	($mol_mem(($.$eve_radio.prototype), "checked"));
-	($mol_mem(($.$eve_radio.prototype), "event_click"));
-	($mol_mem(($.$eve_radio.prototype), "input_checked"));
-	($mol_mem(($.$eve_radio.prototype), "Input"));
-	($mol_mem(($.$eve_radio.prototype), "Disc"));
-	($mol_mem(($.$eve_radio.prototype), "disabled"));
-	($mol_mem(($.$eve_radio.prototype), "colors"));
-	($mol_mem(($.$eve_radio.prototype), "justify_content"));
-	($mol_mem(($.$eve_radio.prototype), "align_items"));
-	($mol_mem(($.$eve_radio.prototype), "size"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $eve_radio extends $.$eve_radio {
-            dom_id() {
-                return `${this}:radio`;
-            }
-            checked(next) {
-                return next ?? false;
-            }
-            input_checked() {
-                return this.checked();
-            }
-            disabled(next) {
-                return next ?? false;
-            }
-            variant() {
-                return this.checked() ? 'solid' : 'outline';
-            }
-            event_click(next) {
-                if (this.disabled()) {
-                    next?.preventDefault();
-                    return;
-                }
-                if (next?.defaultPrevented)
-                    return;
-                this.checked(true);
-                if (next)
-                    next.preventDefault();
-            }
-            aria_checked() {
-                return String(this.checked());
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_radio.prototype, "dom_id", null);
-        __decorate([
-            $mol_mem
-        ], $eve_radio.prototype, "checked", null);
-        __decorate([
-            $mol_mem
-        ], $eve_radio.prototype, "input_checked", null);
-        __decorate([
-            $mol_mem
-        ], $eve_radio.prototype, "disabled", null);
-        $$.$eve_radio = $eve_radio;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        const { rem } = $mol_style_unit;
-        $mol_style_define($eve_radio, {
-            // Override button defaults to make it circular
-            minHeight: rem(1),
-            width: rem(1),
-            height: rem(1),
-            padding: 0,
-            margin: 0,
-            flex: {
-                shrink: 0,
-            },
-            border: {
-                radius: '50%', // Circular shape
-            },
-            position: 'relative',
-            Input: {
-                // Hide native input but keep it functional for accessibility
-                position: 'absolute',
-                opacity: 0,
-                width: 0,
-                height: 0,
-                margin: 0,
-                padding: 0,
-                pointerEvents: 'none',
-            },
-            Disc: {
-                // Inner disc indicator (hidden by default)
-                border: {
-                    radius: '50%',
-                },
-                background: {
-                    color: $mol_theme.back,
-                },
-                opacity: 0,
-                transition: 'opacity 0.15s ease, transform 0.2s ease',
-                width: rem(0.375),
-                height: rem(0.375),
-            },
-            // Checked state: show disc with animation
-            '[mol_check_checked]': {
-                true: {
-                    Disc: {
-                        opacity: 1,
-                    },
-                },
-            },
-        });
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_radio_labelled) = class $eve_radio_labelled extends ($.$eve_button) {
-		radio_id(){
-			return "";
-		}
-		name(){
-			return "";
-		}
-		value(){
-			return "";
-		}
-		checked(next){
-			if(next !== undefined) return next;
-			return false;
-		}
-		disabled(next){
-			if(next !== undefined) return next;
-			return false;
-		}
-		Radio(){
-			const obj = new this.$.$eve_radio();
-			(obj.dom_id) = () => ((this.radio_id()));
-			(obj.name) = () => ((this.name()));
-			(obj.value) = () => ((this.value()));
-			(obj.checked) = (next) => ((this.checked(next)));
-			(obj.disabled) = (next) => ((this.disabled(next)));
-			return obj;
-		}
-		label(){
-			return "";
-		}
-		Label(){
-			const obj = new this.$.$eve_text();
-			(obj.variant) = () => ("text");
-			(obj.colors) = (next) => (null);
-			(obj.text_role) = () => ("field_label");
-			(obj.content) = () => ((this.label()));
-			return obj;
-		}
-		variant(next){
-			if(next !== undefined) return next;
-			return "ghost";
-		}
-		size(next){
-			if(next !== undefined) return next;
-			return "m";
-		}
-		justify_content(next){
-			if(next !== undefined) return next;
-			return "flex-start";
-		}
-		attr(){
-			return {...(super.attr()), "for": (this.radio_id())};
-		}
-		sub(){
-			return [(this.Radio()), (this.Label())];
-		}
-	};
-	($mol_mem(($.$eve_radio_labelled.prototype), "checked"));
-	($mol_mem(($.$eve_radio_labelled.prototype), "disabled"));
-	($mol_mem(($.$eve_radio_labelled.prototype), "Radio"));
-	($mol_mem(($.$eve_radio_labelled.prototype), "Label"));
-	($mol_mem(($.$eve_radio_labelled.prototype), "variant"));
-	($mol_mem(($.$eve_radio_labelled.prototype), "size"));
-	($mol_mem(($.$eve_radio_labelled.prototype), "justify_content"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /**
-         * Radio with label - based on eve_button ghost variant
-         * Radio size is fixed at 1rem, button size controls padding/spacing
-         * Uses native <label for="..."> to link with <input id="...">
-         */
-        class $eve_radio_labelled extends $.$eve_radio_labelled {
-            dom_name() {
-                return 'label';
-            }
-            radio_id() {
-                return `${this}:radio`;
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_radio_labelled.prototype, "radio_id", null);
-        $$.$eve_radio_labelled = $eve_radio_labelled;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        const { rem } = $mol_style_unit;
-        $mol_style_define($eve_radio_labelled, {
-            justifyContent: 'flex-start',
-            gap: rem(0.5),
-        });
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_radio_group) = class $eve_radio_group extends ($.$eve_selection_single) {
-		group_name(){
-			return "";
-		}
-		Option(id){
-			const obj = new this.$.$eve_radio_labelled();
-			(obj.name) = () => ((this.group_name()));
-			(obj.value) = () => ((this.option_value(id)));
-			(obj.checked) = () => ((this.option_selected(id)));
-			(obj.label) = () => ((this.option_label(id)));
-			(obj.event_click) = (next) => ((this.option_click(id, next)));
-			return obj;
-		}
-		Options(){
-			return [(this.Option(id))];
-		}
-		Layout(){
-			const obj = new this.$.$eve_flex();
-			(obj.direction) = () => ("column");
-			(obj.sub) = () => ((this.Options()));
-			return obj;
-		}
-		name(){
-			return (this.group_name());
-		}
-		attr(){
-			return {"role": "radiogroup"};
-		}
-		sub(){
-			return [(this.Layout())];
-		}
-	};
-	($mol_mem_key(($.$eve_radio_group.prototype), "Option"));
-	($mol_mem(($.$eve_radio_group.prototype), "Layout"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $eve_radio_group extends $.$eve_radio_group {
-            /** Имя группы: данные, а не зашитая производная (форма задаёт своё имя радиогруппы). */
-            group_name(next) {
-                return next ?? `${this}.${this.value()}`;
-            }
-            Options() {
-                return this.option_ids().map(id => this.Option(id));
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_radio_group.prototype, "group_name", null);
-        __decorate([
-            $mol_mem
-        ], $eve_radio_group.prototype, "Options", null);
-        $$.$eve_radio_group = $eve_radio_group;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_app_page_components_radio) = class $eve_app_page_components_radio extends ($.$eve_app_page_sb_page) {
-		Bare_playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_radio");
-			(obj.default_source) = () => ("Live_radio $eve_radio\n\tcolors \\primary\n\tchecked? true\n\tdisabled? false\n");
-			return obj;
-		}
-		Bare_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ("Bare");
-			(obj.body) = () => ([(this.Bare_playground())]);
-			return obj;
-		}
-		Labelled_playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_radio_labelled");
-			(obj.default_source) = () => ("Live_radio_labelled $eve_radio_labelled\n\t- Radio with label (based on eve_button ghost)\n\tsize? \\m\n\tchecked? true\n\tdisabled? false\n\tlabel \\Select this option\n");
-			return obj;
-		}
-		Labelled_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ("Labelled");
-			(obj.body) = () => ([(this.Labelled_playground())]);
-			return obj;
-		}
-		Group_playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_radio_group");
-			(obj.default_source) = () => ("Live_radio_group $eve_radio_group\n\toptions *\n\t\toption1 \\First Option\n\t\toption2 \\Second Option\n\t\toption3 \\Third Option\n\tvalue? \\option1\n");
-			return obj;
-		}
-		Group_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ("Radio Group");
-			(obj.body) = () => ([(this.Group_playground())]);
-			return obj;
-		}
-		Radio_catalog(){
-			const obj = new this.$.$eve_app_page_sb_catalog();
-			(obj.param) = () => ("radio");
-			(obj.spreads) = () => ({
-				"bare": (this.Bare_page()), 
-				"labelled": (this.Labelled_page()), 
-				"group": (this.Group_page())
-			});
-			return obj;
-		}
-		title(){
-			return "Radio";
-		}
-		Head(){
-			return null;
-		}
-		body(){
-			return [(this.Radio_catalog())];
-		}
-	};
-	($mol_mem(($.$eve_app_page_components_radio.prototype), "Bare_playground"));
-	($mol_mem(($.$eve_app_page_components_radio.prototype), "Bare_page"));
-	($mol_mem(($.$eve_app_page_components_radio.prototype), "Labelled_playground"));
-	($mol_mem(($.$eve_app_page_components_radio.prototype), "Labelled_page"));
-	($mol_mem(($.$eve_app_page_components_radio.prototype), "Group_playground"));
-	($mol_mem(($.$eve_app_page_components_radio.prototype), "Group_page"));
-	($mol_mem(($.$eve_app_page_components_radio.prototype), "Radio_catalog"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        class $eve_app_page_components_radio extends $.$eve_app_page_components_radio {
-        }
-        $$.$eve_app_page_components_radio = $eve_app_page_components_radio;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_field) = class $eve_field extends ($.$eve_surface) {
-		label_for(){
-			return null;
-		}
-		label(next){
-			if(next !== undefined) return next;
-			return "";
-		}
-		Label(){
-			const obj = new this.$.$eve_field_label();
-			(obj.attr) = () => ({...(this.$.$eve_field_label.prototype.attr.call(obj)), "for": (this.label_for())});
-			(obj.sub) = () => ([(this.label())]);
-			return obj;
-		}
-		describedby(){
-			return null;
-		}
-		aria_invalid(){
-			return null;
-		}
-		required_attr(){
-			return null;
-		}
-		disabled_attr(){
-			return null;
-		}
-		Contract(){
-			const obj = new this.$.$eve_field_contract();
-			(obj.Sub) = () => ((this.control()));
-			(obj.attr) = () => ({
-				...(this.$.$eve_field_contract.prototype.attr.call(obj)), 
-				"aria-describedby": (this.describedby()), 
-				"aria-invalid": (this.aria_invalid()), 
-				"aria-required": (this.required_attr()), 
-				"aria-disabled": (this.disabled_attr())
-			});
-			return obj;
-		}
-		content(){
-			return [(this.Contract())];
-		}
-		Body(){
-			const obj = new this.$.$eve_field_body();
-			(obj.sub) = () => ((this.content()));
-			return obj;
-		}
-		descr(next){
-			if(next !== undefined) return next;
-			return "";
-		}
-		Descr(){
-			const obj = new this.$.$eve_field_descr();
-			(obj.sub) = () => ([(this.descr())]);
-			return obj;
-		}
-		error_shown(){
-			return "";
-		}
-		Error(){
-			const obj = new this.$.$eve_field_error();
-			(obj.sub) = () => ([(this.error_shown())]);
-			return obj;
-		}
-		dom_name(){
-			return "div";
-		}
-		error(next){
-			if(next !== undefined) return next;
-			return "";
-		}
-		error_visible(next){
-			if(next !== undefined) return next;
-			return false;
-		}
-		required(next){
-			if(next !== undefined) return next;
-			return false;
-		}
-		disabled(next){
-			if(next !== undefined) return next;
-			return false;
-		}
-		control(){
-			return null;
-		}
-		sub(){
-			return [
-				(this.Label()), 
-				(this.Body()), 
-				(this.Descr()), 
-				(this.Error())
-			];
-		}
-	};
-	($mol_mem(($.$eve_field.prototype), "label"));
-	($mol_mem(($.$eve_field.prototype), "Label"));
-	($mol_mem(($.$eve_field.prototype), "Contract"));
-	($mol_mem(($.$eve_field.prototype), "Body"));
-	($mol_mem(($.$eve_field.prototype), "descr"));
-	($mol_mem(($.$eve_field.prototype), "Descr"));
-	($mol_mem(($.$eve_field.prototype), "Error"));
-	($mol_mem(($.$eve_field.prototype), "error"));
-	($mol_mem(($.$eve_field.prototype), "error_visible"));
-	($mol_mem(($.$eve_field.prototype), "required"));
-	($mol_mem(($.$eve_field.prototype), "disabled"));
-	($.$eve_field_label) = class $eve_field_label extends ($.$mol_view) {
-		dom_name(){
-			return "label";
-		}
-	};
-	($.$eve_field_body) = class $eve_field_body extends ($.$eve_surface) {};
-	($.$eve_field_descr) = class $eve_field_descr extends ($.$mol_view) {};
-	($.$eve_field_error) = class $eve_field_error extends ($.$mol_view) {};
-	($.$eve_field_contract) = class $eve_field_contract extends ($.$mol_ghost) {};
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /**
-         * Field contract (Ariakit Form/Field, Reka Field): label ↔ control link,
-         * `aria-describedby` for description + error, `aria-invalid` only for a
-         * visible error, `required?` and `disabled?` as plain channels.
-         *
-         * Contract attributes reach the control node through the `$eve_field_contract`
-         * ghost (a `$mol_ghost` mixin over `control()`), so widgets consume the
-         * contract by just binding their control: `control <= Edit $mol_string`.
-         */
-        class $eve_field extends $.$eve_field {
-            /** Empty control placeholder so the contract works without a widget. */
-            control() {
-                return new this.$.$mol_view();
-            }
-            /** Error text shown (and announced) only when the error is visible. */
-            error_shown() {
-                const error = this.error();
-                return this.error_visible() && error ? error : '';
-            }
-            /** `for` of the label points to the real DOM id of the control. */
-            label_for() {
-                const control = this.control();
-                return control?.dom_id() ?? null;
-            }
-            /** Ids of visible description and error nodes. */
-            describedby() {
-                const ids = [];
-                if (this.descr())
-                    ids.push(this.Descr().dom_id());
-                if (this.error_shown())
-                    ids.push(this.Error().dom_id());
-                return ids.length ? ids.join(' ') : null;
-            }
-            aria_invalid() {
-                return this.error_shown() ? 'true' : null;
-            }
-            required_attr() {
-                return this.required() ? 'true' : null;
-            }
-            disabled_attr() {
-                return this.disabled() ? 'true' : null;
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_field.prototype, "control", null);
-        $$.$eve_field = $eve_field;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_input) = class $eve_input extends ($.$eve_field) {
-		Edit(){
-			const obj = new this.$.$mol_string();
-			(obj.value) = (next) => ((this.value(next)));
-			(obj.hint) = () => ((this.hint()));
-			(obj.type) = () => ((this.type()));
-			(obj.keyboard) = () => ((this.keyboard()));
-			(obj.length_max) = () => ((this.length_max()));
-			(obj.field) = () => ({
-				...(this.$.$mol_string.prototype.field.call(obj)), 
-				"disabled": (this.disabled()), 
-				"readOnly": (this.readonly())
-			});
-			return obj;
-		}
-		clear_enabled(){
-			return false;
-		}
-		value(next){
-			if(next !== undefined) return next;
-			return "";
-		}
-		hint(next){
-			if(next !== undefined) return next;
-			return "";
-		}
-		clearable(next){
-			if(next !== undefined) return next;
-			return false;
-		}
-		readonly(next){
-			if(next !== undefined) return next;
-			return false;
-		}
-		length_max(next){
-			if(next !== undefined) return next;
-			return +Infinity;
-		}
-		type(next){
-			if(next !== undefined) return next;
-			return "text";
-		}
-		keyboard(next){
-			if(next !== undefined) return next;
-			return "text";
-		}
-		clear(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		control(){
-			return (this.Edit());
-		}
-		Clear(){
-			const obj = new this.$.$eve_button();
-			(obj.size) = () => ("xs");
-			(obj.variant) = () => ("ghost");
-			(obj.colors) = () => (null);
-			(obj.label) = () => ("×");
-			(obj.hint) = () => ((this.$.$mol_locale.text("$eve_input_Clear_hint")));
-			(obj.enabled) = () => ((this.clear_enabled()));
-			(obj.click) = (next) => ((this.clear(next)));
-			return obj;
-		}
-	};
-	($mol_mem(($.$eve_input.prototype), "Edit"));
-	($mol_mem(($.$eve_input.prototype), "value"));
-	($mol_mem(($.$eve_input.prototype), "hint"));
-	($mol_mem(($.$eve_input.prototype), "clearable"));
-	($mol_mem(($.$eve_input.prototype), "readonly"));
-	($mol_mem(($.$eve_input.prototype), "length_max"));
-	($mol_mem(($.$eve_input.prototype), "type"));
-	($mol_mem(($.$eve_input.prototype), "keyboard"));
-	($mol_mem(($.$eve_input.prototype), "clear"));
-	($mol_mem(($.$eve_input.prototype), "Clear"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /**
-         * Text input: thin stock `$mol_string` control wrapped into the `$eve_field`
-         * contract (label/descr/error) and `$eve_surface` material. Ant Design Input
-         * parity: value round trip via `value?`, allowClear (`clearable?` + `clear?event`),
-         * maxlength (`length_max?`), placeholder (`hint?`), `disabled?` and `readonly?`.
-         */
-        class $eve_input extends $.$eve_input {
-            /** Clear affordance only for non-empty, editable, clearable inputs. */
-            clear_enabled() {
-                return this.clearable() && !this.disabled() && !this.readonly() && this.value() !== '';
-            }
-            content() {
-                return [
-                    ...super.content(),
-                    ...(this.clear_enabled() ? [this.Clear()] : []),
-                ];
-            }
-            /** `clear?event` is an event channel: preventDefault keeps the value. */
-            clear(next) {
-                if (!next)
-                    return null;
-                if (next.defaultPrevented)
-                    return next;
-                this.value('');
-                next.preventDefault();
-                return next;
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_input.prototype, "content", null);
-        $$.$eve_input = $eve_input;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_input_textarea) = class $eve_input_textarea extends ($.$eve_input) {
-		Edit(){
-			const obj = new this.$.$mol_textarea_edit();
-			(obj.value) = (next) => ((this.value(next)));
-			(obj.hint) = () => ((this.hint()));
-			(obj.keyboard) = () => ((this.keyboard()));
-			(obj.length_max) = () => ((this.length_max()));
-			(obj.attr) = () => ({...(this.$.$mol_textarea_edit.prototype.attr.call(obj)), "type": null});
-			(obj.field) = () => ({
-				...(this.$.$mol_textarea_edit.prototype.field.call(obj)), 
-				"disabled": (this.disabled()), 
-				"readOnly": (this.readonly())
-			});
-			return obj;
-		}
-	};
-	($mol_mem(($.$eve_input_textarea.prototype), "Edit"));
-
-
-;
-"use strict";
-
-
-;
-	($.$eve_app_page_components_input) = class $eve_app_page_components_input extends ($.$eve_app_page_sb_page) {
-		Basic_playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_input");
-			(obj.default_source) = () => ("Live_input $eve_input\n\t- Text input: stock $mol_string control inside the field contract\n\tlabel \\E-mail\n\thint \\name@domain.com\n\tvalue? \\me@example.com\n\tclearable? true\n");
-			return obj;
-		}
-		Basic_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ("Basic");
-			(obj.body) = () => ([(this.Basic_playground())]);
-			return obj;
-		}
-		States_playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_input_states");
-			(obj.default_source) = () => ("Live_input_states $eve_input\n\t- Validation contract: describe, visible error, required, limits\n\tlabel \\Password\n\tdescr \\At least 8 characters\n\terror? \\Too short\n\terror_visible? true\n\trequired? true\n\tlength_max? +32\n\ttype \\password\n\tclearable? true\n");
-			return obj;
-		}
-		States_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ("States");
-			(obj.body) = () => ([(this.States_playground())]);
-			return obj;
-		}
-		Disabled_playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_input_disabled");
-			(obj.default_source) = () => ("Live_input_disabled $eve_input\n\t- Disabled and readonly in two forms\n\tlabel \\Nickname\n\tvalue? \\eve_user\n\tdisabled? false\n\treadonly? false\n");
-			return obj;
-		}
-		Disabled_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ("Disabled and ReadOnly");
-			(obj.body) = () => ([(this.Disabled_playground())]);
-			return obj;
-		}
-		Textarea_playground(){
-			const obj = new this.$.$eve_app_page_sb_playground();
-			(obj.component_name) = () => ("Live_input_textarea");
-			(obj.default_source) = () => ("Live_input_textarea $eve_input_textarea\n\t- Multiline variant on stock $mol_textarea_edit\n\tlabel \\Comment\n\thint \\Say something\n\tvalue? \\\n\tdescr \\Three rows tall\n");
-			return obj;
-		}
-		Textarea_page(){
-			const obj = new this.$.$eve_app_page_sb_page();
-			(obj.title) = () => ("Textarea");
-			(obj.body) = () => ([(this.Textarea_playground())]);
-			return obj;
-		}
-		Input_catalog(){
-			const obj = new this.$.$eve_app_page_sb_catalog();
-			(obj.param) = () => ("input");
-			(obj.spreads) = () => ({
-				"basic": (this.Basic_page()), 
-				"states": (this.States_page()), 
-				"disabled": (this.Disabled_page()), 
-				"textarea": (this.Textarea_page())
-			});
-			return obj;
-		}
-		title(){
-			return "Input";
-		}
-		Head(){
-			return null;
-		}
-		body(){
-			return [(this.Input_catalog())];
-		}
-	};
-	($mol_mem(($.$eve_app_page_components_input.prototype), "Basic_playground"));
-	($mol_mem(($.$eve_app_page_components_input.prototype), "Basic_page"));
-	($mol_mem(($.$eve_app_page_components_input.prototype), "States_playground"));
-	($mol_mem(($.$eve_app_page_components_input.prototype), "States_page"));
-	($mol_mem(($.$eve_app_page_components_input.prototype), "Disabled_playground"));
-	($mol_mem(($.$eve_app_page_components_input.prototype), "Disabled_page"));
-	($mol_mem(($.$eve_app_page_components_input.prototype), "Textarea_playground"));
-	($mol_mem(($.$eve_app_page_components_input.prototype), "Textarea_page"));
-	($mol_mem(($.$eve_app_page_components_input.prototype), "Input_catalog"));
 
 
 ;
@@ -22509,6 +19821,776 @@ var $;
 })($ || ($ = {}));
 
 ;
+	($.$eve_radio) = class $eve_radio extends ($.$eve_button) {
+		checked(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		aria_checked(){
+			return "false";
+		}
+		aria_role(){
+			return "radio";
+		}
+		event_click(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		dom_id(){
+			return "";
+		}
+		name(){
+			return "";
+		}
+		value(){
+			return "";
+		}
+		input_checked(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		Input(){
+			const obj = new this.$.$mol_view();
+			(obj.dom_name) = () => ("input");
+			(obj.attr) = () => ({
+				"type": "radio", 
+				"id": (this.dom_id()), 
+				"name": (this.name()), 
+				"value": (this.value()), 
+				"checked": (this.input_checked()), 
+				"tabindex": "-1"
+			});
+			return obj;
+		}
+		Disc(){
+			const obj = new this.$.$eve_surface();
+			(obj.colors) = (next) => ("primary");
+			return obj;
+		}
+		disabled(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		colors(next){
+			if(next !== undefined) return next;
+			return "primary";
+		}
+		justify_content(next){
+			if(next !== undefined) return next;
+			return "center";
+		}
+		align_items(next){
+			if(next !== undefined) return next;
+			return "center";
+		}
+		size(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		attr(){
+			return {
+				...(super.attr()), 
+				"mol_check_checked": (this.checked()), 
+				"aria-checked": (this.aria_checked()), 
+				"role": (this.aria_role())
+			};
+		}
+		event(){
+			return {...(super.event()), "click": (next) => (this.event_click(next))};
+		}
+		sub(){
+			return [(this.Input()), (this.Disc())];
+		}
+	};
+	($mol_mem(($.$eve_radio.prototype), "checked"));
+	($mol_mem(($.$eve_radio.prototype), "event_click"));
+	($mol_mem(($.$eve_radio.prototype), "input_checked"));
+	($mol_mem(($.$eve_radio.prototype), "Input"));
+	($mol_mem(($.$eve_radio.prototype), "Disc"));
+	($mol_mem(($.$eve_radio.prototype), "disabled"));
+	($mol_mem(($.$eve_radio.prototype), "colors"));
+	($mol_mem(($.$eve_radio.prototype), "justify_content"));
+	($mol_mem(($.$eve_radio.prototype), "align_items"));
+	($mol_mem(($.$eve_radio.prototype), "size"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_radio extends $.$eve_radio {
+            dom_id() {
+                return `${this}:radio`;
+            }
+            checked(next) {
+                return next ?? false;
+            }
+            input_checked() {
+                return this.checked();
+            }
+            disabled(next) {
+                return next ?? false;
+            }
+            variant() {
+                return this.checked() ? 'solid' : 'outline';
+            }
+            event_click(next) {
+                if (this.disabled()) {
+                    next?.preventDefault();
+                    return;
+                }
+                if (next?.defaultPrevented)
+                    return;
+                this.checked(true);
+                if (next)
+                    next.preventDefault();
+            }
+            aria_checked() {
+                return String(this.checked());
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_radio.prototype, "dom_id", null);
+        __decorate([
+            $mol_mem
+        ], $eve_radio.prototype, "checked", null);
+        __decorate([
+            $mol_mem
+        ], $eve_radio.prototype, "input_checked", null);
+        __decorate([
+            $mol_mem
+        ], $eve_radio.prototype, "disabled", null);
+        $$.$eve_radio = $eve_radio;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        const { rem } = $mol_style_unit;
+        $mol_style_define($eve_radio, {
+            // Override button defaults to make it circular
+            minHeight: rem(1),
+            width: rem(1),
+            height: rem(1),
+            padding: 0,
+            margin: 0,
+            flex: {
+                shrink: 0,
+            },
+            border: {
+                radius: '50%', // Circular shape
+            },
+            position: 'relative',
+            Input: {
+                // Hide native input but keep it functional for accessibility
+                position: 'absolute',
+                opacity: 0,
+                width: 0,
+                height: 0,
+                margin: 0,
+                padding: 0,
+                pointerEvents: 'none',
+            },
+            Disc: {
+                // Inner disc indicator (hidden by default)
+                border: {
+                    radius: '50%',
+                },
+                background: {
+                    color: $mol_theme.back,
+                },
+                opacity: 0,
+                transition: 'opacity 0.15s ease, transform 0.2s ease',
+                width: rem(0.375),
+                height: rem(0.375),
+            },
+            // Checked state: show disc with animation
+            '[mol_check_checked]': {
+                true: {
+                    Disc: {
+                        opacity: 1,
+                    },
+                },
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_radio_labelled) = class $eve_radio_labelled extends ($.$eve_button) {
+		radio_id(){
+			return "";
+		}
+		name(){
+			return "";
+		}
+		value(){
+			return "";
+		}
+		checked(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		disabled(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		Radio(){
+			const obj = new this.$.$eve_radio();
+			(obj.dom_id) = () => ((this.radio_id()));
+			(obj.name) = () => ((this.name()));
+			(obj.value) = () => ((this.value()));
+			(obj.checked) = (next) => ((this.checked(next)));
+			(obj.disabled) = (next) => ((this.disabled(next)));
+			return obj;
+		}
+		label(){
+			return "";
+		}
+		Label(){
+			const obj = new this.$.$eve_text();
+			(obj.variant) = () => ("text");
+			(obj.colors) = (next) => (null);
+			(obj.text_role) = () => ("field_label");
+			(obj.content) = () => ((this.label()));
+			return obj;
+		}
+		variant(next){
+			if(next !== undefined) return next;
+			return "ghost";
+		}
+		size(next){
+			if(next !== undefined) return next;
+			return "m";
+		}
+		justify_content(next){
+			if(next !== undefined) return next;
+			return "flex-start";
+		}
+		attr(){
+			return {...(super.attr()), "for": (this.radio_id())};
+		}
+		sub(){
+			return [(this.Radio()), (this.Label())];
+		}
+	};
+	($mol_mem(($.$eve_radio_labelled.prototype), "checked"));
+	($mol_mem(($.$eve_radio_labelled.prototype), "disabled"));
+	($mol_mem(($.$eve_radio_labelled.prototype), "Radio"));
+	($mol_mem(($.$eve_radio_labelled.prototype), "Label"));
+	($mol_mem(($.$eve_radio_labelled.prototype), "variant"));
+	($mol_mem(($.$eve_radio_labelled.prototype), "size"));
+	($mol_mem(($.$eve_radio_labelled.prototype), "justify_content"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Radio with label - based on eve_button ghost variant
+         * Radio size is fixed at 1rem, button size controls padding/spacing
+         * Uses native <label for="..."> to link with <input id="...">
+         */
+        class $eve_radio_labelled extends $.$eve_radio_labelled {
+            dom_name() {
+                return 'label';
+            }
+            radio_id() {
+                return `${this}:radio`;
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_radio_labelled.prototype, "radio_id", null);
+        $$.$eve_radio_labelled = $eve_radio_labelled;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        const { rem } = $mol_style_unit;
+        $mol_style_define($eve_radio_labelled, {
+            justifyContent: 'flex-start',
+            gap: rem(0.5),
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_radio_group) = class $eve_radio_group extends ($.$eve_selection_single) {
+		group_name(){
+			return "";
+		}
+		Option(id){
+			const obj = new this.$.$eve_radio_labelled();
+			(obj.name) = () => ((this.group_name()));
+			(obj.value) = () => ((this.option_value(id)));
+			(obj.checked) = () => ((this.option_selected(id)));
+			(obj.label) = () => ((this.option_label(id)));
+			(obj.event_click) = (next) => ((this.option_click(id, next)));
+			return obj;
+		}
+		Options(){
+			return [(this.Option(id))];
+		}
+		Layout(){
+			const obj = new this.$.$eve_flex();
+			(obj.direction) = () => ("column");
+			(obj.sub) = () => ((this.Options()));
+			return obj;
+		}
+		name(){
+			return (this.group_name());
+		}
+		attr(){
+			return {...(super.attr()), "role": "radiogroup"};
+		}
+		event(){
+			return {...(super.event()), "keydown": null};
+		}
+		sub(){
+			return [(this.Layout())];
+		}
+	};
+	($mol_mem_key(($.$eve_radio_group.prototype), "Option"));
+	($mol_mem(($.$eve_radio_group.prototype), "Layout"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_radio_group extends $.$eve_radio_group {
+            /** Имя группы: данные, а не зашитая производная (форма задаёт своё имя радиогруппы). */
+            group_name(next) {
+                return next ?? `${this}.${this.value()}`;
+            }
+            Options() {
+                return this.option_ids().map(id => this.Option(id));
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_radio_group.prototype, "group_name", null);
+        __decorate([
+            $mol_mem
+        ], $eve_radio_group.prototype, "Options", null);
+        $$.$eve_radio_group = $eve_radio_group;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_components_radio) = class $eve_app_page_components_radio extends ($.$eve_app_page_sb_page) {
+		Bare_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_radio");
+			(obj.default_source) = () => ("Live_radio $eve_radio\n\tcolors \\primary\n\tchecked? true\n\tdisabled? false\n");
+			return obj;
+		}
+		Bare_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Bare");
+			(obj.body) = () => ([(this.Bare_playground())]);
+			return obj;
+		}
+		Labelled_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_radio_labelled");
+			(obj.default_source) = () => ("Live_radio_labelled $eve_radio_labelled\n\t- Radio with label (based on eve_button ghost)\n\tsize? \\m\n\tchecked? true\n\tdisabled? false\n\tlabel \\Select this option\n");
+			return obj;
+		}
+		Labelled_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Labelled");
+			(obj.body) = () => ([(this.Labelled_playground())]);
+			return obj;
+		}
+		Group_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_radio_group");
+			(obj.default_source) = () => ("Live_radio_group $eve_radio_group\n\toptions *\n\t\toption1 \\First Option\n\t\toption2 \\Second Option\n\t\toption3 \\Third Option\n\tvalue? \\option1\n");
+			return obj;
+		}
+		Group_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Radio Group");
+			(obj.body) = () => ([(this.Group_playground())]);
+			return obj;
+		}
+		Radio_catalog(){
+			const obj = new this.$.$eve_app_page_sb_catalog();
+			(obj.param) = () => ("radio");
+			(obj.spreads) = () => ({
+				"bare": (this.Bare_page()), 
+				"labelled": (this.Labelled_page()), 
+				"group": (this.Group_page())
+			});
+			return obj;
+		}
+		title(){
+			return "Radio";
+		}
+		Head(){
+			return null;
+		}
+		body(){
+			return [(this.Radio_catalog())];
+		}
+	};
+	($mol_mem(($.$eve_app_page_components_radio.prototype), "Bare_playground"));
+	($mol_mem(($.$eve_app_page_components_radio.prototype), "Bare_page"));
+	($mol_mem(($.$eve_app_page_components_radio.prototype), "Labelled_playground"));
+	($mol_mem(($.$eve_app_page_components_radio.prototype), "Labelled_page"));
+	($mol_mem(($.$eve_app_page_components_radio.prototype), "Group_playground"));
+	($mol_mem(($.$eve_app_page_components_radio.prototype), "Group_page"));
+	($mol_mem(($.$eve_app_page_components_radio.prototype), "Radio_catalog"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_app_page_components_radio extends $.$eve_app_page_components_radio {
+        }
+        $$.$eve_app_page_components_radio = $eve_app_page_components_radio;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_field) = class $eve_field extends ($.$eve_surface) {
+		label_for(){
+			return null;
+		}
+		label(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		Label(){
+			const obj = new this.$.$eve_field_label();
+			(obj.attr) = () => ({...(this.$.$eve_field_label.prototype.attr.call(obj)), "for": (this.label_for())});
+			(obj.sub) = () => ([(this.label())]);
+			return obj;
+		}
+		describedby(){
+			return null;
+		}
+		aria_invalid(){
+			return null;
+		}
+		required_attr(){
+			return null;
+		}
+		disabled_attr(){
+			return null;
+		}
+		Contract(){
+			const obj = new this.$.$eve_field_contract();
+			(obj.Sub) = () => ((this.control()));
+			(obj.attr) = () => ({
+				...(this.$.$eve_field_contract.prototype.attr.call(obj)), 
+				"aria-describedby": (this.describedby()), 
+				"aria-invalid": (this.aria_invalid()), 
+				"aria-required": (this.required_attr()), 
+				"aria-disabled": (this.disabled_attr())
+			});
+			return obj;
+		}
+		content(){
+			return [(this.Contract())];
+		}
+		Body(){
+			const obj = new this.$.$eve_field_body();
+			(obj.sub) = () => ((this.content()));
+			return obj;
+		}
+		descr(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		Descr(){
+			const obj = new this.$.$eve_field_descr();
+			(obj.sub) = () => ([(this.descr())]);
+			return obj;
+		}
+		error_shown(){
+			return "";
+		}
+		Error(){
+			const obj = new this.$.$eve_field_error();
+			(obj.sub) = () => ([(this.error_shown())]);
+			return obj;
+		}
+		dom_name(){
+			return "div";
+		}
+		error(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		error_visible(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		required(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		disabled(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		control(){
+			return null;
+		}
+		sub(){
+			return [
+				(this.Label()), 
+				(this.Body()), 
+				(this.Descr()), 
+				(this.Error())
+			];
+		}
+	};
+	($mol_mem(($.$eve_field.prototype), "label"));
+	($mol_mem(($.$eve_field.prototype), "Label"));
+	($mol_mem(($.$eve_field.prototype), "Contract"));
+	($mol_mem(($.$eve_field.prototype), "Body"));
+	($mol_mem(($.$eve_field.prototype), "descr"));
+	($mol_mem(($.$eve_field.prototype), "Descr"));
+	($mol_mem(($.$eve_field.prototype), "Error"));
+	($mol_mem(($.$eve_field.prototype), "error"));
+	($mol_mem(($.$eve_field.prototype), "error_visible"));
+	($mol_mem(($.$eve_field.prototype), "required"));
+	($mol_mem(($.$eve_field.prototype), "disabled"));
+	($.$eve_field_label) = class $eve_field_label extends ($.$mol_view) {
+		dom_name(){
+			return "label";
+		}
+	};
+	($.$eve_field_body) = class $eve_field_body extends ($.$eve_surface) {};
+	($.$eve_field_descr) = class $eve_field_descr extends ($.$mol_view) {};
+	($.$eve_field_error) = class $eve_field_error extends ($.$mol_view) {};
+	($.$eve_field_contract) = class $eve_field_contract extends ($.$mol_ghost) {};
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Field contract (Ariakit Form/Field, Reka Field): label ↔ control link,
+         * `aria-describedby` for description + error, `aria-invalid` only for a
+         * visible error, `required?` and `disabled?` as plain channels.
+         *
+         * Contract attributes reach the control node through the `$eve_field_contract`
+         * ghost (a `$mol_ghost` mixin over `control()`), so widgets consume the
+         * contract by just binding their control: `control <= Edit $mol_string`.
+         */
+        class $eve_field extends $.$eve_field {
+            /** Empty control placeholder so the contract works without a widget. */
+            control() {
+                return new this.$.$mol_view();
+            }
+            /** Error text shown (and announced) only when the error is visible. */
+            error_shown() {
+                const error = this.error();
+                return this.error_visible() && error ? error : '';
+            }
+            /** `for` of the label points to the real DOM id of the control. */
+            label_for() {
+                const control = this.control();
+                return control?.dom_id() ?? null;
+            }
+            /** Ids of visible description and error nodes. */
+            describedby() {
+                const ids = [];
+                if (this.descr())
+                    ids.push(this.Descr().dom_id());
+                if (this.error_shown())
+                    ids.push(this.Error().dom_id());
+                return ids.length ? ids.join(' ') : null;
+            }
+            aria_invalid() {
+                return this.error_shown() ? 'true' : null;
+            }
+            required_attr() {
+                return this.required() ? 'true' : null;
+            }
+            disabled_attr() {
+                return this.disabled() ? 'true' : null;
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_field.prototype, "control", null);
+        $$.$eve_field = $eve_field;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_input) = class $eve_input extends ($.$eve_field) {
+		Edit(){
+			const obj = new this.$.$mol_string();
+			(obj.value) = (next) => ((this.value(next)));
+			(obj.hint) = () => ((this.hint()));
+			(obj.type) = () => ((this.type()));
+			(obj.keyboard) = () => ((this.keyboard()));
+			(obj.length_max) = () => ((this.length_max()));
+			(obj.field) = () => ({
+				...(this.$.$mol_string.prototype.field.call(obj)), 
+				"disabled": (this.disabled()), 
+				"readOnly": (this.readonly())
+			});
+			return obj;
+		}
+		clear_enabled(){
+			return false;
+		}
+		value(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		hint(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		clearable(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		readonly(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		length_max(next){
+			if(next !== undefined) return next;
+			return +Infinity;
+		}
+		type(next){
+			if(next !== undefined) return next;
+			return "text";
+		}
+		keyboard(next){
+			if(next !== undefined) return next;
+			return "text";
+		}
+		clear(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		control(){
+			return (this.Edit());
+		}
+		Clear(){
+			const obj = new this.$.$eve_button();
+			(obj.size) = () => ("xs");
+			(obj.variant) = () => ("ghost");
+			(obj.colors) = () => (null);
+			(obj.label) = () => ("×");
+			(obj.hint) = () => ((this.$.$mol_locale.text("$eve_input_Clear_hint")));
+			(obj.enabled) = () => ((this.clear_enabled()));
+			(obj.click) = (next) => ((this.clear(next)));
+			return obj;
+		}
+	};
+	($mol_mem(($.$eve_input.prototype), "Edit"));
+	($mol_mem(($.$eve_input.prototype), "value"));
+	($mol_mem(($.$eve_input.prototype), "hint"));
+	($mol_mem(($.$eve_input.prototype), "clearable"));
+	($mol_mem(($.$eve_input.prototype), "readonly"));
+	($mol_mem(($.$eve_input.prototype), "length_max"));
+	($mol_mem(($.$eve_input.prototype), "type"));
+	($mol_mem(($.$eve_input.prototype), "keyboard"));
+	($mol_mem(($.$eve_input.prototype), "clear"));
+	($mol_mem(($.$eve_input.prototype), "Clear"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Text input: thin stock `$mol_string` control wrapped into the `$eve_field`
+         * contract (label/descr/error) and `$eve_surface` material. Ant Design Input
+         * parity: value round trip via `value?`, allowClear (`clearable?` + `clear?event`),
+         * maxlength (`length_max?`), placeholder (`hint?`), `disabled?` and `readonly?`.
+         */
+        class $eve_input extends $.$eve_input {
+            /** Clear affordance only for non-empty, editable, clearable inputs. */
+            clear_enabled() {
+                return this.clearable() && !this.disabled() && !this.readonly() && this.value() !== '';
+            }
+            content() {
+                return [
+                    ...super.content(),
+                    ...(this.clear_enabled() ? [this.Clear()] : []),
+                ];
+            }
+            /** `clear?event` is an event channel: preventDefault keeps the value. */
+            clear(next) {
+                if (!next)
+                    return null;
+                if (next.defaultPrevented)
+                    return next;
+                this.value('');
+                next.preventDefault();
+                return next;
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_input.prototype, "content", null);
+        $$.$eve_input = $eve_input;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
 	($.$eve_input_logical_switch) = class $eve_input_logical_switch extends ($.$eve_button) {
 		switch_colors(){
 			return "primary";
@@ -22974,8 +21056,7 @@ var $;
 				...(super.attr()), 
 				"eve_selected": (this.selected()), 
 				"aria-checked": (this.aria_checked()), 
-				"role": "tab", 
-				"aria-selected": (this.aria_checked())
+				"role": "radio"
 			};
 		}
 	};
@@ -23065,6 +21146,7 @@ var $;
 			(obj.label_text_role) = () => ((this.option_label_text_role()));
 			(obj.selected) = () => ((this.option_selected(id)));
 			(obj.label) = () => ((this.option_label(id)));
+			(obj.tab_index) = () => ((this.option_tab_index(id)));
 			(obj.event_click) = (next) => ((this.option_click(id, next)));
 			return obj;
 		}
@@ -23086,6 +21168,14 @@ var $;
 			if(next !== undefined) return next;
 			return "m";
 		}
+		orientation(next){
+			if(next !== undefined) return next;
+			return "horizontal";
+		}
+		focus_select(next){
+			if(next !== undefined) return next;
+			return true;
+		}
 		plate_width(next){
 			if(next !== undefined) return next;
 			return "";
@@ -23098,6 +21188,9 @@ var $;
 			if(next !== undefined) return next;
 			return "";
 		}
+		attr(){
+			return {...(super.attr()), "role": "radiogroup"};
+		}
 		sub(){
 			return [(this.Options_container())];
 		}
@@ -23106,6 +21199,8 @@ var $;
 	($mol_mem_key(($.$eve_segmented.prototype), "Segment"));
 	($mol_mem(($.$eve_segmented.prototype), "Options_container"));
 	($mol_mem(($.$eve_segmented.prototype), "size"));
+	($mol_mem(($.$eve_segmented.prototype), "orientation"));
+	($mol_mem(($.$eve_segmented.prototype), "focus_select"));
 	($mol_mem(($.$eve_segmented.prototype), "plate_width"));
 	($mol_mem(($.$eve_segmented.prototype), "plate_inset_start"));
 	($mol_mem(($.$eve_segmented.prototype), "plate_border_radius"));
@@ -23168,6 +21263,15 @@ var $;
             plate_inset_start() {
                 return `calc(${this.option_ids().indexOf(this.value())} * ${this.plate_width()})`;
             }
+            /** DOM id сегмента — для фокус-поиска и `aria-activedescendant`. */
+            option_dom_id(id) {
+                return this.Segment(id).dom_id();
+            }
+            /** Фокус переносится на реальный узел сегмента. */
+            focus_option(id) {
+                ;
+                this.Segment(id).dom_node().focus();
+            }
         }
         __decorate([
             $mol_mem
@@ -23187,6 +21291,9 @@ var $;
         __decorate([
             $mol_mem
         ], $eve_segmented.prototype, "plate_inset_start", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_segmented.prototype, "option_dom_id", null);
         $$.$eve_segmented = $eve_segmented;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
@@ -23285,6 +21392,2175 @@ var $;
 })($ || ($ = {}));
 
 ;
+	($.$eve_input_textarea) = class $eve_input_textarea extends ($.$eve_input) {
+		Edit(){
+			const obj = new this.$.$mol_textarea_edit();
+			(obj.value) = (next) => ((this.value(next)));
+			(obj.hint) = () => ((this.hint()));
+			(obj.keyboard) = () => ((this.keyboard()));
+			(obj.length_max) = () => ((this.length_max()));
+			(obj.attr) = () => ({...(this.$.$mol_textarea_edit.prototype.attr.call(obj)), "type": null});
+			(obj.field) = () => ({
+				...(this.$.$mol_textarea_edit.prototype.field.call(obj)), 
+				"disabled": (this.disabled()), 
+				"readOnly": (this.readonly())
+			});
+			return obj;
+		}
+	};
+	($mol_mem(($.$eve_input_textarea.prototype), "Edit"));
+
+
+;
+"use strict";
+
+
+;
+	($.$eve_app_page_components_input) = class $eve_app_page_components_input extends ($.$eve_app_page_sb_page) {
+		Basic_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_input");
+			(obj.default_source) = () => ("Live_input $eve_input\n\t- Text input: stock $mol_string control inside the field contract\n\tlabel \\E-mail\n\thint \\name@domain.com\n\tvalue? \\me@example.com\n\tclearable? true\n");
+			return obj;
+		}
+		Basic_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Basic");
+			(obj.body) = () => ([(this.Basic_playground())]);
+			return obj;
+		}
+		States_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_input_states");
+			(obj.default_source) = () => ("Live_input_states $eve_input\n\t- Validation contract: describe, visible error, required, limits\n\tlabel \\Password\n\tdescr \\At least 8 characters\n\terror? \\Too short\n\terror_visible? true\n\trequired? true\n\tlength_max? +32\n\ttype \\password\n\tclearable? true\n");
+			return obj;
+		}
+		States_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("States");
+			(obj.body) = () => ([(this.States_playground())]);
+			return obj;
+		}
+		Disabled_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_input_disabled");
+			(obj.default_source) = () => ("Live_input_disabled $eve_input\n\t- Disabled and readonly in two forms\n\tlabel \\Nickname\n\tvalue? \\eve_user\n\tdisabled? false\n\treadonly? false\n");
+			return obj;
+		}
+		Disabled_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Disabled and ReadOnly");
+			(obj.body) = () => ([(this.Disabled_playground())]);
+			return obj;
+		}
+		Textarea_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_input_textarea");
+			(obj.default_source) = () => ("Live_input_textarea $eve_input_textarea\n\t- Multiline variant on stock $mol_textarea_edit\n\tlabel \\Comment\n\thint \\Say something\n\tvalue? \\\n\tdescr \\Three rows tall\n");
+			return obj;
+		}
+		Textarea_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Textarea");
+			(obj.body) = () => ([(this.Textarea_playground())]);
+			return obj;
+		}
+		Input_catalog(){
+			const obj = new this.$.$eve_app_page_sb_catalog();
+			(obj.param) = () => ("input");
+			(obj.spreads) = () => ({
+				"basic": (this.Basic_page()), 
+				"states": (this.States_page()), 
+				"disabled": (this.Disabled_page()), 
+				"textarea": (this.Textarea_page())
+			});
+			return obj;
+		}
+		title(){
+			return "Input";
+		}
+		Head(){
+			return null;
+		}
+		body(){
+			return [(this.Input_catalog())];
+		}
+	};
+	($mol_mem(($.$eve_app_page_components_input.prototype), "Basic_playground"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "Basic_page"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "States_playground"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "States_page"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "Disabled_playground"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "Disabled_page"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "Textarea_playground"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "Textarea_page"));
+	($mol_mem(($.$eve_app_page_components_input.prototype), "Input_catalog"));
+
+
+;
+"use strict";
+
+
+;
+	($.$eve_slider) = class $eve_slider extends ($.$eve_flex) {
+		label(){
+			return "";
+		}
+		Label(){
+			const obj = new this.$.$eve_text();
+			(obj.variant) = () => ("text");
+			(obj.colors) = (next) => (null);
+			(obj.text_role) = () => ("field_label");
+			(obj.content) = () => ((this.label()));
+			return obj;
+		}
+		event_input(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		Input(){
+			const obj = new this.$.$mol_view();
+			(obj.dom_name) = () => ("input");
+			(obj.attr) = () => ({
+				"type": "range", 
+				"min": (this.min_str()), 
+				"max": (this.max_str()), 
+				"step": (this.step_str()), 
+				"aria_valuetext": (this.value_text())
+			});
+			(obj.field) = () => ({"value": (this.value_str())});
+			(obj.event) = () => ({"input": (next) => (this.event_input(next))});
+			return obj;
+		}
+		direction(){
+			return "column";
+		}
+		gap(){
+			return "0.5rem";
+		}
+		min_str(){
+			return "";
+		}
+		max_str(){
+			return "";
+		}
+		step_str(){
+			return "";
+		}
+		value_str(){
+			return "";
+		}
+		value_text(){
+			return "";
+		}
+		sub(){
+			return [(this.Label()), (this.Input())];
+		}
+	};
+	($mol_mem(($.$eve_slider.prototype), "Label"));
+	($mol_mem(($.$eve_slider.prototype), "event_input"));
+	($mol_mem(($.$eve_slider.prototype), "Input"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Native range input; semantics: https://www.w3.org/WAI/ARIA/apg/patterns/slider/
+         */
+        class $eve_slider extends $.$eve_slider {
+            label() {
+                return '';
+            }
+            value(next) {
+                const min = this.min();
+                const max = this.max();
+                const cur = next ?? min;
+                return Math.min(max, Math.max(min, cur));
+            }
+            min() {
+                return 0;
+            }
+            max() {
+                return 100;
+            }
+            step() {
+                return 1;
+            }
+            min_str() {
+                return String(this.min());
+            }
+            max_str() {
+                return String(this.max());
+            }
+            step_str() {
+                return String(this.step());
+            }
+            value_str() {
+                return String(this.value());
+            }
+            value_text() {
+                return this.value_str();
+            }
+            event_input(next) {
+                const t = next?.target;
+                if (!t)
+                    return;
+                const v = Number(t.value);
+                if (Number.isFinite(v))
+                    this.value(v);
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_slider.prototype, "label", null);
+        __decorate([
+            $mol_mem
+        ], $eve_slider.prototype, "value", null);
+        __decorate([
+            $mol_mem
+        ], $eve_slider.prototype, "min", null);
+        __decorate([
+            $mol_mem
+        ], $eve_slider.prototype, "max", null);
+        __decorate([
+            $mol_mem
+        ], $eve_slider.prototype, "step", null);
+        $$.$eve_slider = $eve_slider;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        const { rem } = $mol_style_unit;
+        $mol_style_define($eve_slider, {
+            alignItems: 'stretch',
+            maxWidth: rem(24),
+            Label: {
+                fontSize: rem(0.875),
+            },
+            Input: {
+                width: '100%',
+                accentColor: 'currentColor',
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_components_slider) = class $eve_app_page_components_slider extends ($.$eve_app_page_sb_page) {
+		Playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_slider");
+			(obj.default_source) = () => ("Live_slider $eve_slider\n\tlabel \\Volume\n\tvalue? 40\n\tmin 0\n\tmax 100\n\tstep 5\n");
+			return obj;
+		}
+		Overview_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => (null);
+			(obj.body) = () => ([(this.Playground())]);
+			return obj;
+		}
+		title(){
+			return "Slider";
+		}
+		Head(){
+			return null;
+		}
+		body(){
+			return [(this.Overview_page())];
+		}
+	};
+	($mol_mem(($.$eve_app_page_components_slider.prototype), "Playground"));
+	($mol_mem(($.$eve_app_page_components_slider.prototype), "Overview_page"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_app_page_components_slider extends $.$eve_app_page_components_slider {
+        }
+        $$.$eve_app_page_components_slider = $eve_app_page_components_slider;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_card) = class $eve_card extends ($.$eve_flex) {
+		title(){
+			return "";
+		}
+		Title(){
+			const obj = new this.$.$mol_paragraph();
+			(obj.title) = () => ((this.title()));
+			return obj;
+		}
+		Head(){
+			const obj = new this.$.$eve_surface();
+			(obj.variant) = () => ("ghost");
+			(obj.sub) = () => ([(this.Title())]);
+			return obj;
+		}
+		content(){
+			return [];
+		}
+		Body(){
+			const obj = new this.$.$eve_flex();
+			(obj.direction) = () => ("column");
+			(obj.sub) = () => ((this.content()));
+			return obj;
+		}
+		direction(next){
+			if(next !== undefined) return next;
+			return "column";
+		}
+		sub(){
+			return [(this.Head()), (this.Body())];
+		}
+	};
+	($mol_mem(($.$eve_card.prototype), "Title"));
+	($mol_mem(($.$eve_card.prototype), "Head"));
+	($mol_mem(($.$eve_card.prototype), "Body"));
+	($mol_mem(($.$eve_card.prototype), "direction"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Eve Card component
+         *
+         * Simple card with title and content
+         * Based on eve_surface for consistent styling
+         *
+         * @example
+         * ```tree
+         * <= My_card $eve_card
+         *     title \My Card Title
+         *     content /
+         *         <= Some_text $mol_paragraph
+         *             title \Card content goes here
+         * ```
+         */
+        class $eve_card extends $.$eve_card {
+        }
+        $$.$eve_card = $eve_card;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        const { rem } = $mol_style_unit;
+        $mol_style_define($eve_card, {
+            border: {
+                radius: rem(0.5),
+            },
+            overflow: 'hidden',
+            Title: {
+                fontWeight: '600',
+                fontSize: rem(1),
+            },
+            Body: {
+                flex: {
+                    grow: 1,
+                },
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_components_card) = class $eve_app_page_components_card extends ($.$eve_app_page_sb_page) {
+		Playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_card");
+			(obj.default_source) = () => ("Live_card $eve_card\n\ttitle \\My Card Title\n\tcontent /\n\t\t<= Content_text $mol_paragraph\n\t\t\ttitle \\This is the card content. You can put any components here.\n\t\t<= Content_button $eve_button\n\t\t\tsub /\n\t\t\t\t<= Button_label $mol_paragraph\n\t\t\t\t\ttitle \\Action Button\n");
+			return obj;
+		}
+		title(){
+			return "Card";
+		}
+		Head(){
+			return null;
+		}
+		body(){
+			return [(this.Playground())];
+		}
+	};
+	($mol_mem(($.$eve_app_page_components_card.prototype), "Playground"));
+
+
+;
+"use strict";
+
+
+;
+	($.$eve_avatar) = class $eve_avatar extends ($.$eve_surface) {
+		variant(next){
+			if(next !== undefined) return next;
+			return "solid";
+		}
+		colors(next){
+			if(next !== undefined) return next;
+			return "medium";
+		}
+		size(next){
+			if(next !== undefined) return next;
+			return "m";
+		}
+		name(){
+			return "";
+		}
+		uri(){
+			return "";
+		}
+	};
+	($mol_mem(($.$eve_avatar.prototype), "variant"));
+	($mol_mem(($.$eve_avatar.prototype), "colors"));
+	($mol_mem(($.$eve_avatar.prototype), "size"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    var $$;
+    (function ($$) {
+        /**
+         * Image with required textual name, or initials fallback.
+         * Images: https://www.w3.org/WAI/tutorials/images/decision/
+         */
+        class $eve_avatar extends $.$eve_avatar {
+            uri() {
+                return '';
+            }
+            name() {
+                return '';
+            }
+            initials() {
+                const n = this.name().trim();
+                if (!n)
+                    return '?';
+                const parts = n.split(/\s+/u);
+                const a = parts[0]?.[0] ?? '';
+                const b = parts[1]?.[0] ?? '';
+                return (a + b).toUpperCase();
+            }
+            sub() {
+                const $ = this.$;
+                if (this.uri()) {
+                    const self = this;
+                    const Img = class extends $.$mol_image {
+                        uri() {
+                            return self.uri();
+                        }
+                        title() {
+                            return self.name();
+                        }
+                    };
+                    const img = new Img();
+                    img.$ = $;
+                    return [img];
+                }
+                const self = this;
+                const Fallback = class extends $.$mol_paragraph {
+                    title() {
+                        return self.initials();
+                    }
+                };
+                const fb = new Fallback();
+                fb.$ = $;
+                return [fb];
+            }
+            attr() {
+                const base = super.attr();
+                if (this.uri())
+                    return base;
+                const label = this.name() || this.initials();
+                return {
+                    ...base,
+                    role: 'img',
+                    ...(label ? { 'aria-label': label } : {}),
+                };
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_avatar.prototype, "uri", null);
+        __decorate([
+            $mol_mem
+        ], $eve_avatar.prototype, "name", null);
+        __decorate([
+            $mol_mem
+        ], $eve_avatar.prototype, "initials", null);
+        __decorate([
+            $mol_mem
+        ], $eve_avatar.prototype, "sub", null);
+        __decorate([
+            $mol_mem
+        ], $eve_avatar.prototype, "attr", null);
+        $$.$eve_avatar = $eve_avatar;
+    })($$ = $_1.$$ || ($_1.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        const { rem } = $mol_style_unit;
+        /* $mol_image is the <img>; fill the circular frame (SVGs often lack intrinsic size for flex). */
+        $mol_style_attach('eve/avatar/avatar.view.css', `[eve_avatar] > [mol_image] {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+`);
+        $mol_style_define($eve_avatar, {
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: rem(2.5),
+            height: rem(2.5),
+            borderRadius: '50%',
+            overflow: 'hidden',
+            flex: {
+                shrink: 0,
+            },
+            boxSizing: 'border-box',
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_avatar_group) = class $eve_avatar_group extends ($.$eve_flex) {
+		group_aria_label(){
+			return "";
+		}
+		Avatar(id){
+			const obj = new this.$.$eve_avatar();
+			(obj.name) = () => ((this.avatar_name(id)));
+			(obj.uri) = () => ((this.avatar_uri(id)));
+			return obj;
+		}
+		Avatars(){
+			return [(this.Avatar(id))];
+		}
+		direction(next){
+			if(next !== undefined) return next;
+			return "row";
+		}
+		align_items(next){
+			if(next !== undefined) return next;
+			return "center";
+		}
+		wrap(next){
+			if(next !== undefined) return next;
+			return "nowrap";
+		}
+		gap(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		avatars(){
+			return {};
+		}
+		avatar_ids(){
+			return [];
+		}
+		avatar_name(id){
+			return "";
+		}
+		avatar_uri(id){
+			return "";
+		}
+		attr(){
+			return {"role": "group", "aria-label": (this.group_aria_label())};
+		}
+		sub(){
+			return (this.Avatars());
+		}
+	};
+	($mol_mem_key(($.$eve_avatar_group.prototype), "Avatar"));
+	($mol_mem(($.$eve_avatar_group.prototype), "direction"));
+	($mol_mem(($.$eve_avatar_group.prototype), "align_items"));
+	($mol_mem(($.$eve_avatar_group.prototype), "wrap"));
+	($mol_mem(($.$eve_avatar_group.prototype), "gap"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Stacked avatars; APG group pattern: https://www.w3.org/WAI/ARIA/apg/patterns/group/
+         */
+        class $eve_avatar_group extends $.$eve_avatar_group {
+            group_aria_label() {
+                return 'People';
+            }
+            avatars() {
+                return {};
+            }
+            Avatars() {
+                return this.avatar_ids().map(id => this.Avatar(id));
+            }
+            avatar_ids() {
+                return Object.keys(this.avatars());
+            }
+            avatar_name(id) {
+                return this.avatars()[id] || id;
+            }
+            avatar_uri(id) {
+                return '';
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_avatar_group.prototype, "group_aria_label", null);
+        __decorate([
+            $mol_mem
+        ], $eve_avatar_group.prototype, "avatars", null);
+        __decorate([
+            $mol_mem
+        ], $eve_avatar_group.prototype, "Avatars", null);
+        __decorate([
+            $mol_mem
+        ], $eve_avatar_group.prototype, "avatar_ids", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_avatar_group.prototype, "avatar_name", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_avatar_group.prototype, "avatar_uri", null);
+        $$.$eve_avatar_group = $eve_avatar_group;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        const { rem } = $mol_style_unit;
+        /* Ring via border: box-shadow on the same node as overflow:hidden can paint incorrectly with overlapping avatars. */
+        $mol_style_attach('eve/avatar/group/group.view.css', `[eve_avatar_group] > [eve_avatar]:not(:first-child) {
+	margin-inline-start: ${rem(-0.5)};
+}
+[eve_avatar_group] > [eve_avatar] {
+	position: relative;
+	border: ${rem(0.125)} solid var(--mol_theme_back);
+}
+`);
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_components_avatar) = class $eve_app_page_components_avatar extends ($.$eve_app_page_sb_page) {
+		Playground_photo(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_avatar_photo");
+			(obj.default_source) = () => ("Live_avatar_photo $eve_avatar\n\tname \\W3C\n\turi \\https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg\n");
+			return obj;
+		}
+		Row(){
+			const obj = new this.$.$eve_flex();
+			(obj.direction) = () => ("row");
+			(obj.gap) = () => ("1rem");
+			(obj.align_items) = () => ("center");
+			(obj.sub) = () => ([(this.Playground_photo())]);
+			return obj;
+		}
+		Single_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Single");
+			(obj.body) = () => ([(this.Row())]);
+			return obj;
+		}
+		Group_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_avatar_group");
+			(obj.default_source) = () => ("Live_avatar_group $eve_avatar_group\n\tgroup_aria_label \\Team\n\tavatars *\n\t\ta \\Alice\n\t\tb \\Bob\n\t\tc \\Carol\n\t- Аватары без картинок: uri пустой, имена из avatars\n");
+			return obj;
+		}
+		Group_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Avatar Group");
+			(obj.body) = () => ([(this.Group_playground())]);
+			return obj;
+		}
+		Avatar_catalog(){
+			const obj = new this.$.$eve_app_page_sb_catalog();
+			(obj.param) = () => ("avatar");
+			(obj.spreads) = () => ({"single": (this.Single_page()), "group": (this.Group_page())});
+			return obj;
+		}
+		title(){
+			return "Avatar";
+		}
+		Head(){
+			return null;
+		}
+		body(){
+			return [(this.Avatar_catalog())];
+		}
+	};
+	($mol_mem(($.$eve_app_page_components_avatar.prototype), "Playground_photo"));
+	($mol_mem(($.$eve_app_page_components_avatar.prototype), "Row"));
+	($mol_mem(($.$eve_app_page_components_avatar.prototype), "Single_page"));
+	($mol_mem(($.$eve_app_page_components_avatar.prototype), "Group_playground"));
+	($mol_mem(($.$eve_app_page_components_avatar.prototype), "Group_page"));
+	($mol_mem(($.$eve_app_page_components_avatar.prototype), "Avatar_catalog"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_app_page_components_avatar extends $.$eve_app_page_components_avatar {
+        }
+        $$.$eve_app_page_components_avatar = $eve_app_page_components_avatar;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_badge) = class $eve_badge extends ($.$eve_surface) {
+		value(){
+			return "";
+		}
+		Text(){
+			const obj = new this.$.$eve_text();
+			(obj.variant) = () => ("text");
+			(obj.colors) = (next) => (null);
+			(obj.text_role) = () => ("badge_text");
+			(obj.content) = () => ((this.value()));
+			return obj;
+		}
+		variant(next){
+			if(next !== undefined) return next;
+			return "solid";
+		}
+		colors(next){
+			if(next !== undefined) return next;
+			return "danger";
+		}
+		size(next){
+			if(next !== undefined) return next;
+			return "xs";
+		}
+		attr(){
+			return {...(super.attr()), "role": "status"};
+		}
+		sub(){
+			return [(this.Text())];
+		}
+	};
+	($mol_mem(($.$eve_badge.prototype), "Text"));
+	($mol_mem(($.$eve_badge.prototype), "variant"));
+	($mol_mem(($.$eve_badge.prototype), "colors"));
+	($mol_mem(($.$eve_badge.prototype), "size"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /** Numeric or textual count; role="status" for a static indicator. */
+        class $eve_badge extends $.$eve_badge {
+            value() {
+                return '';
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_badge.prototype, "value", null);
+        $$.$eve_badge = $eve_badge;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        const { rem } = $mol_style_unit;
+        $mol_style_define($eve_badge, {
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: rem(1.125),
+            height: rem(1.125),
+            padding: {
+                left: rem(0.375),
+                right: rem(0.375),
+                top: 0,
+                bottom: 0,
+            },
+            borderRadius: rem(62.4375),
+            boxSizing: 'border-box',
+            Text: {
+                fontSize: rem(0.6875),
+                fontWeight: '600',
+                lineHeight: '1',
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_components_badge) = class $eve_app_page_components_badge extends ($.$eve_app_page_sb_page) {
+		Playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_badge");
+			(obj.default_source) = () => ("Live_badge $eve_badge\n\tvalue \\7\n\tcolors \\danger\n");
+			return obj;
+		}
+		Overview_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => (null);
+			(obj.body) = () => ([(this.Playground())]);
+			return obj;
+		}
+		title(){
+			return "Badge";
+		}
+		Head(){
+			return null;
+		}
+		body(){
+			return [(this.Overview_page())];
+		}
+	};
+	($mol_mem(($.$eve_app_page_components_badge.prototype), "Playground"));
+	($mol_mem(($.$eve_app_page_components_badge.prototype), "Overview_page"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_app_page_components_badge extends $.$eve_app_page_components_badge {
+        }
+        $$.$eve_app_page_components_badge = $eve_app_page_components_badge;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_chip) = class $eve_chip extends ($.$eve_flex) {
+		label(){
+			return "";
+		}
+		Label(){
+			const obj = new this.$.$eve_text();
+			(obj.variant) = () => ("text");
+			(obj.colors) = (next) => (null);
+			(obj.text_role) = () => ("chip_label");
+			(obj.content) = () => ((this.label()));
+			return obj;
+		}
+		remove_hint(){
+			return "Remove";
+		}
+		remove_click(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		Remove_icon(){
+			const obj = new this.$.$mol_icon_close();
+			return obj;
+		}
+		Remove(){
+			const obj = new this.$.$eve_button();
+			(obj.variant) = () => ("ghost");
+			(obj.colors) = (next) => ("lowest");
+			(obj.size) = (next) => ("xs");
+			(obj.hint) = () => ((this.remove_hint()));
+			(obj.click) = (next) => ((this.remove_click(next)));
+			(obj.sub) = () => ([(this.Remove_icon())]);
+			return obj;
+		}
+		direction(){
+			return "row";
+		}
+		align_items(){
+			return "center";
+		}
+		justify_content(){
+			return "flex-start";
+		}
+		colors(next){
+			if(next !== undefined) return next;
+			return "low";
+		}
+		variant(next){
+			if(next !== undefined) return next;
+			return "soft";
+		}
+		size(next){
+			if(next !== undefined) return next;
+			return "s";
+		}
+		attr(){
+			return {...(super.attr()), "role": "group"};
+		}
+		sub(){
+			return [(this.Label()), (this.Remove())];
+		}
+	};
+	($mol_mem(($.$eve_chip.prototype), "Label"));
+	($mol_mem(($.$eve_chip.prototype), "remove_click"));
+	($mol_mem(($.$eve_chip.prototype), "Remove_icon"));
+	($mol_mem(($.$eve_chip.prototype), "Remove"));
+	($mol_mem(($.$eve_chip.prototype), "colors"));
+	($mol_mem(($.$eve_chip.prototype), "variant"));
+	($mol_mem(($.$eve_chip.prototype), "size"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /** Removable label; APG button pattern for the remove control: https://www.w3.org/WAI/ARIA/apg/patterns/button/ */
+        class $eve_chip extends $.$eve_chip {
+            label() {
+                return '';
+            }
+            remove_hint() {
+                return 'Remove';
+            }
+            remove_click(event) {
+                void event;
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_chip.prototype, "label", null);
+        __decorate([
+            $mol_mem
+        ], $eve_chip.prototype, "remove_hint", null);
+        $$.$eve_chip = $eve_chip;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        const { rem } = $mol_style_unit;
+        $mol_style_define($eve_chip, {
+            display: 'inline-flex',
+            maxWidth: '100%',
+            padding: {
+                left: rem(0.5),
+                right: rem(0.5),
+                top: rem(0.125),
+                bottom: rem(0.125),
+            },
+            borderRadius: rem(62.4375),
+            gap: rem(0.25),
+            boxSizing: 'border-box',
+            Label: {
+                fontSize: rem(0.8125),
+                lineHeight: '1.25',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+            },
+            Remove: {
+                minHeight: rem(1.25),
+                minWidth: rem(1.25),
+                padding: 0,
+            },
+            Remove_icon: {
+                fontSize: rem(0.75),
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_components_chip) = class $eve_app_page_components_chip extends ($.$eve_app_page_sb_page) {
+		Playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_chip");
+			(obj.default_source) = () => ("Live_chip $eve_chip\n\tlabel \\Filter\n");
+			return obj;
+		}
+		Overview_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => (null);
+			(obj.body) = () => ([(this.Playground())]);
+			return obj;
+		}
+		title(){
+			return "Chip";
+		}
+		Head(){
+			return null;
+		}
+		body(){
+			return [(this.Overview_page())];
+		}
+	};
+	($mol_mem(($.$eve_app_page_components_chip.prototype), "Playground"));
+	($mol_mem(($.$eve_app_page_components_chip.prototype), "Overview_page"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_app_page_components_chip extends $.$eve_app_page_components_chip {
+        }
+        $$.$eve_app_page_components_chip = $eve_app_page_components_chip;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$mol_icon_inbox) = class $mol_icon_inbox extends ($.$mol_icon) {
+		path(){
+			return "M19,15H15A3,3 0 0,1 12,18A3,3 0 0,1 9,15H5V5H19M19,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$eve_empty) = class $eve_empty extends ($.$eve_flex) {
+		Icon(){
+			const obj = new this.$.$mol_icon_inbox();
+			return obj;
+		}
+		Icon_wrap(){
+			const obj = new this.$.$eve_surface();
+			(obj.variant) = () => ("ghost");
+			(obj.colors) = () => ("lowest");
+			(obj.sub) = () => ([(this.Icon())]);
+			return obj;
+		}
+		title(){
+			return "";
+		}
+		Title(){
+			const obj = new this.$.$mol_paragraph();
+			(obj.title) = () => ((this.title()));
+			return obj;
+		}
+		description(){
+			return "";
+		}
+		Description(){
+			const obj = new this.$.$mol_paragraph();
+			(obj.title) = () => ((this.description()));
+			return obj;
+		}
+		action(){
+			return [];
+		}
+		Actions(){
+			const obj = new this.$.$eve_flex();
+			(obj.direction) = () => ("row");
+			(obj.gap) = () => ("0.5rem");
+			(obj.sub) = () => ((this.action()));
+			return obj;
+		}
+		direction(){
+			return "column";
+		}
+		align_items(){
+			return "center";
+		}
+		justify_content(){
+			return "center";
+		}
+		gap(){
+			return "1rem";
+		}
+		colors(next){
+			if(next !== undefined) return next;
+			return "low";
+		}
+		variant(next){
+			if(next !== undefined) return next;
+			return "ghost";
+		}
+		attr(){
+			return {...(super.attr()), "role": "region"};
+		}
+		sub(){
+			return [
+				(this.Icon_wrap()), 
+				(this.Title()), 
+				(this.Description()), 
+				(this.Actions())
+			];
+		}
+	};
+	($mol_mem(($.$eve_empty.prototype), "Icon"));
+	($mol_mem(($.$eve_empty.prototype), "Icon_wrap"));
+	($mol_mem(($.$eve_empty.prototype), "Title"));
+	($mol_mem(($.$eve_empty.prototype), "Description"));
+	($mol_mem(($.$eve_empty.prototype), "Actions"));
+	($mol_mem(($.$eve_empty.prototype), "colors"));
+	($mol_mem(($.$eve_empty.prototype), "variant"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /** Empty state region; label the block for SRs: https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/ */
+        class $eve_empty extends $.$eve_empty {
+            title() {
+                return 'Nothing here';
+            }
+            description() {
+                return '';
+            }
+            attr() {
+                return {
+                    ...super.attr(),
+                    'aria-label': this.title(),
+                };
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_empty.prototype, "title", null);
+        __decorate([
+            $mol_mem
+        ], $eve_empty.prototype, "description", null);
+        __decorate([
+            $mol_mem
+        ], $eve_empty.prototype, "attr", null);
+        $$.$eve_empty = $eve_empty;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        const { rem } = $mol_style_unit;
+        $mol_style_define($eve_empty, {
+            padding: rem(2),
+            textAlign: 'center',
+            maxWidth: rem(28),
+            margin: {
+                top: 0,
+                bottom: 0,
+                left: 'auto',
+                right: 'auto',
+            },
+            boxSizing: 'border-box',
+            Icon_wrap: {
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: rem(4),
+                height: rem(4),
+                borderRadius: '50%',
+            },
+            Icon: {
+                fontSize: rem(2),
+                opacity: 0.45,
+            },
+            Title: {
+                fontSize: rem(1.125),
+                fontWeight: '600',
+                margin: 0,
+            },
+            Description: {
+                fontSize: rem(0.875),
+                opacity: 0.8,
+                margin: 0,
+            },
+            Actions: {
+                justifyContent: 'center',
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_components_empty) = class $eve_app_page_components_empty extends ($.$eve_app_page_sb_page) {
+		Playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_empty");
+			(obj.default_source) = () => ("Live_empty $eve_empty\n\ttitle \\No items\n\tdescription /\n\t\t\\Try adjusting filters or add new data.\n\taction /\n\t\t<= Retry $eve_button\n\t\t\tlabel \\Refresh\n\t\t\tcolors \\primary\n\t\t\tvariant \\outline\n");
+			return obj;
+		}
+		Overview_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => (null);
+			(obj.body) = () => ([(this.Playground())]);
+			return obj;
+		}
+		title(){
+			return "Empty";
+		}
+		Head(){
+			return null;
+		}
+		body(){
+			return [(this.Overview_page())];
+		}
+	};
+	($mol_mem(($.$eve_app_page_components_empty.prototype), "Playground"));
+	($mol_mem(($.$eve_app_page_components_empty.prototype), "Overview_page"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_app_page_components_empty extends $.$eve_app_page_components_empty {
+        }
+        $$.$eve_app_page_components_empty = $eve_app_page_components_empty;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_components_menu) = class $eve_app_page_components_menu extends ($.$eve_app_page_sb_page) {
+		Bare_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_menu_link");
+			(obj.default_source) = () => ("Live_menu_link $eve_menu_link\n\t- Пункт меню: роль и размер берутся из осей поверхностей\n\tcolors \\medium\n\tsize \\m\n\ttitle \\Bare item\n\targ *\n\t\tcomponent \\link\n");
+			return obj;
+		}
+		Bare_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Bare");
+			(obj.body) = () => ([(this.Bare_playground())]);
+			return obj;
+		}
+		Roles_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_menu_link_roles");
+			(obj.default_source) = () => ("Live_menu_link_roles $eve_flex\n\t- Пункты меню в ролях поверхностей\n\tdirection \\column\n\tsub /\n\t\t<= Primary_item $eve_menu_link\n\t\t\tcolors \\primary\n\t\t\ttitle \\Primary item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Danger_item $eve_menu_link\n\t\t\tcolors \\danger\n\t\t\ttitle \\Danger item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= High_item $eve_menu_link\n\t\t\tcolors \\high\n\t\t\ttitle \\High item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n");
+			return obj;
+		}
+		Roles_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Roles");
+			(obj.body) = () => ([(this.Roles_playground())]);
+			return obj;
+		}
+		Sizes_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_menu_link_sizes");
+			(obj.default_source) = () => ("Live_menu_link_sizes $eve_flex\n\t- Пункты меню в размерах поверхностей\n\tdirection \\column\n\tsub /\n\t\t<= Small_item $eve_menu_link\n\t\t\tsize \\s\n\t\t\ttitle \\Small item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Medium_item $eve_menu_link\n\t\t\tsize \\m\n\t\t\ttitle \\Medium item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Large_item $eve_menu_link\n\t\t\tsize \\l\n\t\t\ttitle \\Large item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n");
+			return obj;
+		}
+		Sizes_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Sizes");
+			(obj.body) = () => ([(this.Sizes_playground())]);
+			return obj;
+		}
+		Selected_playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_menu_link_selected");
+			(obj.default_source) = () => ("Live_menu_link_selected $eve_flex\n\t- Подпись выбранного пункта пока держится на состояниях роли\n\tdirection \\column\n\tsub /\n\t\t<= First_item $eve_menu_link\n\t\t\ttitle \\First item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Second_item $eve_menu_link\n\t\t\tselected true\n\t\t\ttitle \\Selected item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n\t\t<= Third_item $eve_menu_link\n\t\t\ttitle \\Third item\n\t\t\targ *\n\t\t\t\tcomponent \\link\n");
+			return obj;
+		}
+		Selected_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ("Selected");
+			(obj.body) = () => ([(this.Selected_playground())]);
+			return obj;
+		}
+		Menu_catalog(){
+			const obj = new this.$.$eve_app_page_sb_catalog();
+			(obj.param) = () => ("menu");
+			(obj.spreads) = () => ({
+				"bare": (this.Bare_page()), 
+				"roles": (this.Roles_page()), 
+				"sizes": (this.Sizes_page()), 
+				"selected": (this.Selected_page())
+			});
+			return obj;
+		}
+		title(){
+			return "Menu";
+		}
+		Head(){
+			return null;
+		}
+		body(){
+			return [(this.Menu_catalog())];
+		}
+	};
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Bare_playground"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Bare_page"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Roles_playground"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Roles_page"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Sizes_playground"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Sizes_page"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Selected_playground"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Selected_page"));
+	($mol_mem(($.$eve_app_page_components_menu.prototype), "Menu_catalog"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_app_page_components_menu extends $.$eve_app_page_components_menu {
+        }
+        $$.$eve_app_page_components_menu = $eve_app_page_components_menu;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_pagination) = class $eve_pagination extends ($.$eve_flex) {
+		direction(next){
+			if(next !== undefined) return next;
+			return "row";
+		}
+		align_items(next){
+			if(next !== undefined) return next;
+			return "center";
+		}
+		gap(next){
+			if(next !== undefined) return next;
+			return "0.25rem";
+		}
+		flex_wrap(){
+			return "wrap";
+		}
+		attr(){
+			return {...(super.attr()), "role": "navigation"};
+		}
+	};
+	($mol_mem(($.$eve_pagination.prototype), "direction"));
+	($mol_mem(($.$eve_pagination.prototype), "align_items"));
+	($mol_mem(($.$eve_pagination.prototype), "gap"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Page navigation; pattern: https://www.w3.org/WAI/ARIA/apg/patterns/pagination/
+         */
+        class $eve_pagination extends $.$eve_pagination {
+            pagination_label() {
+                return 'Pagination';
+            }
+            attr() {
+                return {
+                    ...super.attr(),
+                    'aria-label': this.pagination_label(),
+                };
+            }
+            page(next) {
+                const max = this.page_count();
+                const v = next ?? 1;
+                return Math.min(max, Math.max(1, v));
+            }
+            page_count() {
+                return 1;
+            }
+            prev_label() {
+                return 'Previous';
+            }
+            next_label() {
+                return 'Next';
+            }
+            prev_disabled() {
+                return this.page() <= 1;
+            }
+            next_disabled() {
+                return this.page() >= this.page_count();
+            }
+            prev_click(event) {
+                event?.preventDefault();
+                if (this.prev_disabled())
+                    return;
+                this.page(this.page() - 1);
+            }
+            next_click(event) {
+                event?.preventDefault();
+                if (this.next_disabled())
+                    return;
+                this.page(this.page() + 1);
+            }
+            page_ids() {
+                const n = this.page_count();
+                return Array.from({ length: n }, (_, i) => String(i + 1));
+            }
+            page_click(id, event) {
+                event?.preventDefault();
+                const num = Number(id);
+                if (!Number.isFinite(num))
+                    return;
+                this.page(num);
+            }
+            Page(id) {
+                const self = this;
+                const num = Number(id);
+                const current = self.page();
+                const Btn = class extends self.$.$eve_button {
+                    label() {
+                        return id;
+                    }
+                    variant() {
+                        return num === current ? 'solid' : 'outline';
+                    }
+                    colors() {
+                        return 'low';
+                    }
+                    size() {
+                        return 's';
+                    }
+                    enabled() {
+                        return num !== current;
+                    }
+                    event_activate(event) {
+                        self.page_click(id, event);
+                    }
+                };
+                const b = new Btn();
+                b.$ = this.$;
+                return b;
+            }
+            Prev() {
+                const self = this;
+                const Btn = class extends self.$.$eve_button {
+                    label() {
+                        return self.prev_label();
+                    }
+                    enabled() {
+                        return !self.prev_disabled();
+                    }
+                    variant() {
+                        return 'outline';
+                    }
+                    colors() {
+                        return 'low';
+                    }
+                    size() {
+                        return 's';
+                    }
+                    event_activate(event) {
+                        self.prev_click(event);
+                    }
+                };
+                const b = new Btn();
+                b.$ = this.$;
+                return b;
+            }
+            Next() {
+                const self = this;
+                const Btn = class extends self.$.$eve_button {
+                    label() {
+                        return self.next_label();
+                    }
+                    enabled() {
+                        return !self.next_disabled();
+                    }
+                    variant() {
+                        return 'outline';
+                    }
+                    colors() {
+                        return 'low';
+                    }
+                    size() {
+                        return 's';
+                    }
+                    event_activate(event) {
+                        self.next_click(event);
+                    }
+                };
+                const b = new Btn();
+                b.$ = this.$;
+                return b;
+            }
+            sub() {
+                return [
+                    this.Prev(),
+                    ...this.page_ids().map(id => this.Page(id)),
+                    this.Next(),
+                ];
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_pagination.prototype, "pagination_label", null);
+        __decorate([
+            $mol_mem
+        ], $eve_pagination.prototype, "attr", null);
+        __decorate([
+            $mol_mem
+        ], $eve_pagination.prototype, "page", null);
+        __decorate([
+            $mol_mem
+        ], $eve_pagination.prototype, "page_count", null);
+        __decorate([
+            $mol_mem
+        ], $eve_pagination.prototype, "prev_label", null);
+        __decorate([
+            $mol_mem
+        ], $eve_pagination.prototype, "next_label", null);
+        __decorate([
+            $mol_mem
+        ], $eve_pagination.prototype, "page_ids", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_pagination.prototype, "page_click", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_pagination.prototype, "Page", null);
+        __decorate([
+            $mol_mem
+        ], $eve_pagination.prototype, "Prev", null);
+        __decorate([
+            $mol_mem
+        ], $eve_pagination.prototype, "Next", null);
+        __decorate([
+            $mol_mem
+        ], $eve_pagination.prototype, "sub", null);
+        $$.$eve_pagination = $eve_pagination;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        $mol_style_define($eve_pagination, {
+            display: 'inline-flex',
+            alignItems: 'center',
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_components_pagination) = class $eve_app_page_components_pagination extends ($.$eve_app_page_sb_page) {
+		Playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_pagination");
+			(obj.default_source) = () => ("Live_pagination $eve_pagination\n\tpage_count 7\n\tpage? 2\n");
+			return obj;
+		}
+		Overview_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => (null);
+			(obj.body) = () => ([(this.Playground())]);
+			return obj;
+		}
+		title(){
+			return "Pagination";
+		}
+		Head(){
+			return null;
+		}
+		body(){
+			return [(this.Overview_page())];
+		}
+	};
+	($mol_mem(($.$eve_app_page_components_pagination.prototype), "Playground"));
+	($mol_mem(($.$eve_app_page_components_pagination.prototype), "Overview_page"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_app_page_components_pagination extends $.$eve_app_page_components_pagination {
+        }
+        $$.$eve_app_page_components_pagination = $eve_app_page_components_pagination;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_alert) = class $eve_alert extends ($.$eve_flex) {
+		Icon(){
+			const obj = new this.$.$mol_icon();
+			return obj;
+		}
+		message(){
+			return [];
+		}
+		Message(){
+			const obj = new this.$.$eve_surface();
+			(obj.sub) = () => ((this.message()));
+			return obj;
+		}
+		description(){
+			return [];
+		}
+		Description(){
+			const obj = new this.$.$eve_surface();
+			(obj.sub) = () => ((this.description()));
+			return obj;
+		}
+		Content(){
+			const obj = new this.$.$eve_surface();
+			(obj.sub) = () => ([(this.Message()), (this.Description())]);
+			return obj;
+		}
+		Close_icon(){
+			const obj = new this.$.$mol_icon_close();
+			return obj;
+		}
+		Close_button(){
+			const obj = new this.$.$eve_button();
+			(obj.variant) = () => ("ghost");
+			(obj.click) = (next) => ((this.close(next)));
+			(obj.sub) = () => ([(this.Close_icon())]);
+			return obj;
+		}
+		colors(next){
+			if(next !== undefined) return next;
+			return "info";
+		}
+		variant(next){
+			if(next !== undefined) return next;
+			return "soft";
+		}
+		enabled(next){
+			if(next !== undefined) return next;
+			return true;
+		}
+		close(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		attr(){
+			return {...(super.attr()), "role": "alert"};
+		}
+		sub(){
+			return [
+				(this.Icon()), 
+				(this.Content()), 
+				(this.Close_button())
+			];
+		}
+	};
+	($mol_mem(($.$eve_alert.prototype), "Icon"));
+	($mol_mem(($.$eve_alert.prototype), "Message"));
+	($mol_mem(($.$eve_alert.prototype), "Description"));
+	($mol_mem(($.$eve_alert.prototype), "Content"));
+	($mol_mem(($.$eve_alert.prototype), "Close_icon"));
+	($mol_mem(($.$eve_alert.prototype), "Close_button"));
+	($mol_mem(($.$eve_alert.prototype), "colors"));
+	($mol_mem(($.$eve_alert.prototype), "variant"));
+	($mol_mem(($.$eve_alert.prototype), "enabled"));
+	($mol_mem(($.$eve_alert.prototype), "close"));
+
+
+;
+	($.$mol_icon_check_circle) = class $mol_icon_check_circle extends ($.$mol_icon) {
+		path(){
+			return "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_icon_information) = class $mol_icon_information extends ($.$mol_icon) {
+		path(){
+			return "M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_icon_alert) = class $mol_icon_alert extends ($.$mol_icon) {
+		path(){
+			return "M13 14H11V9H13M13 18H11V16H13M1 21H23L12 2L1 21Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_icon_close_circle) = class $mol_icon_close_circle extends ($.$mol_icon) {
+		path(){
+			return "M12,2C17.53,2 22,6.47 22,12C22,17.53 17.53,22 12,22C6.47,22 2,17.53 2,12C2,6.47 6.47,2 12,2M15.59,7L12,10.59L8.41,7L7,8.41L10.59,12L7,15.59L8.41,17L12,13.41L15.59,17L17,15.59L13.41,12L17,8.41L15.59,7Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Icon mapping for alert colors
+         */
+        const ALERT_ICONS = {
+            success: $mol_icon_check_circle,
+            info: $mol_icon_information,
+            warning: $mol_icon_alert,
+            danger: $mol_icon_close_circle,
+        };
+        class $eve_alert extends $.$eve_alert {
+            // ===============================
+            // State
+            // ===============================
+            /**
+             * Whether alert is closed (hidden)
+             */
+            enabled(next) {
+                return next ?? true;
+            }
+            /**
+             * Handle close action
+             */
+            close(event) {
+                this.enabled(false);
+            }
+            // ===============================
+            // Internal implementation
+            // ===============================
+            /**
+             * Override Icon to use color-based icon
+             */
+            Icon() {
+                const color = this.colors();
+                const IconClass = ALERT_ICONS[color] ?? $mol_icon_information;
+                return new IconClass();
+            }
+            /**
+             * Override attr to add with_description and colors attributes
+             */
+            attr() {
+                return {
+                    ...super.attr(),
+                    eve_alert_with_description: this.description().length > 0 || undefined,
+                    eve_alert_colors: this.colors(),
+                };
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_alert.prototype, "enabled", null);
+        __decorate([
+            $mol_mem
+        ], $eve_alert.prototype, "Icon", null);
+        __decorate([
+            $mol_mem
+        ], $eve_alert.prototype, "attr", null);
+        $$.$eve_alert = $eve_alert;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        const { rem } = $mol_style_unit;
+        $mol_style_define($eve_alert, {
+            position: 'relative',
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'flex-start',
+            gap: rem(0.75),
+            padding: rem(1),
+            width: '100%',
+            maxWidth: '100%',
+            boxSizing: 'border-box',
+            textAlign: 'left',
+            Icon: {
+                flex: {
+                    shrink: 0,
+                },
+                fontSize: rem(1.25),
+                lineHeight: '1',
+                marginTop: rem(0.125),
+                marginRight: 'fit-content',
+            },
+            Content: {
+                flex: {
+                    grow: 1,
+                    shrink: 1,
+                },
+                minWidth: rem(0),
+                maxWidth: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: rem(0.5),
+                overflow: 'hidden',
+            },
+            Message: {
+                fontSize: rem(0.875),
+                fontWeight: '500',
+                lineHeight: '1.5',
+                maxWidth: '100%',
+                wordBreak: 'break-word',
+                overflowWrap: 'break-word',
+            },
+            Description: {
+                fontSize: rem(0.875),
+                lineHeight: '1.5',
+                opacity: 0.85,
+                maxWidth: '100%',
+                wordBreak: 'break-word',
+                overflowWrap: 'break-word',
+                whiteSpace: 'pre-wrap',
+            },
+            Close_button: {
+                flex: {
+                    shrink: 0,
+                },
+                padding: rem(0.25),
+                opacity: 0.6,
+                transition: 'opacity 0.2s',
+                ':hover': {
+                    opacity: 1,
+                },
+            },
+            Close_icon: {
+                fontSize: rem(0.875),
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_app_page_components_alert) = class $eve_app_page_components_alert extends ($.$eve_app_page_sb_page) {
+		Playground(){
+			const obj = new this.$.$eve_app_page_sb_playground();
+			(obj.component_name) = () => ("Live_alert");
+			(obj.default_source) = () => ("Live_alert $eve_alert\n\t- Edit values of Alert component\n\tcolors \\info\n\tvariant \\soft\n\tmessage /\n\t\t\\This is an alert message\n\tdescription /\n\t\t\\This is a detailed description providing additional context.\n\t- Icon null\n\t- Close_button null\n");
+			return obj;
+		}
+		Overview(){
+			const obj = new this.$.$eve_surface();
+			(obj.sub) = () => ([(this.Playground())]);
+			return obj;
+		}
+		Overview_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => (null);
+			(obj.body) = () => ([(this.Overview())]);
+			return obj;
+		}
+		Info_alert(){
+			const obj = new this.$.$eve_alert();
+			(obj.colors) = () => ("info");
+			(obj.message) = () => (["Info alert message"]);
+			return obj;
+		}
+		Success_alert(){
+			const obj = new this.$.$eve_alert();
+			(obj.colors) = () => ("success");
+			(obj.message) = () => (["Success alert message"]);
+			return obj;
+		}
+		Warning_alert(){
+			const obj = new this.$.$eve_alert();
+			(obj.colors) = () => ("warning");
+			(obj.message) = () => (["Warning alert message"]);
+			return obj;
+		}
+		Error_alert(){
+			const obj = new this.$.$eve_alert();
+			(obj.colors) = () => ("danger");
+			(obj.message) = () => (["Error alert message"]);
+			return obj;
+		}
+		Variants(){
+			const obj = new this.$.$eve_surface();
+			(obj.sub) = () => ([
+				(this.Info_alert()), 
+				(this.Success_alert()), 
+				(this.Warning_alert()), 
+				(this.Error_alert())
+			]);
+			return obj;
+		}
+		Variants_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ((this.$.$mol_locale.text("$eve_app_page_components_alert_Variants_page_title")));
+			(obj.body) = () => ([(this.Variants())]);
+			return obj;
+		}
+		Description_alert(){
+			const obj = new this.$.$eve_alert();
+			(obj.colors) = () => ("info");
+			(obj.message) = () => (["Alert with description"]);
+			(obj.description) = () => (["This is a detailed description of the alert. It provides additional context and information."]);
+			return obj;
+		}
+		With_description(){
+			const obj = new this.$.$eve_surface();
+			(obj.sub) = () => ([(this.Description_alert())]);
+			return obj;
+		}
+		With_description_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ((this.$.$mol_locale.text("$eve_app_page_components_alert_With_description_page_title")));
+			(obj.body) = () => ([(this.With_description())]);
+			return obj;
+		}
+		Closable_alert(){
+			const obj = new this.$.$eve_alert();
+			(obj.colors) = () => ("warning");
+			(obj.message) = () => (["Closable alert"]);
+			(obj.description) = () => (["You can close this alert by clicking the close button."]);
+			return obj;
+		}
+		Closable(){
+			const obj = new this.$.$eve_surface();
+			(obj.sub) = () => ([(this.Closable_alert())]);
+			return obj;
+		}
+		Closable_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ((this.$.$mol_locale.text("$eve_app_page_components_alert_Closable_page_title")));
+			(obj.body) = () => ([(this.Closable())]);
+			return obj;
+		}
+		Without_icon_alert(){
+			const obj = new this.$.$eve_alert();
+			(obj.colors) = () => ("info");
+			(obj.Icon) = () => (null);
+			(obj.message) = () => (["Alert without icon"]);
+			return obj;
+		}
+		No_close_button_alert(){
+			const obj = new this.$.$eve_alert();
+			(obj.colors) = () => ("success");
+			(obj.Close_button) = () => (null);
+			(obj.message) = () => (["Alert without close button"]);
+			return obj;
+		}
+		Without_icon(){
+			const obj = new this.$.$eve_surface();
+			(obj.sub) = () => ([(this.Without_icon_alert()), (this.No_close_button_alert())]);
+			return obj;
+		}
+		Without_icon_page(){
+			const obj = new this.$.$eve_app_page_sb_page();
+			(obj.title) = () => ((this.$.$mol_locale.text("$eve_app_page_components_alert_Without_icon_page_title")));
+			(obj.body) = () => ([(this.Without_icon())]);
+			return obj;
+		}
+		Head(){
+			return null;
+		}
+		title(){
+			return (this.$.$mol_locale.text("$eve_app_page_components_alert_title"));
+		}
+		body(){
+			return [
+				(this.Overview_page()), 
+				(this.Variants_page()), 
+				(this.With_description_page()), 
+				(this.Closable_page()), 
+				(this.Without_icon_page())
+			];
+		}
+	};
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Playground"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Overview"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Overview_page"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Info_alert"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Success_alert"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Warning_alert"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Error_alert"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Variants"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Variants_page"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Description_alert"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "With_description"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "With_description_page"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Closable_alert"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Closable"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Closable_page"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Without_icon_alert"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "No_close_button_alert"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Without_icon"));
+	($mol_mem(($.$eve_app_page_components_alert.prototype), "Without_icon_page"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $eve_app_page_components_alert extends $.$eve_app_page_components_alert {
+        }
+        $$.$eve_app_page_components_alert = $eve_app_page_components_alert;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        const { rem } = $mol_style_unit;
+        $mol_style_define($eve_app_page_components_alert, {
+            Variants: {
+                display: 'flex',
+                flexDirection: 'column',
+                gap: rem(1),
+            },
+            With_description: {
+                display: 'flex',
+                flexDirection: 'column',
+                gap: rem(1),
+            },
+            Closable: {
+                display: 'flex',
+                flexDirection: 'column',
+                gap: rem(1),
+            },
+            Without_icon: {
+                display: 'flex',
+                flexDirection: 'column',
+                gap: rem(1),
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
 	($.$eve_app_page_components) = class $eve_app_page_components extends ($.$eve_page) {
 		Surfaces(){
 			const obj = new this.$.$eve_app_page_components_surface();
@@ -23292,14 +23568,6 @@ var $;
 		}
 		Text(){
 			const obj = new this.$.$eve_app_page_components_text();
-			return obj;
-		}
-		Link(){
-			const obj = new this.$.$eve_app_page_components_link();
-			return obj;
-		}
-		Menu(){
-			const obj = new this.$.$eve_app_page_components_menu();
 			return obj;
 		}
 		Flex(){
@@ -23310,48 +23578,16 @@ var $;
 			const obj = new this.$.$eve_app_page_components_button();
 			return obj;
 		}
-		Alert(){
-			const obj = new this.$.$eve_app_page_components_alert();
-			return obj;
-		}
-		Avatar(){
-			const obj = new this.$.$eve_app_page_components_avatar();
-			return obj;
-		}
-		Badge(){
-			const obj = new this.$.$eve_app_page_components_badge();
-			return obj;
-		}
-		Card(){
-			const obj = new this.$.$eve_app_page_components_card();
-			return obj;
-		}
-		Chip(){
-			const obj = new this.$.$eve_app_page_components_chip();
-			return obj;
-		}
-		Empty(){
-			const obj = new this.$.$eve_app_page_components_empty();
-			return obj;
-		}
-		Pagination(){
-			const obj = new this.$.$eve_app_page_components_pagination();
-			return obj;
-		}
-		Slider(){
-			const obj = new this.$.$eve_app_page_components_slider();
-			return obj;
-		}
-		Radio(){
-			const obj = new this.$.$eve_app_page_components_radio();
-			return obj;
-		}
-		Input(){
-			const obj = new this.$.$eve_app_page_components_input();
+		Link(){
+			const obj = new this.$.$eve_app_page_components_link();
 			return obj;
 		}
 		Checkbox(){
 			const obj = new this.$.$eve_app_page_components_checkbox();
+			return obj;
+		}
+		Radio(){
+			const obj = new this.$.$eve_app_page_components_radio();
 			return obj;
 		}
 		Switch(){
@@ -23366,31 +23602,72 @@ var $;
 			const obj = new this.$.$eve_app_page_components_segmented();
 			return obj;
 		}
+		Input(){
+			const obj = new this.$.$eve_app_page_components_input();
+			return obj;
+		}
+		Slider(){
+			const obj = new this.$.$eve_app_page_components_slider();
+			return obj;
+		}
+		Card(){
+			const obj = new this.$.$eve_app_page_components_card();
+			return obj;
+		}
+		Avatar(){
+			const obj = new this.$.$eve_app_page_components_avatar();
+			return obj;
+		}
+		Badge(){
+			const obj = new this.$.$eve_app_page_components_badge();
+			return obj;
+		}
+		Chip(){
+			const obj = new this.$.$eve_app_page_components_chip();
+			return obj;
+		}
+		Empty(){
+			const obj = new this.$.$eve_app_page_components_empty();
+			return obj;
+		}
+		Menu(){
+			const obj = new this.$.$eve_app_page_components_menu();
+			return obj;
+		}
+		Pagination(){
+			const obj = new this.$.$eve_app_page_components_pagination();
+			return obj;
+		}
+		Alert(){
+			const obj = new this.$.$eve_app_page_components_alert();
+			return obj;
+		}
 		Nav_menu(){
 			const obj = new this.$.$eve_app_page_sb_catalog();
 			(obj.param) = () => ("component");
 			(obj.menu_filter_enabled) = () => (true);
+			(obj.menu_group_of) = (id) => ((this.spread_group(id)));
 			(obj.spreads) = () => ({
 				"surfaces": (this.Surfaces()), 
 				"text": (this.Text()), 
-				"link": (this.Link()), 
-				"menu": (this.Menu()), 
 				"flex": (this.Flex()), 
 				"button": (this.Button()), 
-				"alert": (this.Alert()), 
-				"avatar": (this.Avatar()), 
-				"badge": (this.Badge()), 
-				"card": (this.Card()), 
-				"chip": (this.Chip()), 
-				"empty": (this.Empty()), 
-				"pagination": (this.Pagination()), 
-				"slider": (this.Slider()), 
-				"radio": (this.Radio()), 
-				"input": (this.Input()), 
+				"link": (this.Link()), 
 				"checkbox": (this.Checkbox()), 
+				"radio": (this.Radio()), 
 				"switch": (this.Switch()), 
 				"tab": (this.Tab()), 
-				"segmented": (this.Segmented())
+				"segmented": (this.Segmented()), 
+				"input": (this.Input()), 
+				"slider": (this.Slider()), 
+				"card": (this.Card()), 
+				"avatar": (this.Avatar()), 
+				"badge": (this.Badge()), 
+				"chip": (this.Chip()), 
+				"empty": (this.Empty()), 
+				"menu": (this.Menu()), 
+				"pagination": (this.Pagination()), 
+				"alert": (this.Alert())
 			});
 			return obj;
 		}
@@ -23400,30 +23677,33 @@ var $;
 		Head(){
 			return null;
 		}
+		spread_group(id){
+			return "";
+		}
 		body(){
 			return [(this.Nav_menu())];
 		}
 	};
 	($mol_mem(($.$eve_app_page_components.prototype), "Surfaces"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Text"));
-	($mol_mem(($.$eve_app_page_components.prototype), "Link"));
-	($mol_mem(($.$eve_app_page_components.prototype), "Menu"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Flex"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Button"));
-	($mol_mem(($.$eve_app_page_components.prototype), "Alert"));
-	($mol_mem(($.$eve_app_page_components.prototype), "Avatar"));
-	($mol_mem(($.$eve_app_page_components.prototype), "Badge"));
-	($mol_mem(($.$eve_app_page_components.prototype), "Card"));
-	($mol_mem(($.$eve_app_page_components.prototype), "Chip"));
-	($mol_mem(($.$eve_app_page_components.prototype), "Empty"));
-	($mol_mem(($.$eve_app_page_components.prototype), "Pagination"));
-	($mol_mem(($.$eve_app_page_components.prototype), "Slider"));
-	($mol_mem(($.$eve_app_page_components.prototype), "Radio"));
-	($mol_mem(($.$eve_app_page_components.prototype), "Input"));
+	($mol_mem(($.$eve_app_page_components.prototype), "Link"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Checkbox"));
+	($mol_mem(($.$eve_app_page_components.prototype), "Radio"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Switch"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Tab"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Segmented"));
+	($mol_mem(($.$eve_app_page_components.prototype), "Input"));
+	($mol_mem(($.$eve_app_page_components.prototype), "Slider"));
+	($mol_mem(($.$eve_app_page_components.prototype), "Card"));
+	($mol_mem(($.$eve_app_page_components.prototype), "Avatar"));
+	($mol_mem(($.$eve_app_page_components.prototype), "Badge"));
+	($mol_mem(($.$eve_app_page_components.prototype), "Chip"));
+	($mol_mem(($.$eve_app_page_components.prototype), "Empty"));
+	($mol_mem(($.$eve_app_page_components.prototype), "Menu"));
+	($mol_mem(($.$eve_app_page_components.prototype), "Pagination"));
+	($mol_mem(($.$eve_app_page_components.prototype), "Alert"));
 	($mol_mem(($.$eve_app_page_components.prototype), "Nav_menu"));
 
 
@@ -23441,9 +23721,10 @@ var $;
             spread_title(id) {
                 const titles = {
                     surfaces: 'Surfaces',
+                    text: 'Text',
                     flex: 'Flex',
                     button: 'Button',
-                    alert: 'Alert',
+                    link: 'Link',
                     card: 'Card',
                     radio: 'Radio',
                     input: 'Input',
@@ -23451,16 +23732,51 @@ var $;
                     switch: 'Switch',
                     tab: 'Tabs',
                     segmented: 'Segmented Control',
+                    slider: 'Slider',
                     menu: 'Menu',
-                    inputs: 'Inputs',
-                    tables: 'Tables',
+                    pagination: 'Pagination',
+                    avatar: 'Avatar',
+                    badge: 'Badge',
+                    chip: 'Chip',
+                    empty: 'Empty',
+                    alert: 'Alert',
                 };
                 return titles[id] || id;
+            }
+            // Группы навигации витрины: перед первым пунктом каждой группы боковое меню
+            // рисует мелкий неакцентный заголовок (см. app/page/sb/catalog).
+            spread_group(id) {
+                const groups = {
+                    surfaces: 'General',
+                    text: 'General',
+                    flex: 'General',
+                    button: 'Buttons',
+                    link: 'Buttons',
+                    checkbox: 'Inputs: Logical',
+                    radio: 'Inputs: Logical',
+                    switch: 'Inputs: Logical',
+                    tab: 'Inputs: Logical',
+                    segmented: 'Inputs: Logical',
+                    input: 'Inputs: Field',
+                    slider: 'Inputs: Field',
+                    card: 'Data Display',
+                    avatar: 'Data Display',
+                    badge: 'Data Display',
+                    chip: 'Data Display',
+                    empty: 'Data Display',
+                    menu: 'Navigation',
+                    pagination: 'Navigation',
+                    alert: 'Feedback',
+                };
+                return groups[id] || '';
             }
         }
         __decorate([
             $mol_mem_key
         ], $eve_app_page_components.prototype, "spread_title", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_app_page_components.prototype, "spread_group", null);
         $$.$eve_app_page_components = $eve_app_page_components;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
@@ -30462,68 +30778,6 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    // Ключевые слоты реестра `option_*( id )` без ключа не читаются
-    // ($mol_mem_key требует id) — гоняются как диспетчеры пункта с probe-ключом,
-    // как в collection.test.ts; семантика ниже — с настоящими ключами и событиями.
-    $eve_testing_props_suite($eve_selection_single, {
-        handlers: [
-            'option_activatable',
-            'option_aria_disabled',
-            'option_click',
-            'option_disabled',
-            'option_dom_id',
-            'option_index',
-            'option_key',
-            'option_label',
-            'option_navigable',
-            'option_row',
-            'option_selected',
-            'option_typeahead',
-            'option_value',
-        ],
-        samples: {
-            'option_activatable': 'probe',
-            'option_aria_disabled': 'probe',
-            'option_click': 'probe',
-            'option_disabled': 'probe',
-            'option_dom_id': 'probe',
-            'option_index': 'probe',
-            'option_key': 'probe',
-            'option_label': 'probe',
-            'option_navigable': 'probe',
-            'option_row': 'probe',
-            'option_selected': 'probe',
-            'option_typeahead': 'probe',
-            'option_value': 'probe',
-            'value': 'home',
-            'options': { home: 'Home', profile: 'Profile' },
-        },
-    });
-    $mol_test({
-        'selection_single: click selects exactly one option'($) {
-            const view = $eve_testing_make($eve_selection_single, $, {
-                options: () => ({ home: 'Home', profile: 'Profile' }),
-            });
-            view.option_click('home', $eve_testing_click_event());
-            view.option_click('profile', $eve_testing_click_event());
-            $mol_assert_equal(view.value(), 'profile');
-            $mol_assert_equal(view.option_selected('home'), false);
-            $mol_assert_equal(view.option_selected('profile'), true);
-        },
-        'selection_single: click without event is ignored'($) {
-            const view = $eve_testing_make($eve_selection_single, $, {
-                options: () => ({ home: 'Home', profile: 'Profile' }),
-            });
-            view.option_click('home');
-            $mol_assert_equal(view.value(), '');
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
     class $eve_composite_test extends $eve_composite {
         ids = [];
         row_of = {};
@@ -30754,6 +31008,116 @@ var $;
             event.preventDefault();
             view.event_key(event);
             $mol_assert_equal(view.active_id(), 'a');
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    // Ключевые слоты реестра `option_*( id )` без ключа не читаются
+    // ($mol_mem_key требует id) — гоняются как диспетчеры пункта с probe-ключом,
+    // как в collection.test.ts; семантика ниже — с настоящими ключами и событиями.
+    // Наследие `$eve_composite` (roving/typeahead) — probe-хелперы по образцу
+    // composite.test.ts.
+    $eve_testing_props_suite($eve_selection_single, {
+        handlers: [
+            'char_of',
+            'focus_option',
+            'nearest_id',
+            'option_activatable',
+            'option_active',
+            'option_aria_disabled',
+            'option_click',
+            'option_disabled',
+            'option_dom_id',
+            'option_index',
+            'option_key',
+            'option_navigable',
+            'option_row',
+            'option_select',
+            'option_selected',
+            'option_tab_index',
+            'option_typeahead',
+            'option_value',
+            'typeahead_push',
+        ],
+        samples: {
+            'char_of': 'a',
+            'focus_option': 'probe',
+            'nearest_id': [],
+            'option_activatable': 'probe',
+            'option_active': 'probe',
+            'option_aria_disabled': 'probe',
+            'option_click': 'probe',
+            'option_disabled': 'probe',
+            'option_dom_id': 'probe',
+            'option_index': 'probe',
+            'option_key': 'probe',
+            'option_navigable': 'probe',
+            'option_row': 'probe',
+            'option_select': 'probe',
+            'option_selected': 'probe',
+            'option_tab_index': 'probe',
+            'option_typeahead': 'probe',
+            'option_value': 'probe',
+            'typeahead_push': 'a',
+            'value': 'home',
+            'options': { home: 'Home', profile: 'Profile' },
+        },
+    });
+    $mol_test({
+        'selection_single: click selects exactly one option'($) {
+            const view = $eve_testing_make($eve_selection_single, $, {
+                options: () => ({ home: 'Home', profile: 'Profile' }),
+            });
+            view.option_click('home', $eve_testing_click_event());
+            view.option_click('profile', $eve_testing_click_event());
+            $mol_assert_equal(view.value(), 'profile');
+            $mol_assert_equal(view.option_selected('home'), false);
+            $mol_assert_equal(view.option_selected('profile'), true);
+        },
+        'selection_single: click without event is ignored'($) {
+            const view = $eve_testing_make($eve_selection_single, $, {
+                options: () => ({ home: 'Home', profile: 'Profile' }),
+            });
+            view.option_click('home');
+            $mol_assert_equal(view.value(), '');
+        },
+        'selection_single: arrows walk the roving tab stop'($) {
+            const view = $eve_testing_make($eve_selection_single, $, {
+                options: () => ({ home: 'Home', profile: 'Profile', settings: 'Settings' }),
+            });
+            $mol_assert_equal(view.active_id(), 'home');
+            $mol_assert_equal(view.option_tab_index('home'), 0);
+            $mol_assert_equal(view.option_tab_index('profile'), -1);
+            view.event_key($eve_testing_key_event($mol_keyboard_code.down));
+            $mol_assert_equal(view.active_id(), 'profile');
+            $mol_assert_equal(view.option_tab_index('profile'), 0);
+            $mol_assert_equal(view.option_tab_index('home'), -1);
+            // Без focus_select фокус двигается, значение не меняется
+            $mol_assert_equal(view.value(), '');
+            view.event_key($eve_testing_key_event($mol_keyboard_code.end));
+            $mol_assert_equal(view.active_id(), 'settings');
+            view.event_key($eve_testing_key_event($mol_keyboard_code.home));
+            $mol_assert_equal(view.active_id(), 'home');
+        },
+        'selection_single: focus_select makes the choice follow the focus'($) {
+            const view = $eve_testing_make($eve_selection_single, $, {
+                options: () => ({ home: 'Home', profile: 'Profile' }),
+                focus_select: () => true,
+            });
+            view.event_key($eve_testing_key_event($mol_keyboard_code.down));
+            $mol_assert_equal(view.active_id(), 'profile');
+            $mol_assert_equal(view.value(), 'profile');
+        },
+        'selection_single: typeahead finds the next matching option'($) {
+            const view = $eve_testing_make($eve_selection_single, $, {
+                options: () => ({ home: 'Home', profile: 'Profile', settings: 'Settings' }),
+            });
+            view.event_key($eve_testing_key_event($mol_keyboard_code.S));
+            $mol_assert_equal(view.active_id(), 'settings');
         },
     });
 })($ || ($ = {}));
@@ -33090,52 +33454,37 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    // Ключевые слоты реестра `option_*( id )` без ключа не читаются
-    // ($mol_mem_key требует id) — гоняются как диспетчеры пункта с probe-ключом.
-    $eve_testing_props_suite($eve_tab_group, {
-        handlers: [
-            'option_activatable',
-            'option_aria_disabled',
-            'option_click',
-            'option_disabled',
-            'option_dom_id',
-            'option_index',
-            'option_key',
-            'option_label',
-            'option_navigable',
-            'option_row',
-            'option_selected',
-            'option_typeahead',
-            'option_value',
-        ],
+    $eve_testing_props_suite($eve_tab_panel, {
         samples: {
-            'option_activatable': 'probe',
-            'option_aria_disabled': 'probe',
-            'option_click': 'probe',
-            'option_disabled': 'probe',
-            'option_dom_id': 'probe',
-            'option_index': 'probe',
-            'option_key': 'probe',
-            'option_label': 'probe',
-            'option_navigable': 'probe',
-            'option_row': 'probe',
-            'option_selected': 'probe',
-            'option_typeahead': 'probe',
-            'option_value': 'probe',
-            'value': 'home',
-            'options': { home: 'Home', profile: 'Profile' },
+            'label_id': 'tab/home',
+            'content': [],
+        },
+    });
+    $eve_testing_conformance($eve_tab_panel, {
+        role: 'tabpanel',
+        attr: {
+            'role': 'tabpanel',
+            'tabindex': '0',
+            'aria-labelledby': null,
+        },
+        channels: {
+            'label_id': 'tab/home',
         },
     });
     $mol_test({
-        'tab_group: option click selects the tab'($) {
-            const view = $eve_testing_make($eve_tab_group, $, {
-                options: () => ({ home: 'Home', profile: 'Profile' }),
+        'tab_panel: labelled by the tab and hosting its content'($) {
+            const view = $eve_testing_make($eve_tab_panel, $, {
+                label_id: () => 'tab/home',
+                content: () => ['Body'],
             });
-            view.option_click('profile', $eve_testing_click_event());
-            $mol_assert_equal(view.value(), 'profile');
-            $mol_assert_equal(view.option_selected('profile'), true);
-            $mol_assert_equal(view.option_selected('home'), false);
-            $mol_assert_equal(view.Options().length, 2);
+            const node = $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'aria-labelledby'), 'tab/home');
+            $mol_assert_equal(node.textContent, 'Body');
+        },
+        'tab_panel: empty label link is not rendered'($) {
+            const view = $eve_testing_make($eve_tab_panel, $);
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'aria-labelledby'), null);
         },
     });
 })($ || ($ = {}));
@@ -33167,6 +33516,23 @@ var $;
             $eve_testing_channel(view, 'value')('props');
             $mol_assert_equal(view.spread_ids(), ['code', 'props']);
             $mol_assert_equal(view.content().length, 1);
+        },
+        'tab_container: panel and tabs are linked both ways'($) {
+            const view = $eve_testing_make($eve_tab_container, $, {
+                spreads: () => ({ code: new $mol_view(), props: new $mol_view() }),
+            });
+            $eve_testing_channel(view, 'value')('code');
+            // Панель ссылается на активный язычок
+            $mol_assert_equal(view.tab_label_id(), view.Tabs().option_dom_id('code'));
+            // Язычки ссылаются на панель
+            const panel_id = view.Content().dom_id();
+            $mol_assert_equal(view.Tabs().option_controls('code'), panel_id);
+            $mol_assert_equal(view.Tabs().option_controls('props'), panel_id);
+            // Атрибуты связи видны в DOM
+            const panel = view.Content();
+            $eve_testing_dom(panel);
+            $mol_assert_equal($eve_testing_attr(panel, 'aria-labelledby'), view.Tabs().option_dom_id('code'));
+            $mol_assert_equal($eve_testing_attr(panel, 'role'), 'tabpanel');
         },
     });
 })($ || ($ = {}));
@@ -33237,6 +33603,107 @@ var $;
                 'Unexpected EOF, LF required\ntest#1:9/1\n        !\nfoo  bar',
             ]);
             $mol_assert_equal(res.toString(), 'foo bar\n');
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    // Ключевые слоты реестра `option_*( id )` без ключа не читаются
+    // ($mol_mem_key требует id) — гоняются как диспетчеры пункта с probe-ключом.
+    // Наследие `$eve_composite` (roving/typeahead) — probe-хелперы по образцу
+    // composite.test.ts.
+    $eve_testing_props_suite($eve_tab_group, {
+        handlers: [
+            'char_of',
+            'focus_option',
+            'nearest_id',
+            'typeahead_push',
+            'option_activatable',
+            'option_active',
+            'option_aria_disabled',
+            'option_click',
+            'option_controls',
+            'option_disabled',
+            'option_dom_id',
+            'option_index',
+            'option_key',
+            'option_navigable',
+            'option_row',
+            'option_select',
+            'option_selected',
+            'option_tab_index',
+            'option_typeahead',
+            'option_value',
+        ],
+        samples: {
+            'char_of': 'a',
+            'focus_option': 'probe',
+            'nearest_id': [],
+            'typeahead_push': 'a',
+            'option_activatable': 'probe',
+            'option_active': 'probe',
+            'option_aria_disabled': 'probe',
+            'option_click': 'probe',
+            'option_controls': 'probe',
+            'option_disabled': 'probe',
+            'option_dom_id': 'probe',
+            'option_index': 'probe',
+            'option_key': 'probe',
+            'option_navigable': 'probe',
+            'option_row': 'probe',
+            'option_select': 'probe',
+            'option_selected': 'probe',
+            'option_tab_index': 'probe',
+            'option_typeahead': 'probe',
+            'option_value': 'probe',
+            'value': 'home',
+            'options': { home: 'Home', profile: 'Profile' },
+        },
+    });
+    $mol_test({
+        'tab_group: option click selects the tab'($) {
+            const view = $eve_testing_make($eve_tab_group, $, {
+                options: () => ({ home: 'Home', profile: 'Profile' }),
+            });
+            view.option_click('profile', $eve_testing_click_event());
+            $mol_assert_equal(view.value(), 'profile');
+            $mol_assert_equal(view.option_selected('profile'), true);
+            $mol_assert_equal(view.option_selected('home'), false);
+            $mol_assert_equal(view.Options().length, 2);
+        },
+        'tab_group: roving tab stop and arrows walk the tabs'($) {
+            const view = $eve_testing_make($eve_tab_group, $, {
+                options: () => ({ home: 'Home', profile: 'Profile', settings: 'Settings' }),
+            });
+            $mol_assert_equal(view.active_id(), 'home');
+            $mol_assert_equal(view.option_tab_index('home'), 0);
+            $mol_assert_equal(view.option_tab_index('profile'), -1);
+            view.event_key($eve_testing_key_event($mol_keyboard_code.right));
+            $mol_assert_equal(view.active_id(), 'profile');
+            // Ручная активация (дефолт APG): фокус едет, выбор не следует
+            $mol_assert_equal(view.value(), '');
+            view.event_key($eve_testing_key_event($mol_keyboard_code.end));
+            $mol_assert_equal(view.active_id(), 'settings');
+            view.event_key($eve_testing_key_event($mol_keyboard_code.home));
+            $mol_assert_equal(view.active_id(), 'home');
+        },
+        'tab_group: focus_select makes activation follow the focus'($) {
+            const view = $eve_testing_make($eve_tab_group, $, {
+                options: () => ({ home: 'Home', profile: 'Profile' }),
+                focus_select: () => true,
+            });
+            view.event_key($eve_testing_key_event($mol_keyboard_code.right));
+            $mol_assert_equal(view.value(), 'profile');
+        },
+        'tab_group: every tab exposes its aria-controls link'($) {
+            const view = $eve_testing_make($eve_tab_group, $, {
+                options: () => ({ home: 'Home', profile: 'Profile' }),
+            });
+            $mol_assert_equal(view.option_dom_id('home'), view.Option('home').dom_id());
+            $mol_assert_equal(view.Option('home').aria_controls_valid(), view.option_controls('home') || null);
         },
     });
 })($ || ($ = {}));
@@ -35797,302 +36264,6 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    $eve_testing_props_suite($eve_alert, {
-        samples: {
-            'message': ['Saved!'],
-            'description': ['Your changes are live.'],
-            'colors': 'warning',
-            'variant': 'soft',
-            'enabled': false,
-            'direction': 'row',
-            'align_items': 'center',
-            'justify_content': 'flex-start',
-            'gap': '0.5rem',
-        },
-    });
-    $eve_testing_conformance($eve_alert, {
-        role: 'alert',
-        attr: {
-            'role': 'alert',
-            'eve_alert_with_description': null,
-        },
-    });
-    $mol_test({
-        'alert: close dismisses the alert'($) {
-            const view = $eve_testing_make($eve_alert, $);
-            $mol_assert_equal(view.enabled(), true);
-            view.close($eve_testing_click_event());
-            $mol_assert_equal(view.enabled(), false);
-        },
-        'alert: description flag only appears with a description'($) {
-            const brief = $eve_testing_make($eve_alert, $, { message: () => ['Hi'] });
-            $eve_testing_dom(brief);
-            $mol_assert_equal($eve_testing_attr(brief, 'eve_alert_with_description'), null);
-            const verbose = $eve_testing_make($eve_alert, $, {
-                message: () => ['Hi'],
-                description: () => ['More'],
-            });
-            $eve_testing_dom(verbose);
-            $mol_assert_equal($eve_testing_attr(verbose, 'eve_alert_with_description'), 'true');
-        },
-        'alert: icon follows alert color'($) {
-            const success = $eve_testing_make($eve_alert, $, { colors: () => 'success' });
-            $mol_assert_equal(success.Icon() instanceof $mol_icon_check_circle, true);
-            const danger = $eve_testing_make($eve_alert, $, { colors: () => 'danger' });
-            $mol_assert_equal(danger.Icon() instanceof $mol_icon_close_circle, true);
-            const info = $eve_testing_make($eve_alert, $, { colors: () => 'info' });
-            $mol_assert_equal(info.Icon() instanceof $mol_icon_information, true);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $eve_testing_props_suite($eve_avatar, {
-        samples: {
-            'name': 'Ann Lee',
-            'uri': 'https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg',
-            'colors': 'medium',
-            'variant': 'solid',
-            'initials': 'AL',
-            'size': 'm',
-        },
-    });
-    $eve_testing_conformance($eve_avatar, {
-        attr: {
-            'role': 'img',
-        },
-    });
-    $mol_test({
-        'avatar: initials are built from name words'($) {
-            const view = $eve_testing_make($eve_avatar, $, { name: () => 'Ann Lee' });
-            $mol_assert_equal($eve_testing_channel(view, 'initials')(), 'AL');
-            $mol_assert_equal($eve_testing_dom(view).textContent, 'AL');
-        },
-        'avatar: empty name falls back to question mark'($) {
-            const view = $eve_testing_make($eve_avatar, $);
-            $mol_assert_equal($eve_testing_channel(view, 'initials')(), '?');
-        },
-        'avatar: label role only without image'($) {
-            const plain = $eve_testing_make($eve_avatar, $, { name: () => 'Ann Lee' });
-            $eve_testing_dom(plain);
-            $mol_assert_equal($eve_testing_attr(plain, 'role'), 'img');
-            $mol_assert_equal($eve_testing_attr(plain, 'aria-label'), 'Ann Lee');
-            const photo = $eve_testing_make($eve_avatar, $, {
-                name: () => 'Ann Lee',
-                uri: () => 'https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg',
-            });
-            const node = $eve_testing_dom(photo);
-            $mol_assert_equal(node.getAttribute('role'), null);
-            $mol_assert_equal(node.querySelector('img') !== null, true);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    // Ключевые слоты `avatar_*( id )` без ключа не читаются ($mol_mem_key
-    // требует id) — гоняются как диспетчеры пункта с probe-ключом.
-    $eve_testing_props_suite($eve_avatar_group, {
-        handlers: [
-            'avatar_name',
-            'avatar_uri',
-        ],
-        samples: {
-            'avatar_name': 'probe',
-            'avatar_uri': 'probe',
-            'avatars': { a: 'Alice Smith', b: 'Bob Jones' },
-            'group_aria_label': 'Team',
-            'gap': '0.25rem',
-        },
-    });
-    $mol_test({
-        'avatar_group: stacked avatars come from the avatars dict'($) {
-            const view = $eve_testing_make($eve_avatar_group, $, {
-                avatars: () => ({ a: 'Alice Smith', b: 'Bob Jones' }),
-            });
-            $mol_assert_equal(view.avatar_ids(), ['a', 'b']);
-            $mol_assert_equal(view.Avatars().length, 2);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $eve_testing_props_suite($eve_card, {
-        samples: {
-            'content': ['Card body text'],
-            'direction': 'column',
-            'colors': 'low',
-        },
-    });
-    $mol_test({
-        'card: title and content render together'($) {
-            const view = $eve_testing_make($eve_card, $, {
-                title: () => 'Card title',
-                content: () => ['Card body text'],
-            });
-            const node = $eve_testing_dom(view);
-            const text = node.textContent ?? '';
-            $mol_assert_equal(text.includes('Card title'), true);
-            $mol_assert_equal(text.includes('Card body text'), true);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $eve_testing_props_suite($eve_chip, {
-        samples: {
-            'label': 'Tag',
-            'remove_hint': 'Remove tag',
-            'colors': 'low',
-            'variant': 'soft',
-            'size': 's',
-        },
-    });
-    $mol_test({
-        'chip: label renders inside the group'($) {
-            const view = $eve_testing_make($eve_chip, $, { label: () => 'Tag' });
-            const node = $eve_testing_dom(view);
-            $mol_assert_equal(view.label(), 'Tag');
-            $mol_assert_equal(node.textContent?.includes('Tag'), true);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $eve_testing_props_suite($eve_empty, {
-        samples: {
-            'description': 'No items yet',
-            'action': ['Retry'],
-            'direction': 'column',
-            'align_items': 'center',
-            'justify_content': 'center',
-            'gap': '1rem',
-            'colors': 'low',
-            'variant': 'ghost',
-        },
-    });
-    $eve_testing_conformance($eve_empty, {
-        role: 'region',
-        attr: {
-            'role': 'region',
-        },
-    });
-    $mol_test({
-        'empty: region is labelled by its title'($) {
-            const view = $eve_testing_make($eve_empty, $, { title: () => 'Saved drafts' });
-            $eve_testing_dom(view);
-            $mol_assert_equal($eve_testing_attr(view, 'aria-label'), 'Saved drafts');
-        },
-        'empty: description and actions render below the title'($) {
-            const view = $eve_testing_make($eve_empty, $, {
-                title: () => 'Nothing here',
-                description: () => 'Try another filter',
-                action: () => ['Reset'],
-            });
-            const node = $eve_testing_dom(view);
-            const text = node.textContent ?? '';
-            $mol_assert_equal(text.includes('Nothing here'), true);
-            $mol_assert_equal(text.includes('Try another filter'), true);
-            $mol_assert_equal(text.includes('Reset'), true);
-            $mol_assert_equal(node.querySelector('[mol_view_error]'), null);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $eve_testing_props_suite($eve_pagination, {
-        samples: {
-            'pagination_label': 'Pages',
-            'page': 1,
-            'page_count': 3,
-            'page_click': '2',
-            'prev_label': 'Previous',
-            'next_label': 'Next',
-        },
-    });
-    $mol_test({
-        'pagination: page stays within bounds'($) {
-            const view = $eve_testing_make($eve_pagination, $, { page_count: () => 3 });
-            const channel = (next) => view.page(next);
-            channel(2);
-            $mol_assert_equal(channel(), 2);
-            channel(99);
-            $mol_assert_equal(channel(), 3);
-            channel(-5);
-            $mol_assert_equal(channel(), 1);
-        },
-        'pagination: prev and next walk the pages'($) {
-            const view = $eve_testing_make($eve_pagination, $, { page_count: () => 3 });
-            view.page(2);
-            view.prev_click($eve_testing_click_event());
-            $mol_assert_equal(view.page(), 1);
-            $mol_assert_equal(view.prev_disabled(), true);
-            view.prev_click($eve_testing_click_event());
-            $mol_assert_equal(view.page(), 1);
-            view.next_click($eve_testing_click_event());
-            $mol_assert_equal(view.page(), 2);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $eve_testing_props_suite($eve_slider, {
-        samples: {
-            'label': 'Volume',
-            'min': 10,
-            'max': 50,
-            'step': 5,
-            'value': 25,
-            'direction': 'column',
-            'gap': '0.5rem',
-        },
-    });
-    $mol_test({
-        'slider: value clamps between min and max'($) {
-            const view = $eve_testing_make($eve_slider, $, { min: () => 10, max: () => 50, step: () => 5 });
-            $eve_testing_channel(view, 'value')(25);
-            $mol_assert_equal($eve_testing_channel(view, 'value')(), 25);
-            $eve_testing_channel(view, 'value')(500);
-            $mol_assert_equal($eve_testing_channel(view, 'value')(), 50);
-            $eve_testing_channel(view, 'value')(-1);
-            $mol_assert_equal($eve_testing_channel(view, 'value')(), 10);
-        },
-        'slider: range input reflects value bounds'($) {
-            const view = $eve_testing_make($eve_slider, $, { min: () => 10, max: () => 50, step: () => 5 });
-            $eve_testing_channel(view, 'value')(25);
-            const node = $eve_testing_dom(view);
-            const input = node.querySelector('input');
-            $mol_assert_equal(input?.getAttribute('min'), '10');
-            $mol_assert_equal(input?.getAttribute('max'), '50');
-            $mol_assert_equal(input?.getAttribute('step'), '5');
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
     class $eve_radio_test extends $eve_radio {
         name_text = '';
         value_text = '';
@@ -36245,7 +36416,12 @@ var $;
             'group_name': 'lang',
             'value': 'a',
             'options': { a: 'Apple' },
+            'char_of': 'a',
+            'focus_option': 'probe',
+            'nearest_id': [],
+            'typeahead_push': 'a',
             'option_activatable': 'probe',
+            'option_active': 'probe',
             'option_aria_disabled': 'probe',
             'option_disabled': 'probe',
             'option_dom_id': 'probe',
@@ -36253,14 +36429,22 @@ var $;
             'option_label': 'probe',
             'option_navigable': 'probe',
             'option_row': 'probe',
+            'option_select': 'probe',
             'option_selected': 'probe',
+            'option_tab_index': 'probe',
             'option_typeahead': 'probe',
             'option_value': 'probe',
         },
-        // Ключевые слоты реестра (`option_*( id )` — $mol_mem_key требует ключ):
-        // гоняются как диспетчеры пункта с probe-ключом.
+        // Ключевые слоты реестра (`option_*( id )` — $mol_mem_key требует ключ) и
+        // probe-хелперы наследия `$eve_composite`: гоняются как диспетчеры пункта
+        // с probe-ключом.
         handlers: [
+            'char_of',
+            'focus_option',
+            'nearest_id',
+            'typeahead_push',
             'option_activatable',
+            'option_active',
             'option_aria_disabled',
             'option_disabled',
             'option_dom_id',
@@ -36268,7 +36452,9 @@ var $;
             'option_label',
             'option_navigable',
             'option_row',
+            'option_select',
             'option_selected',
+            'option_tab_index',
             'option_typeahead',
             'option_value',
         ],
@@ -36309,6 +36495,11 @@ var $;
             $mol_assert_equal(view.option_selected('b'), true);
             $mol_assert_equal(view.Option('b').checked(), true);
             $mol_assert_equal(view.Option('a').checked(), false);
+        },
+        'radio group: composite keyboard stays out of native radios'($) {
+            const view = group_make($);
+            const events = view.event();
+            $mol_assert_equal(events['keydown'] ?? null, null);
         },
     });
 })($ || ($ = {}));
@@ -36551,78 +36742,6 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    function textarea_make($) {
-        const view = new $eve_input_textarea();
-        view.$ = $;
-        return view;
-    }
-    function textarea_node(view) {
-        return view.control().dom_node();
-    }
-    $eve_testing_props_suite($eve_input_textarea, {
-        samples: {
-            'value': 'line 1\nline 2',
-            'length_max': 100,
-            'clearable': true,
-            'label': 'Message',
-            'descr': 'Hint',
-            'error': 'Boom',
-            'error_visible': true,
-            'required': true,
-        },
-    });
-    $eve_testing_conformance($eve_input_textarea, {
-        channels: {
-            'value': 'Hello',
-            'hint': 'Comment',
-            'length_max': 100,
-        },
-    });
-    $eve_testing_field({
-        make: textarea_make,
-        label: view => view.Label(),
-        control: view => view.control(),
-        descr: view => view.Descr(),
-        error: view => view.Error(),
-        set_descr: (view, text) => { view.descr(text); },
-        set_error: (view, text, visible) => {
-            view.error(text);
-            view.error_visible(visible);
-        },
-        set_required: (view, on) => { view.required(on); },
-    });
-    $mol_test({
-        'input: textarea is a multiline stock control'($) {
-            const view = textarea_make($);
-            $eve_testing_dom(view);
-            $mol_assert_equal(textarea_node(view).tagName.toLowerCase(), 'textarea');
-            $mol_assert_equal($eve_testing_attr(view.control(), 'type'), null);
-        },
-        'input: textarea value round trip'($) {
-            const view = textarea_make($);
-            view.value('line 1\nline 2');
-            $eve_testing_dom(view);
-            $mol_assert_equal(view.value(), 'line 1\nline 2');
-            $mol_assert_equal(textarea_node(view).value, 'line 1\nline 2');
-        },
-        'input: textarea readonly and disabled forms'($) {
-            const view = textarea_make($);
-            $eve_testing_dom(view);
-            view.readonly(true);
-            view.dom_tree();
-            $mol_assert_equal(textarea_node(view).readOnly, true);
-            view.disabled(true);
-            view.dom_tree();
-            $mol_assert_equal(textarea_node(view).disabled, true);
-            $mol_assert_equal($eve_testing_attr(view.control(), 'aria-disabled'), 'true');
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
     function switch_make($) {
         const view = new $eve_input_logical_switch();
         view.$ = $;
@@ -36819,20 +36938,31 @@ var $;
     $eve_testing_props_suite($eve_segmented_option, {
         samples: {
             'label': 'Option',
-            'selected': false,
+            'selected': true,
         },
     });
     $mol_test({
-        'segmented_option: selected mirrors into tab semantics'($) {
+        'segmented_option: selected mirrors into radio semantics'($) {
             const view = $eve_testing_make($eve_segmented_option, $, {
                 label: () => 'Option',
                 selected: () => true,
             });
             const node = $eve_testing_dom(view);
             $mol_assert_equal(node.getAttribute('aria-checked'), 'true');
-            $mol_assert_equal(node.getAttribute('aria-selected'), 'true');
             $mol_assert_equal(node.getAttribute('eve_selected'), 'true');
-            $mol_assert_equal(node.getAttribute('role'), 'tab');
+            $mol_assert_equal(node.getAttribute('role'), 'radio');
+            // role=radio не несёт aria-selected (строгий a11y-линт)
+            $mol_assert_equal(node.getAttribute('aria-selected'), null);
+        },
+        'segmented_option: unchecked option stays in the group'($) {
+            const view = $eve_testing_make($eve_segmented_option, $, {
+                label: () => 'Option',
+                selected: () => false,
+            });
+            const node = $eve_testing_dom(view);
+            $mol_assert_equal(node.getAttribute('aria-checked'), 'false');
+            $mol_assert_equal(node.getAttribute('eve_selected'), null);
+            $mol_assert_equal(node.getAttribute('role'), 'radio');
         },
     });
 })($ || ($ = {}));
@@ -36845,6 +36975,10 @@ var $;
     // ($mol_mem_key требует id) — гоняются как диспетчеры пункта с probe-ключом.
     $eve_testing_props_suite($eve_segmented, {
         handlers: [
+            'char_of',
+            'focus_option',
+            'nearest_id',
+            'typeahead_push',
             'option_activatable',
             'option_aria_disabled',
             'option_click',
@@ -36855,11 +36989,17 @@ var $;
             'option_label',
             'option_navigable',
             'option_row',
+            'option_select',
             'option_selected',
+            'option_tab_index',
             'option_typeahead',
             'option_value',
         ],
         samples: {
+            'char_of': 'a',
+            'focus_option': 'probe',
+            'nearest_id': [],
+            'typeahead_push': 'a',
             'option_activatable': 'probe',
             'option_aria_disabled': 'probe',
             'option_click': 'probe',
@@ -36870,7 +37010,9 @@ var $;
             'option_label': 'probe',
             'option_navigable': 'probe',
             'option_row': 'probe',
+            'option_select': 'probe',
             'option_selected': 'probe',
+            'option_tab_index': 'probe',
             'option_typeahead': 'probe',
             'option_value': 'probe',
             'value': 'home',
@@ -36886,6 +37028,395 @@ var $;
             view.option_click('profile', $eve_testing_click_event());
             $mol_assert_equal(view.value(), 'profile');
             $mol_assert_equal(view.option_selected('profile'), true);
+        },
+        'segmented: radiogroup with roving tab stop'($) {
+            const view = $eve_testing_make($eve_segmented, $, {
+                options: () => ({ home: 'Home', profile: 'Profile' }),
+            });
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'role'), 'radiogroup');
+            $mol_assert_equal(view.option_tab_index('home'), 0);
+            $mol_assert_equal(view.option_tab_index('profile'), -1);
+        },
+        'segmented: arrows move and select the segment (radio group semantics)'($) {
+            const view = $eve_testing_make($eve_segmented, $, {
+                options: () => ({ home: 'Home', profile: 'Profile', settings: 'Settings' }),
+            });
+            view.event_key($eve_testing_key_event($mol_keyboard_code.right));
+            $mol_assert_equal(view.active_id(), 'profile');
+            $mol_assert_equal(view.value(), 'profile');
+            view.event_key($eve_testing_key_event($mol_keyboard_code.left));
+            $mol_assert_equal(view.value(), 'home');
+            view.event_key($eve_testing_key_event($mol_keyboard_code.end));
+            $mol_assert_equal(view.value(), 'settings');
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    function textarea_make($) {
+        const view = new $eve_input_textarea();
+        view.$ = $;
+        return view;
+    }
+    function textarea_node(view) {
+        return view.control().dom_node();
+    }
+    $eve_testing_props_suite($eve_input_textarea, {
+        samples: {
+            'value': 'line 1\nline 2',
+            'length_max': 100,
+            'clearable': true,
+            'label': 'Message',
+            'descr': 'Hint',
+            'error': 'Boom',
+            'error_visible': true,
+            'required': true,
+        },
+    });
+    $eve_testing_conformance($eve_input_textarea, {
+        channels: {
+            'value': 'Hello',
+            'hint': 'Comment',
+            'length_max': 100,
+        },
+    });
+    $eve_testing_field({
+        make: textarea_make,
+        label: view => view.Label(),
+        control: view => view.control(),
+        descr: view => view.Descr(),
+        error: view => view.Error(),
+        set_descr: (view, text) => { view.descr(text); },
+        set_error: (view, text, visible) => {
+            view.error(text);
+            view.error_visible(visible);
+        },
+        set_required: (view, on) => { view.required(on); },
+    });
+    $mol_test({
+        'input: textarea is a multiline stock control'($) {
+            const view = textarea_make($);
+            $eve_testing_dom(view);
+            $mol_assert_equal(textarea_node(view).tagName.toLowerCase(), 'textarea');
+            $mol_assert_equal($eve_testing_attr(view.control(), 'type'), null);
+        },
+        'input: textarea value round trip'($) {
+            const view = textarea_make($);
+            view.value('line 1\nline 2');
+            $eve_testing_dom(view);
+            $mol_assert_equal(view.value(), 'line 1\nline 2');
+            $mol_assert_equal(textarea_node(view).value, 'line 1\nline 2');
+        },
+        'input: textarea readonly and disabled forms'($) {
+            const view = textarea_make($);
+            $eve_testing_dom(view);
+            view.readonly(true);
+            view.dom_tree();
+            $mol_assert_equal(textarea_node(view).readOnly, true);
+            view.disabled(true);
+            view.dom_tree();
+            $mol_assert_equal(textarea_node(view).disabled, true);
+            $mol_assert_equal($eve_testing_attr(view.control(), 'aria-disabled'), 'true');
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_slider, {
+        samples: {
+            'label': 'Volume',
+            'min': 10,
+            'max': 50,
+            'step': 5,
+            'value': 25,
+            'direction': 'column',
+            'gap': '0.5rem',
+        },
+    });
+    $mol_test({
+        'slider: value clamps between min and max'($) {
+            const view = $eve_testing_make($eve_slider, $, { min: () => 10, max: () => 50, step: () => 5 });
+            $eve_testing_channel(view, 'value')(25);
+            $mol_assert_equal($eve_testing_channel(view, 'value')(), 25);
+            $eve_testing_channel(view, 'value')(500);
+            $mol_assert_equal($eve_testing_channel(view, 'value')(), 50);
+            $eve_testing_channel(view, 'value')(-1);
+            $mol_assert_equal($eve_testing_channel(view, 'value')(), 10);
+        },
+        'slider: range input reflects value bounds'($) {
+            const view = $eve_testing_make($eve_slider, $, { min: () => 10, max: () => 50, step: () => 5 });
+            $eve_testing_channel(view, 'value')(25);
+            const node = $eve_testing_dom(view);
+            const input = node.querySelector('input');
+            $mol_assert_equal(input?.getAttribute('min'), '10');
+            $mol_assert_equal(input?.getAttribute('max'), '50');
+            $mol_assert_equal(input?.getAttribute('step'), '5');
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_card, {
+        samples: {
+            'content': ['Card body text'],
+            'direction': 'column',
+            'colors': 'low',
+        },
+    });
+    $mol_test({
+        'card: title and content render together'($) {
+            const view = $eve_testing_make($eve_card, $, {
+                title: () => 'Card title',
+                content: () => ['Card body text'],
+            });
+            const node = $eve_testing_dom(view);
+            const text = node.textContent ?? '';
+            $mol_assert_equal(text.includes('Card title'), true);
+            $mol_assert_equal(text.includes('Card body text'), true);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_avatar, {
+        samples: {
+            'name': 'Ann Lee',
+            'uri': 'https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg',
+            'colors': 'medium',
+            'variant': 'solid',
+            'initials': 'AL',
+            'size': 'm',
+        },
+    });
+    $eve_testing_conformance($eve_avatar, {
+        attr: {
+            'role': 'img',
+        },
+    });
+    $mol_test({
+        'avatar: initials are built from name words'($) {
+            const view = $eve_testing_make($eve_avatar, $, { name: () => 'Ann Lee' });
+            $mol_assert_equal($eve_testing_channel(view, 'initials')(), 'AL');
+            $mol_assert_equal($eve_testing_dom(view).textContent, 'AL');
+        },
+        'avatar: empty name falls back to question mark'($) {
+            const view = $eve_testing_make($eve_avatar, $);
+            $mol_assert_equal($eve_testing_channel(view, 'initials')(), '?');
+        },
+        'avatar: label role only without image'($) {
+            const plain = $eve_testing_make($eve_avatar, $, { name: () => 'Ann Lee' });
+            $eve_testing_dom(plain);
+            $mol_assert_equal($eve_testing_attr(plain, 'role'), 'img');
+            $mol_assert_equal($eve_testing_attr(plain, 'aria-label'), 'Ann Lee');
+            const photo = $eve_testing_make($eve_avatar, $, {
+                name: () => 'Ann Lee',
+                uri: () => 'https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg',
+            });
+            const node = $eve_testing_dom(photo);
+            $mol_assert_equal(node.getAttribute('role'), null);
+            $mol_assert_equal(node.querySelector('img') !== null, true);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    // Ключевые слоты `avatar_*( id )` без ключа не читаются ($mol_mem_key
+    // требует id) — гоняются как диспетчеры пункта с probe-ключом.
+    $eve_testing_props_suite($eve_avatar_group, {
+        handlers: [
+            'avatar_name',
+            'avatar_uri',
+        ],
+        samples: {
+            'avatar_name': 'probe',
+            'avatar_uri': 'probe',
+            'avatars': { a: 'Alice Smith', b: 'Bob Jones' },
+            'group_aria_label': 'Team',
+            'gap': '0.25rem',
+        },
+    });
+    $mol_test({
+        'avatar_group: stacked avatars come from the avatars dict'($) {
+            const view = $eve_testing_make($eve_avatar_group, $, {
+                avatars: () => ({ a: 'Alice Smith', b: 'Bob Jones' }),
+            });
+            $mol_assert_equal(view.avatar_ids(), ['a', 'b']);
+            $mol_assert_equal(view.Avatars().length, 2);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_chip, {
+        samples: {
+            'label': 'Tag',
+            'remove_hint': 'Remove tag',
+            'colors': 'low',
+            'variant': 'soft',
+            'size': 's',
+        },
+    });
+    $mol_test({
+        'chip: label renders inside the group'($) {
+            const view = $eve_testing_make($eve_chip, $, { label: () => 'Tag' });
+            const node = $eve_testing_dom(view);
+            $mol_assert_equal(view.label(), 'Tag');
+            $mol_assert_equal(node.textContent?.includes('Tag'), true);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_empty, {
+        samples: {
+            'description': 'No items yet',
+            'action': ['Retry'],
+            'direction': 'column',
+            'align_items': 'center',
+            'justify_content': 'center',
+            'gap': '1rem',
+            'colors': 'low',
+            'variant': 'ghost',
+        },
+    });
+    $eve_testing_conformance($eve_empty, {
+        role: 'region',
+        attr: {
+            'role': 'region',
+        },
+    });
+    $mol_test({
+        'empty: region is labelled by its title'($) {
+            const view = $eve_testing_make($eve_empty, $, { title: () => 'Saved drafts' });
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'aria-label'), 'Saved drafts');
+        },
+        'empty: description and actions render below the title'($) {
+            const view = $eve_testing_make($eve_empty, $, {
+                title: () => 'Nothing here',
+                description: () => 'Try another filter',
+                action: () => ['Reset'],
+            });
+            const node = $eve_testing_dom(view);
+            const text = node.textContent ?? '';
+            $mol_assert_equal(text.includes('Nothing here'), true);
+            $mol_assert_equal(text.includes('Try another filter'), true);
+            $mol_assert_equal(text.includes('Reset'), true);
+            $mol_assert_equal(node.querySelector('[mol_view_error]'), null);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_pagination, {
+        samples: {
+            'pagination_label': 'Pages',
+            'page': 1,
+            'page_count': 3,
+            'page_click': '2',
+            'prev_label': 'Previous',
+            'next_label': 'Next',
+        },
+    });
+    $mol_test({
+        'pagination: page stays within bounds'($) {
+            const view = $eve_testing_make($eve_pagination, $, { page_count: () => 3 });
+            const channel = (next) => view.page(next);
+            channel(2);
+            $mol_assert_equal(channel(), 2);
+            channel(99);
+            $mol_assert_equal(channel(), 3);
+            channel(-5);
+            $mol_assert_equal(channel(), 1);
+        },
+        'pagination: prev and next walk the pages'($) {
+            const view = $eve_testing_make($eve_pagination, $, { page_count: () => 3 });
+            view.page(2);
+            view.prev_click($eve_testing_click_event());
+            $mol_assert_equal(view.page(), 1);
+            $mol_assert_equal(view.prev_disabled(), true);
+            view.prev_click($eve_testing_click_event());
+            $mol_assert_equal(view.page(), 1);
+            view.next_click($eve_testing_click_event());
+            $mol_assert_equal(view.page(), 2);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_alert, {
+        samples: {
+            'message': ['Saved!'],
+            'description': ['Your changes are live.'],
+            'colors': 'warning',
+            'variant': 'soft',
+            'enabled': false,
+            'direction': 'row',
+            'align_items': 'center',
+            'justify_content': 'flex-start',
+            'gap': '0.5rem',
+        },
+    });
+    $eve_testing_conformance($eve_alert, {
+        role: 'alert',
+        attr: {
+            'role': 'alert',
+            'eve_alert_with_description': null,
+        },
+    });
+    $mol_test({
+        'alert: close dismisses the alert'($) {
+            const view = $eve_testing_make($eve_alert, $);
+            $mol_assert_equal(view.enabled(), true);
+            view.close($eve_testing_click_event());
+            $mol_assert_equal(view.enabled(), false);
+        },
+        'alert: description flag only appears with a description'($) {
+            const brief = $eve_testing_make($eve_alert, $, { message: () => ['Hi'] });
+            $eve_testing_dom(brief);
+            $mol_assert_equal($eve_testing_attr(brief, 'eve_alert_with_description'), null);
+            const verbose = $eve_testing_make($eve_alert, $, {
+                message: () => ['Hi'],
+                description: () => ['More'],
+            });
+            $eve_testing_dom(verbose);
+            $mol_assert_equal($eve_testing_attr(verbose, 'eve_alert_with_description'), 'true');
+        },
+        'alert: icon follows alert color'($) {
+            const success = $eve_testing_make($eve_alert, $, { colors: () => 'success' });
+            $mol_assert_equal(success.Icon() instanceof $mol_icon_check_circle, true);
+            const danger = $eve_testing_make($eve_alert, $, { colors: () => 'danger' });
+            $mol_assert_equal(danger.Icon() instanceof $mol_icon_close_circle, true);
+            const info = $eve_testing_make($eve_alert, $, { colors: () => 'info' });
+            $mol_assert_equal(info.Icon() instanceof $mol_icon_information, true);
         },
     });
 })($ || ($ = {}));

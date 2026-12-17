@@ -1028,12 +1028,45 @@ $eve_tab $eve_button
 	variant? \text
 	colors <= tab_colors \primary
 	selected? false
+	aria_controls? \
 	attr *
 		^
 		eve_selected <= selected? false
 		aria-checked <= aria_checked \false
 		role \tab
 		aria-selected <= aria_checked
+		aria-controls <= aria_controls_valid null string
+
+$eve_tab_panel $eve_surface
+	label_id? \
+	content? /
+	attr *
+		^
+		role \tabpanel
+		tabindex 0
+		aria-labelledby <= label_id_valid null string
+	sub <= content /
+
+$eve_tab_container $eve_surface
+	value? \
+	spreads *
+	spread_title* \
+	option_panel_id* \
+	tab_label_id \
+	option_selected* false
+	option_click*?event null
+	content /
+	sub /
+		<= Tabs $eve_tab_group
+			value? <=> value?
+			options <= tabs /
+			option_label* <= spread_title*
+			option_selected* <= option_selected*
+			option_click*?event <=> option_click*?event
+			option_controls* <= option_panel_id*
+		<= Content $eve_tab_panel
+			label_id <= tab_label_id
+			sub <= content
 
 $eve_collection $eve_surface
 	option_ids /string
@@ -1070,7 +1103,7 @@ $eve_composite $eve_collection
 		^
 		keydown? <=> event_key? null
 
-$eve_selection_single $eve_collection
+$eve_selection_single $eve_composite
 	options *
 	value? \
 	option_ids /string
@@ -1080,6 +1113,11 @@ $eve_selection_single $eve_collection
 	option_click*?event null
 
 $eve_tab_group $eve_selection_single
+	- Строй вкладок (WAI-ARIA APG tablist): одна таб-остановка на группу
+	- (roving tabindex `option_tab_index*`), стрелки/Home/End/typeahead — ядро
+	- composite; связь язычка с панелью — `option_controls*` (aria-controls).
+	orientation? \horizontal
+	option_controls* \
 	attr *
 		^
 		role \tablist
@@ -1091,24 +1129,9 @@ $eve_tab_group $eve_selection_single
 				<= Option* $eve_tab
 					label <= option_label*
 					selected <= option_selected*
+					tab_index <= option_tab_index*
+					aria_controls <= option_controls*
 					event_click?event <=> option_click*?event
-
-$eve_tab_container $eve_surface
-	value? \
-	spreads *
-	spread_title* \
-	option_selected* false
-	option_click*?event null
-	content /
-	sub /
-		<= Tabs $eve_tab_group
-			value? <=> value?
-			options <= tabs /
-			option_label* <= spread_title*
-			option_selected* <= option_selected*
-			option_click*?event <=> option_click*?event
-		<= Content $eve_surface
-			sub <= content
 
 $eve_app_page_sb_playground $mol_book2
 	component_name \Live_component
@@ -1206,9 +1229,15 @@ $eve_menu_link $mol_link
 	size? \m
 	selected? null
 
+$eve_app_page_sb_menu_group $eve_text
+	text_role \caption
+	content <= title \
+
 $eve_app_page_sb_catalog $mol_book2_catalog
 	- Пустой разворот книги (заглушка) каталогу не нужна: рисуем свои развороты
 	Placeholder null
+	- Имя группы пункта меню; пусто — без заголовка группы
+	menu_group_of* \
 	- Каркас бокового меню — страница eve_page с фоном уровня поверхности
 	Menu $eve_page
 		title <= menu_title
@@ -1223,6 +1252,9 @@ $eve_app_page_sb_catalog $mol_book2_catalog
 	Menu_link* $eve_menu_link
 		arg <= menu_link_arg*
 		sub <= menu_link_content*
+	- Заголовки групп — мелкий неакцентный текст перед первым пунктом своей группы
+	Menu_group* $eve_app_page_sb_menu_group
+		title <= menu_group_of*
 
 $eve_app_page_components_surface $eve_app_page_sb_page
 	title \Surface
@@ -1410,118 +1442,6 @@ $eve_app_page_components_text $eve_app_page_sb_page
 										<= Demo_btn $eve_button_inline
 											label \Button inline
 
-$eve_app_page_components_link $eve_app_page_sb_page
-	title \Link
-	Head null
-	body /
-		<= Playground_live $eve_app_page_sb_playground
-			component_name \Live_link
-			default_source \
-				\Live_link $eve_link
-				\	content \Follow link
-				\	text_align \start
-				\	font_weight_override? null
-				\	variable_font false
-				\
-
-$eve_app_page_components_menu $eve_app_page_sb_page
-	title \Menu
-	Head null
-	body /
-		<= Menu_catalog $eve_app_page_sb_catalog
-			param \menu
-			spreads *
-				bare <= Bare_page $eve_app_page_sb_page
-					title \Bare
-					body /
-						<= Bare_playground $eve_app_page_sb_playground
-							component_name \Live_menu_link
-							default_source \
-								\Live_menu_link $eve_menu_link
-								\	- Пункт меню: роль и размер берутся из осей поверхностей
-								\	colors \medium
-								\	size \m
-								\	title \Bare item
-								\	arg *
-								\		component \link
-								\
-				roles <= Roles_page $eve_app_page_sb_page
-					title \Roles
-					body /
-						<= Roles_playground $eve_app_page_sb_playground
-							component_name \Live_menu_link_roles
-							default_source \
-								\Live_menu_link_roles $eve_flex
-								\	- Пункты меню в ролях поверхностей
-								\	direction \column
-								\	sub /
-								\		<= Primary_item $eve_menu_link
-								\			colors \primary
-								\			title \Primary item
-								\			arg *
-								\				component \link
-								\		<= Danger_item $eve_menu_link
-								\			colors \danger
-								\			title \Danger item
-								\			arg *
-								\				component \link
-								\		<= High_item $eve_menu_link
-								\			colors \high
-								\			title \High item
-								\			arg *
-								\				component \link
-								\
-				sizes <= Sizes_page $eve_app_page_sb_page
-					title \Sizes
-					body /
-						<= Sizes_playground $eve_app_page_sb_playground
-							component_name \Live_menu_link_sizes
-							default_source \
-								\Live_menu_link_sizes $eve_flex
-								\	- Пункты меню в размерах поверхностей
-								\	direction \column
-								\	sub /
-								\		<= Small_item $eve_menu_link
-								\			size \s
-								\			title \Small item
-								\			arg *
-								\				component \link
-								\		<= Medium_item $eve_menu_link
-								\			size \m
-								\			title \Medium item
-								\			arg *
-								\				component \link
-								\		<= Large_item $eve_menu_link
-								\			size \l
-								\			title \Large item
-								\			arg *
-								\				component \link
-								\
-				selected <= Selected_page $eve_app_page_sb_page
-					title \Selected
-					body /
-						<= Selected_playground $eve_app_page_sb_playground
-							component_name \Live_menu_link_selected
-							default_source \
-								\Live_menu_link_selected $eve_flex
-								\	- Подпись выбранного пункта пока держится на состояниях роли
-								\	direction \column
-								\	sub /
-								\		<= First_item $eve_menu_link
-								\			title \First item
-								\			arg *
-								\				component \link
-								\		<= Second_item $eve_menu_link
-								\			selected true
-								\			title \Selected item
-								\			arg *
-								\				component \link
-								\		<= Third_item $eve_menu_link
-								\			title \Third item
-								\			arg *
-								\				component \link
-								\
-
 $eve_app_page_components_flex $eve_app_page_sb_page
 	title \Flex
 	body /
@@ -1592,390 +1512,141 @@ $eve_app_page_components_button $eve_app_page_sb_page
 				- sizes <= Sizes $eve_app_page_components_button_sizes
 				- states <= States $eve_app_page_components_button_states
 
-$eve_alert $eve_flex
-	colors? \info
-	variant? \soft
-	enabled? true
-	close?event null
-	attr *
-		^
-		role \alert
-	sub /
-		<= Icon $mol_icon
-		<= Content $eve_surface
-			sub /
-				<= Message $eve_surface
-					sub <= message /
-				<= Description $eve_surface
-					sub <= description /
-		<= Close_button $eve_button
-			variant \ghost
-			- colors \lowest
-			click? <=> close?
-			sub /
-				<= Close_icon $mol_icon_close
-
+$eve_app_page_components_link $eve_app_page_sb_page
+	title \Link
+	Head null
+	body /
+		<= Playground_live $eve_app_page_sb_playground
+			component_name \Live_link
+			default_source \
+				\Live_link $eve_link
+				\	content \Follow link
+				\	text_align \start
+				\	font_weight_override? null
+				\	variable_font false
+				\
 
 $mol_icon_check $mol_icon path \M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z
 
-$mol_icon_check_circle $mol_icon path \M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z
-
-$mol_icon_information $mol_icon path \M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z
-
-$mol_icon_alert $mol_icon path \M13 14H11V9H13M13 18H11V16H13M1 21H23L12 2L1 21Z
-
-$mol_icon_close_circle $mol_icon path \M12,2C17.53,2 22,6.47 22,12C22,17.53 17.53,22 12,22C6.47,22 2,17.53 2,12C2,6.47 6.47,2 12,2M15.59,7L12,10.59L8.41,7L7,8.41L10.59,12L7,15.59L8.41,17L12,13.41L15.59,17L17,15.59L13.41,12L17,8.41L15.59,7Z
-
-$eve_app_page_components_alert $eve_app_page_sb_page
-	Head null
-	title @ \Alert
-	body /
-		<= Overview_page $eve_app_page_sb_page
-			title null
-			body /
-				<= Overview $eve_surface
-					sub /
-						<= Playground $eve_app_page_sb_playground
-							component_name \Live_alert
-							default_source \
-								\Live_alert $eve_alert
-								\	- Edit values of Alert component
-								\	colors \info
-								\	variant \soft
-								\	message /
-								\		\This is an alert message
-								\	description /
-								\		\This is a detailed description providing additional context.
-								\	- Icon null
-								\	- Close_button null
-								\
-		<= Variants_page $eve_app_page_sb_page
-			title @ \Variants
-			body /
-				<= Variants $eve_surface
-					sub /
-						<= Info_alert $eve_alert
-							colors \info
-							message / \Info alert message
-						<= Success_alert $eve_alert
-							colors \success
-							message / \Success alert message
-						<= Warning_alert $eve_alert
-							colors \warning
-							message / \Warning alert message
-						<= Error_alert $eve_alert
-							colors \danger
-							message / \Error alert message
-		<= With_description_page $eve_app_page_sb_page
-			title @ \With Description
-			body /
-				<= With_description $eve_surface
-					sub /
-						<= Description_alert $eve_alert
-							colors \info
-							message / \Alert with description
-							description / \This is a detailed description of the alert. It provides additional context and information.
-		<= Closable_page $eve_app_page_sb_page
-			title @ \Closable
-			body /
-				<= Closable $eve_surface
-					sub /
-						<= Closable_alert $eve_alert
-							colors \warning
-							message / \Closable alert
-							description / \You can close this alert by clicking the close button.
-		<= Without_icon_page $eve_app_page_sb_page
-			title @ \Without Icon
-			body /
-				<= Without_icon $eve_surface
-					sub /
-						<= Without_icon_alert $eve_alert
-							colors \info
-							Icon null
-							message / \Alert without icon
-						<= No_close_button_alert $eve_alert
-							colors \success
-							Close_button null
-							message / \Alert without close button
-
-
-$eve_avatar $eve_surface
-	variant? \solid
-	colors? \medium
-	size? \m
-	name \
-	uri \
-
-$eve_avatar_group $eve_flex
-	direction? \row
-	align_items? \center
-	wrap? \nowrap
-	gap? null
-	avatars *
-	avatar_ids /string
-	avatar_name* \
-	avatar_uri* \
-	attr *
-		role \group
-		aria-label <= group_aria_label \
-	sub <= Avatars /
-		<= Avatar* $eve_avatar
-			name <= avatar_name*
-			uri <= avatar_uri*
-
-$eve_app_page_components_avatar $eve_app_page_sb_page
-	title \Avatar
-	Head null
-	body /
-		<= Avatar_catalog $eve_app_page_sb_catalog
-			param \avatar
-			spreads *
-				single <= Single_page $eve_app_page_sb_page
-					title \Single
-					body /
-						<= Row $eve_flex
-							direction \row
-							gap \1rem
-							align_items \center
-							sub /
-								<= Playground_photo $eve_app_page_sb_playground
-									component_name \Live_avatar_photo
-									default_source \
-										\Live_avatar_photo $eve_avatar
-										\	name \W3C
-										\	uri \https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg
-										\
-				group <= Group_page $eve_app_page_sb_page
-					title \Avatar Group
-					body /
-						<= Group_playground $eve_app_page_sb_playground
-							component_name \Live_avatar_group
-							default_source \
-								\Live_avatar_group $eve_avatar_group
-								\	group_aria_label \Team
-								\	avatars *
-								\		a \Alice
-								\		b \Bob
-								\		c \Carol
-								\	- Аватары без картинок: uri пустой, имена из avatars
-								\
-
-$eve_badge $eve_surface
-	variant? \solid
-	colors? \danger
-	size? \xs
+$eve_checkbox $eve_button
+	indeterminate? null
+	disabled? null
+	colors? \primary
+	size null
+	click_toggle? true
 	attr *
 		^
-		role \status
-	sub /
-		<= Text $eve_text
-			variant \text
-			colors? null
-			text_role \badge_text
-			content <= value \
-
-$eve_app_page_components_badge $eve_app_page_sb_page
-	title \Badge
-	Head null
-	body /
-		<= Overview_page $eve_app_page_sb_page
-			title null
-			body /
-				<= Playground $eve_app_page_sb_playground
-					component_name \Live_badge
-					default_source \
-						\Live_badge $eve_badge
-						\	value \7
-						\	colors \danger
-						\
-
-$eve_card $eve_flex
-	direction? \column
-	sub /
-		<= Head $eve_surface
-			variant \ghost
-			sub /
-				<= Title $mol_paragraph
-					title <= title \
-		<= Body $eve_flex
-			direction \column
-			sub <= content /$mol_view_content
-
-
-$eve_app_page_components_card $eve_app_page_sb_page
-	title \Card
-	Head null
-	body /
-		<= Playground $eve_app_page_sb_playground
-			component_name \Live_card
-			default_source \
-				\Live_card $eve_card
-				\	title \My Card Title
-				\	content /
-				\		<= Content_text $mol_paragraph
-				\			title \This is the card content. You can put any components here.
-				\		<= Content_button $eve_button
-				\			sub /
-				\				<= Button_label $mol_paragraph
-				\					title \Action Button
-				\
-
-
-$eve_chip $eve_flex
-	direction \row
-	align_items \center
-	justify_content \flex-start
-	colors? \low
-	variant? \soft
-	size? \s
-	attr *
+		mol_check_checked <= checked? false
+		aria-checked <= aria_checked \false
+		role <= aria_role \checkbox
+	event *
 		^
-		role \group
+		click?event <=> event_click?event null
 	sub /
-		<= Label $eve_text
-			variant \text
-			colors? null
-			text_role \chip_label
-			content <= label \
-		<= Remove $eve_button
-			variant \ghost
-			colors? \lowest
-			size? \xs
-			hint <= remove_hint \Remove
-			click?event <=> remove_click?event null
-			sub /
-				<= Remove_icon $mol_icon_close
+		<= Icon $mol_icon_check
 
-$eve_app_page_components_chip $eve_app_page_sb_page
-	title \Chip
-	Head null
-	body /
-		<= Overview_page $eve_app_page_sb_page
-			title null
-			body /
-				<= Playground $eve_app_page_sb_playground
-					component_name \Live_chip
-					default_source \
-						\Live_chip $eve_chip
-						\	label \Filter
-						\
 
-$mol_icon_inbox $mol_icon path \M19,15H15A3,3 0 0,1 12,18A3,3 0 0,1 9,15H5V5H19M19,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3Z
-
-$eve_empty $eve_flex
-	direction \column
-	align_items \center
-	justify_content \center
-	gap \1rem
-	colors? \low
+$eve_checkbox_labelled $eve_button
 	variant? \ghost
-	attr *
-		^
-		role \region
+	size? \m
+	justify_content? \flex-start
 	sub /
-		<= Icon_wrap $eve_surface
-			variant \ghost
-			colors \lowest
-			sub /
-				<= Icon $mol_icon_inbox
-		<= Title $mol_paragraph
-			title <= title \
-		<= Description $mol_paragraph
-			title <= description \
-		<= Actions $eve_flex
-			direction \row
-			gap \0.5rem
-			sub <= action /
-
-$eve_app_page_components_empty $eve_app_page_sb_page
-	title \Empty
-	Head null
-	body /
-		<= Overview_page $eve_app_page_sb_page
-			title null
-			body /
-				<= Playground $eve_app_page_sb_playground
-					component_name \Live_empty
-					default_source \
-						\Live_empty $eve_empty
-						\	title \No items
-						\	description /
-						\		\Try adjusting filters or add new data.
-						\	action /
-						\		<= Retry $eve_button
-						\			label \Refresh
-						\			colors \primary
-						\			variant \outline
-						\
-
-$eve_pagination $eve_flex
-	direction? \row
-	align_items? \center
-	gap? \0.25rem
-	flex_wrap \wrap
-	attr *
-		^
-		role \navigation
-
-$eve_app_page_components_pagination $eve_app_page_sb_page
-	title \Pagination
-	Head null
-	body /
-		<= Overview_page $eve_app_page_sb_page
-			title null
-			body /
-				<= Playground $eve_app_page_sb_playground
-					component_name \Live_pagination
-					default_source \
-						\Live_pagination $eve_pagination
-						\	page_count 7
-						\	page? 2
-						\
-
-$eve_slider $eve_flex
-	direction \column
-	gap \0.5rem
-	min_str \
-	max_str \
-	step_str \
-	value_str \
-	value_text \
-	sub /
+		<= Checkbox $eve_checkbox
+			checked? <=> checked? false
+			disabled? <=> disabled? false
+			indeterminate? <=> indeterminate? false
 		<= Label $eve_text
 			variant \text
 			colors? null
 			text_role \field_label
 			content <= label \
-		<= Input $mol_view
-			dom_name \input
-			attr *
-				type \range
-				min <= min_str
-				max <= max_str
-				step <= step_str
-				aria_valuetext <= value_text
-			field *
-				value <= value_str
-			event *
-				input?event <=> event_input?event null
 
-$eve_app_page_components_slider $eve_app_page_sb_page
-	title \Slider
+
+$eve_selection_multiple $eve_collection
+	options *
+	option_ids /string
+	option_value* \
+	option_label* \
+	option_selected* false
+	option_disabled* false
+	option_indeterminate* false
+	option_click*?event null
+
+$eve_checkbox_group_labelled $eve_checkbox_labelled
+	sub /
+		<= Checkbox $eve_checkbox
+			click_toggle? false
+			checked? <=> checked? false
+			disabled? <=> disabled? false
+			indeterminate? <=> indeterminate? false
+			event_click?event <=> option_click?event null
+		<= Label $eve_text
+			variant \text
+			colors? null
+			text_role \field_label
+			content <= label \
+
+$eve_checkbox_group $eve_selection_multiple
+	attr *
+		role \group
+		aria-label <= group_aria_label? \Options
+	sub /
+		<= Layout $eve_flex
+			direction \column
+			sub <= Options /
+				<= Option* $eve_checkbox_group_labelled
+					checked <= option_selected*
+					disabled <= option_disabled*
+					indeterminate <= option_indeterminate*
+					label <= option_label*
+					event_click?event <=> option_click*?event
+
+$eve_app_page_components_checkbox $eve_app_page_sb_page
+	title \Checkbox
 	Head null
 	body /
-		<= Overview_page $eve_app_page_sb_page
-			title null
-			body /
-				<= Playground $eve_app_page_sb_playground
-					component_name \Live_slider
-					default_source \
-						\Live_slider $eve_slider
-						\	label \Volume
-						\	value? 40
-						\	min 0
-						\	max 100
-						\	step 5
-						\
+		<= Check_catalog $eve_app_page_sb_catalog
+			param \checkbox
+			spreads *
+				bare <= Bare_page $eve_app_page_sb_page
+					title \Bare
+					body /
+						<= Bare_playground $eve_app_page_sb_playground
+							component_name \Live_checkbox
+							default_source \
+								\Live_checkbox $eve_checkbox
+								\	colors \primary
+								\	checked? true
+								\	disabled? false
+								\	indeterminate? false
+								\
+				labelled <= Labelled_page $eve_app_page_sb_page
+					title \Labelled
+					body /
+						<= Labelled_playground $eve_app_page_sb_playground
+							component_name \Live_checkbox_labelled
+							default_source \
+								\Live_checkbox_labelled $eve_checkbox_labelled
+								\	- Checkbox with label (based on eve_button ghost)
+								\	size? \m
+								\	checked? true
+								\	disabled? false
+								\	indeterminate? false
+								\	label \Accept terms and conditions
+								\
+				group <= Group_page $eve_app_page_sb_page
+					title \Checkbox Group
+					body /
+						<= Group_playground $eve_app_page_sb_playground
+							component_name \Live_checkbox_group
+							default_source \
+								\Live_checkbox_group $eve_checkbox_group
+								\	options *
+								\		a \First
+								\		b \Second
+								\		c \Third
+								\
+
 
 $eve_radio $eve_button
 	disabled? null
@@ -2027,8 +1698,14 @@ $eve_radio_labelled $eve_button
 
 $eve_radio_group $eve_selection_single
 	name <= group_name \
+	- Нативные radio-инпуты сами ходят стрелками (APG radio group): клавиатуру
+	- composite тут отключаем, иначе стрелка двигает пункт дважды
 	attr *
+		^
 		role \radiogroup
+	event *
+		^
+		keydown? null
 	sub /
 		<= Layout $eve_flex
 			direction \column
@@ -2154,204 +1831,6 @@ $eve_input $eve_field
 		enabled <= clear_enabled false
 		click?event <=> clear?event
 
-$eve_input_textarea $eve_input
-	Edit $mol_textarea_edit
-		value? <=> value?
-		hint <= hint
-		keyboard <= keyboard
-		length_max <= length_max
-		attr *
-			^
-			type null
-		field *
-			^
-			disabled <= disabled
-			readOnly <= readonly
-
-$eve_app_page_components_input $eve_app_page_sb_page
-	title \Input
-	Head null
-	body /
-		<= Input_catalog $eve_app_page_sb_catalog
-			param \input
-			spreads *
-				basic <= Basic_page $eve_app_page_sb_page
-					title \Basic
-					body /
-						<= Basic_playground $eve_app_page_sb_playground
-							component_name \Live_input
-							default_source \
-								\Live_input $eve_input
-								\	- Text input: stock $mol_string control inside the field contract
-								\	label \E-mail
-								\	hint \name@domain.com
-								\	value? \me@example.com
-								\	clearable? true
-								\
-				states <= States_page $eve_app_page_sb_page
-					title \States
-					body /
-						<= States_playground $eve_app_page_sb_playground
-							component_name \Live_input_states
-							default_source \
-								\Live_input_states $eve_input
-								\	- Validation contract: describe, visible error, required, limits
-								\	label \Password
-								\	descr \At least 8 characters
-								\	error? \Too short
-								\	error_visible? true
-								\	required? true
-								\	length_max? +32
-								\	type \password
-								\	clearable? true
-								\
-				disabled <= Disabled_page $eve_app_page_sb_page
-					title \Disabled and ReadOnly
-					body /
-						<= Disabled_playground $eve_app_page_sb_playground
-							component_name \Live_input_disabled
-							default_source \
-								\Live_input_disabled $eve_input
-								\	- Disabled and readonly in two forms
-								\	label \Nickname
-								\	value? \eve_user
-								\	disabled? false
-								\	readonly? false
-								\
-				textarea <= Textarea_page $eve_app_page_sb_page
-					title \Textarea
-					body /
-						<= Textarea_playground $eve_app_page_sb_playground
-							component_name \Live_input_textarea
-							default_source \
-								\Live_input_textarea $eve_input_textarea
-								\	- Multiline variant on stock $mol_textarea_edit
-								\	label \Comment
-								\	hint \Say something
-								\	value? \
-								\	descr \Three rows tall
-								\
-
-$eve_checkbox $eve_button
-	indeterminate? null
-	disabled? null
-	colors? \primary
-	size null
-	click_toggle? true
-	attr *
-		^
-		mol_check_checked <= checked? false
-		aria-checked <= aria_checked \false
-		role <= aria_role \checkbox
-	event *
-		^
-		click?event <=> event_click?event null
-	sub /
-		<= Icon $mol_icon_check
-
-
-$eve_checkbox_labelled $eve_button
-	variant? \ghost
-	size? \m
-	justify_content? \flex-start
-	sub /
-		<= Checkbox $eve_checkbox
-			checked? <=> checked? false
-			disabled? <=> disabled? false
-			indeterminate? <=> indeterminate? false
-		<= Label $eve_text
-			variant \text
-			colors? null
-			text_role \field_label
-			content <= label \
-
-
-$eve_selection_multiple $eve_collection
-	options *
-	option_ids /string
-	option_value* \
-	option_label* \
-	option_selected* false
-	option_disabled* false
-	option_indeterminate* false
-	option_click*?event null
-
-$eve_checkbox_group_labelled $eve_checkbox_labelled
-	sub /
-		<= Checkbox $eve_checkbox
-			click_toggle? false
-			checked? <=> checked? false
-			disabled? <=> disabled? false
-			indeterminate? <=> indeterminate? false
-			event_click?event <=> option_click?event null
-		<= Label $eve_text
-			variant \text
-			colors? null
-			text_role \field_label
-			content <= label \
-
-$eve_checkbox_group $eve_selection_multiple
-	attr *
-		role \group
-		aria-label <= group_aria_label? \Options
-	sub /
-		<= Layout $eve_flex
-			direction \column
-			sub <= Options /
-				<= Option* $eve_checkbox_group_labelled
-					checked <= option_selected*
-					disabled <= option_disabled*
-					indeterminate <= option_indeterminate*
-					label <= option_label*
-					event_click?event <=> option_click*?event
-
-$eve_app_page_components_checkbox $eve_app_page_sb_page
-	title \Checkbox
-	Head null
-	body /
-		<= Check_catalog $eve_app_page_sb_catalog
-			param \checkbox
-			spreads *
-				bare <= Bare_page $eve_app_page_sb_page
-					title \Bare
-					body /
-						<= Bare_playground $eve_app_page_sb_playground
-							component_name \Live_checkbox
-							default_source \
-								\Live_checkbox $eve_checkbox
-								\	colors \primary
-								\	checked? true
-								\	disabled? false
-								\	indeterminate? false
-								\
-				labelled <= Labelled_page $eve_app_page_sb_page
-					title \Labelled
-					body /
-						<= Labelled_playground $eve_app_page_sb_playground
-							component_name \Live_checkbox_labelled
-							default_source \
-								\Live_checkbox_labelled $eve_checkbox_labelled
-								\	- Checkbox with label (based on eve_button ghost)
-								\	size? \m
-								\	checked? true
-								\	disabled? false
-								\	indeterminate? false
-								\	label \Accept terms and conditions
-								\
-				group <= Group_page $eve_app_page_sb_page
-					title \Checkbox Group
-					body /
-						<= Group_playground $eve_app_page_sb_playground
-							component_name \Live_checkbox_group
-							default_source \
-								\Live_checkbox_group $eve_checkbox_group
-								\	options *
-								\		a \First
-								\		b \Second
-								\		c \Third
-								\
-
-
 $eve_input_logical_switch $eve_button
 	disabled? null
 	size null
@@ -2460,10 +1939,12 @@ $eve_segmented_option $eve_button
 		^
 		eve_selected <= selected? false
 		aria-checked <= aria_checked \false
-		role \tab
-		aria-selected <= aria_checked
+		role \radio
 
 $eve_segmented $eve_selection_single
+	- Сегментированный контрол как radiogroup (семантика antd Segmented:
+	- один выбранный пункт — radio), выбор следует за фокусом (APG radio),
+	- стрелки/Home/End/typeahead и roving tabindex — ядро composite.
 	substrate_color \low
 	substrate_variant \solid
 	plate_color \lowest
@@ -2474,9 +1955,14 @@ $eve_segmented $eve_selection_single
 	variant <= substrate_variant \solid
 	colors <= substrate_color \low
 	size? \m
+	orientation? \horizontal
+	focus_select? true
 	plate_width? \
 	plate_inset_start? \
 	plate_border_radius? \
+	attr *
+		^
+		role \radiogroup
 	sub /
 		<= Options_container $eve_flex
 			sub /
@@ -2495,6 +1981,7 @@ $eve_segmented $eve_selection_single
 						label_text_role <= option_label_text_role \option_text
 						selected <= option_selected*
 						label <= option_label*
+						tab_index <= option_tab_index*
 						event_click?event <=> option_click*?event
 
 $eve_app_page_components_segmented $eve_app_page_sb_page
@@ -2519,35 +2006,595 @@ $eve_app_page_components_segmented $eve_app_page_sb_page
 								\		about \about
 								\
 
+$eve_input_textarea $eve_input
+	Edit $mol_textarea_edit
+		value? <=> value?
+		hint <= hint
+		keyboard <= keyboard
+		length_max <= length_max
+		attr *
+			^
+			type null
+		field *
+			^
+			disabled <= disabled
+			readOnly <= readonly
+
+$eve_app_page_components_input $eve_app_page_sb_page
+	title \Input
+	Head null
+	body /
+		<= Input_catalog $eve_app_page_sb_catalog
+			param \input
+			spreads *
+				basic <= Basic_page $eve_app_page_sb_page
+					title \Basic
+					body /
+						<= Basic_playground $eve_app_page_sb_playground
+							component_name \Live_input
+							default_source \
+								\Live_input $eve_input
+								\	- Text input: stock $mol_string control inside the field contract
+								\	label \E-mail
+								\	hint \name@domain.com
+								\	value? \me@example.com
+								\	clearable? true
+								\
+				states <= States_page $eve_app_page_sb_page
+					title \States
+					body /
+						<= States_playground $eve_app_page_sb_playground
+							component_name \Live_input_states
+							default_source \
+								\Live_input_states $eve_input
+								\	- Validation contract: describe, visible error, required, limits
+								\	label \Password
+								\	descr \At least 8 characters
+								\	error? \Too short
+								\	error_visible? true
+								\	required? true
+								\	length_max? +32
+								\	type \password
+								\	clearable? true
+								\
+				disabled <= Disabled_page $eve_app_page_sb_page
+					title \Disabled and ReadOnly
+					body /
+						<= Disabled_playground $eve_app_page_sb_playground
+							component_name \Live_input_disabled
+							default_source \
+								\Live_input_disabled $eve_input
+								\	- Disabled and readonly in two forms
+								\	label \Nickname
+								\	value? \eve_user
+								\	disabled? false
+								\	readonly? false
+								\
+				textarea <= Textarea_page $eve_app_page_sb_page
+					title \Textarea
+					body /
+						<= Textarea_playground $eve_app_page_sb_playground
+							component_name \Live_input_textarea
+							default_source \
+								\Live_input_textarea $eve_input_textarea
+								\	- Multiline variant on stock $mol_textarea_edit
+								\	label \Comment
+								\	hint \Say something
+								\	value? \
+								\	descr \Three rows tall
+								\
+
+$eve_slider $eve_flex
+	direction \column
+	gap \0.5rem
+	min_str \
+	max_str \
+	step_str \
+	value_str \
+	value_text \
+	sub /
+		<= Label $eve_text
+			variant \text
+			colors? null
+			text_role \field_label
+			content <= label \
+		<= Input $mol_view
+			dom_name \input
+			attr *
+				type \range
+				min <= min_str
+				max <= max_str
+				step <= step_str
+				aria_valuetext <= value_text
+			field *
+				value <= value_str
+			event *
+				input?event <=> event_input?event null
+
+$eve_app_page_components_slider $eve_app_page_sb_page
+	title \Slider
+	Head null
+	body /
+		<= Overview_page $eve_app_page_sb_page
+			title null
+			body /
+				<= Playground $eve_app_page_sb_playground
+					component_name \Live_slider
+					default_source \
+						\Live_slider $eve_slider
+						\	label \Volume
+						\	value? 40
+						\	min 0
+						\	max 100
+						\	step 5
+						\
+
+$eve_card $eve_flex
+	direction? \column
+	sub /
+		<= Head $eve_surface
+			variant \ghost
+			sub /
+				<= Title $mol_paragraph
+					title <= title \
+		<= Body $eve_flex
+			direction \column
+			sub <= content /$mol_view_content
+
+
+$eve_app_page_components_card $eve_app_page_sb_page
+	title \Card
+	Head null
+	body /
+		<= Playground $eve_app_page_sb_playground
+			component_name \Live_card
+			default_source \
+				\Live_card $eve_card
+				\	title \My Card Title
+				\	content /
+				\		<= Content_text $mol_paragraph
+				\			title \This is the card content. You can put any components here.
+				\		<= Content_button $eve_button
+				\			sub /
+				\				<= Button_label $mol_paragraph
+				\					title \Action Button
+				\
+
+
+$eve_avatar $eve_surface
+	variant? \solid
+	colors? \medium
+	size? \m
+	name \
+	uri \
+
+$eve_avatar_group $eve_flex
+	direction? \row
+	align_items? \center
+	wrap? \nowrap
+	gap? null
+	avatars *
+	avatar_ids /string
+	avatar_name* \
+	avatar_uri* \
+	attr *
+		role \group
+		aria-label <= group_aria_label \
+	sub <= Avatars /
+		<= Avatar* $eve_avatar
+			name <= avatar_name*
+			uri <= avatar_uri*
+
+$eve_app_page_components_avatar $eve_app_page_sb_page
+	title \Avatar
+	Head null
+	body /
+		<= Avatar_catalog $eve_app_page_sb_catalog
+			param \avatar
+			spreads *
+				single <= Single_page $eve_app_page_sb_page
+					title \Single
+					body /
+						<= Row $eve_flex
+							direction \row
+							gap \1rem
+							align_items \center
+							sub /
+								<= Playground_photo $eve_app_page_sb_playground
+									component_name \Live_avatar_photo
+									default_source \
+										\Live_avatar_photo $eve_avatar
+										\	name \W3C
+										\	uri \https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg
+										\
+				group <= Group_page $eve_app_page_sb_page
+					title \Avatar Group
+					body /
+						<= Group_playground $eve_app_page_sb_playground
+							component_name \Live_avatar_group
+							default_source \
+								\Live_avatar_group $eve_avatar_group
+								\	group_aria_label \Team
+								\	avatars *
+								\		a \Alice
+								\		b \Bob
+								\		c \Carol
+								\	- Аватары без картинок: uri пустой, имена из avatars
+								\
+
+$eve_badge $eve_surface
+	variant? \solid
+	colors? \danger
+	size? \xs
+	attr *
+		^
+		role \status
+	sub /
+		<= Text $eve_text
+			variant \text
+			colors? null
+			text_role \badge_text
+			content <= value \
+
+$eve_app_page_components_badge $eve_app_page_sb_page
+	title \Badge
+	Head null
+	body /
+		<= Overview_page $eve_app_page_sb_page
+			title null
+			body /
+				<= Playground $eve_app_page_sb_playground
+					component_name \Live_badge
+					default_source \
+						\Live_badge $eve_badge
+						\	value \7
+						\	colors \danger
+						\
+
+$eve_chip $eve_flex
+	direction \row
+	align_items \center
+	justify_content \flex-start
+	colors? \low
+	variant? \soft
+	size? \s
+	attr *
+		^
+		role \group
+	sub /
+		<= Label $eve_text
+			variant \text
+			colors? null
+			text_role \chip_label
+			content <= label \
+		<= Remove $eve_button
+			variant \ghost
+			colors? \lowest
+			size? \xs
+			hint <= remove_hint \Remove
+			click?event <=> remove_click?event null
+			sub /
+				<= Remove_icon $mol_icon_close
+
+$eve_app_page_components_chip $eve_app_page_sb_page
+	title \Chip
+	Head null
+	body /
+		<= Overview_page $eve_app_page_sb_page
+			title null
+			body /
+				<= Playground $eve_app_page_sb_playground
+					component_name \Live_chip
+					default_source \
+						\Live_chip $eve_chip
+						\	label \Filter
+						\
+
+$mol_icon_inbox $mol_icon path \M19,15H15A3,3 0 0,1 12,18A3,3 0 0,1 9,15H5V5H19M19,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3Z
+
+$eve_empty $eve_flex
+	direction \column
+	align_items \center
+	justify_content \center
+	gap \1rem
+	colors? \low
+	variant? \ghost
+	attr *
+		^
+		role \region
+	sub /
+		<= Icon_wrap $eve_surface
+			variant \ghost
+			colors \lowest
+			sub /
+				<= Icon $mol_icon_inbox
+		<= Title $mol_paragraph
+			title <= title \
+		<= Description $mol_paragraph
+			title <= description \
+		<= Actions $eve_flex
+			direction \row
+			gap \0.5rem
+			sub <= action /
+
+$eve_app_page_components_empty $eve_app_page_sb_page
+	title \Empty
+	Head null
+	body /
+		<= Overview_page $eve_app_page_sb_page
+			title null
+			body /
+				<= Playground $eve_app_page_sb_playground
+					component_name \Live_empty
+					default_source \
+						\Live_empty $eve_empty
+						\	title \No items
+						\	description /
+						\		\Try adjusting filters or add new data.
+						\	action /
+						\		<= Retry $eve_button
+						\			label \Refresh
+						\			colors \primary
+						\			variant \outline
+						\
+
+$eve_app_page_components_menu $eve_app_page_sb_page
+	title \Menu
+	Head null
+	body /
+		<= Menu_catalog $eve_app_page_sb_catalog
+			param \menu
+			spreads *
+				bare <= Bare_page $eve_app_page_sb_page
+					title \Bare
+					body /
+						<= Bare_playground $eve_app_page_sb_playground
+							component_name \Live_menu_link
+							default_source \
+								\Live_menu_link $eve_menu_link
+								\	- Пункт меню: роль и размер берутся из осей поверхностей
+								\	colors \medium
+								\	size \m
+								\	title \Bare item
+								\	arg *
+								\		component \link
+								\
+				roles <= Roles_page $eve_app_page_sb_page
+					title \Roles
+					body /
+						<= Roles_playground $eve_app_page_sb_playground
+							component_name \Live_menu_link_roles
+							default_source \
+								\Live_menu_link_roles $eve_flex
+								\	- Пункты меню в ролях поверхностей
+								\	direction \column
+								\	sub /
+								\		<= Primary_item $eve_menu_link
+								\			colors \primary
+								\			title \Primary item
+								\			arg *
+								\				component \link
+								\		<= Danger_item $eve_menu_link
+								\			colors \danger
+								\			title \Danger item
+								\			arg *
+								\				component \link
+								\		<= High_item $eve_menu_link
+								\			colors \high
+								\			title \High item
+								\			arg *
+								\				component \link
+								\
+				sizes <= Sizes_page $eve_app_page_sb_page
+					title \Sizes
+					body /
+						<= Sizes_playground $eve_app_page_sb_playground
+							component_name \Live_menu_link_sizes
+							default_source \
+								\Live_menu_link_sizes $eve_flex
+								\	- Пункты меню в размерах поверхностей
+								\	direction \column
+								\	sub /
+								\		<= Small_item $eve_menu_link
+								\			size \s
+								\			title \Small item
+								\			arg *
+								\				component \link
+								\		<= Medium_item $eve_menu_link
+								\			size \m
+								\			title \Medium item
+								\			arg *
+								\				component \link
+								\		<= Large_item $eve_menu_link
+								\			size \l
+								\			title \Large item
+								\			arg *
+								\				component \link
+								\
+				selected <= Selected_page $eve_app_page_sb_page
+					title \Selected
+					body /
+						<= Selected_playground $eve_app_page_sb_playground
+							component_name \Live_menu_link_selected
+							default_source \
+								\Live_menu_link_selected $eve_flex
+								\	- Подпись выбранного пункта пока держится на состояниях роли
+								\	direction \column
+								\	sub /
+								\		<= First_item $eve_menu_link
+								\			title \First item
+								\			arg *
+								\				component \link
+								\		<= Second_item $eve_menu_link
+								\			selected true
+								\			title \Selected item
+								\			arg *
+								\				component \link
+								\		<= Third_item $eve_menu_link
+								\			title \Third item
+								\			arg *
+								\				component \link
+								\
+
+$eve_pagination $eve_flex
+	direction? \row
+	align_items? \center
+	gap? \0.25rem
+	flex_wrap \wrap
+	attr *
+		^
+		role \navigation
+
+$eve_app_page_components_pagination $eve_app_page_sb_page
+	title \Pagination
+	Head null
+	body /
+		<= Overview_page $eve_app_page_sb_page
+			title null
+			body /
+				<= Playground $eve_app_page_sb_playground
+					component_name \Live_pagination
+					default_source \
+						\Live_pagination $eve_pagination
+						\	page_count 7
+						\	page? 2
+						\
+
+$eve_alert $eve_flex
+	colors? \info
+	variant? \soft
+	enabled? true
+	close?event null
+	attr *
+		^
+		role \alert
+	sub /
+		<= Icon $mol_icon
+		<= Content $eve_surface
+			sub /
+				<= Message $eve_surface
+					sub <= message /
+				<= Description $eve_surface
+					sub <= description /
+		<= Close_button $eve_button
+			variant \ghost
+			- colors \lowest
+			click? <=> close?
+			sub /
+				<= Close_icon $mol_icon_close
+
+
+$mol_icon_check_circle $mol_icon path \M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z
+
+$mol_icon_information $mol_icon path \M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z
+
+$mol_icon_alert $mol_icon path \M13 14H11V9H13M13 18H11V16H13M1 21H23L12 2L1 21Z
+
+$mol_icon_close_circle $mol_icon path \M12,2C17.53,2 22,6.47 22,12C22,17.53 17.53,22 12,22C6.47,22 2,17.53 2,12C2,6.47 6.47,2 12,2M15.59,7L12,10.59L8.41,7L7,8.41L10.59,12L7,15.59L8.41,17L12,13.41L15.59,17L17,15.59L13.41,12L17,8.41L15.59,7Z
+
+$eve_app_page_components_alert $eve_app_page_sb_page
+	Head null
+	title @ \Alert
+	body /
+		<= Overview_page $eve_app_page_sb_page
+			title null
+			body /
+				<= Overview $eve_surface
+					sub /
+						<= Playground $eve_app_page_sb_playground
+							component_name \Live_alert
+							default_source \
+								\Live_alert $eve_alert
+								\	- Edit values of Alert component
+								\	colors \info
+								\	variant \soft
+								\	message /
+								\		\This is an alert message
+								\	description /
+								\		\This is a detailed description providing additional context.
+								\	- Icon null
+								\	- Close_button null
+								\
+		<= Variants_page $eve_app_page_sb_page
+			title @ \Variants
+			body /
+				<= Variants $eve_surface
+					sub /
+						<= Info_alert $eve_alert
+							colors \info
+							message / \Info alert message
+						<= Success_alert $eve_alert
+							colors \success
+							message / \Success alert message
+						<= Warning_alert $eve_alert
+							colors \warning
+							message / \Warning alert message
+						<= Error_alert $eve_alert
+							colors \danger
+							message / \Error alert message
+		<= With_description_page $eve_app_page_sb_page
+			title @ \With Description
+			body /
+				<= With_description $eve_surface
+					sub /
+						<= Description_alert $eve_alert
+							colors \info
+							message / \Alert with description
+							description / \This is a detailed description of the alert. It provides additional context and information.
+		<= Closable_page $eve_app_page_sb_page
+			title @ \Closable
+			body /
+				<= Closable $eve_surface
+					sub /
+						<= Closable_alert $eve_alert
+							colors \warning
+							message / \Closable alert
+							description / \You can close this alert by clicking the close button.
+		<= Without_icon_page $eve_app_page_sb_page
+			title @ \Without Icon
+			body /
+				<= Without_icon $eve_surface
+					sub /
+						<= Without_icon_alert $eve_alert
+							colors \info
+							Icon null
+							message / \Alert without icon
+						<= No_close_button_alert $eve_alert
+							colors \success
+							Close_button null
+							message / \Alert without close button
+
+
 $eve_app_page_components $eve_page
 	title \Components
 	Head null
+	spread_group* \
 	body /
 		<= Nav_menu $eve_app_page_sb_catalog
 			param \component
 			menu_filter_enabled true
+			menu_group_of* <= spread_group*
 			spreads *
 				surfaces <= Surfaces $eve_app_page_components_surface
 				text <= Text $eve_app_page_components_text
-				link <= Link $eve_app_page_components_link
-				menu <= Menu $eve_app_page_components_menu
 				flex <= Flex $eve_app_page_components_flex
 				button <= Button $eve_app_page_components_button
-				alert <= Alert $eve_app_page_components_alert
-				avatar <= Avatar $eve_app_page_components_avatar
-				badge <= Badge $eve_app_page_components_badge
-				card <= Card $eve_app_page_components_card
-				chip <= Chip $eve_app_page_components_chip
-				empty <= Empty $eve_app_page_components_empty
-				pagination <= Pagination $eve_app_page_components_pagination
-				slider <= Slider $eve_app_page_components_slider
-				- delimiter for input logical (Надо где-то его придумать) 
-				radio <= Radio $eve_app_page_components_radio
-				input <= Input $eve_app_page_components_input
+				link <= Link $eve_app_page_components_link
 				checkbox <= Checkbox $eve_app_page_components_checkbox
+				radio <= Radio $eve_app_page_components_radio
 				switch <= Switch $eve_app_page_components_switch
 				tab <= Tab $eve_app_page_components_tab
 				segmented <= Segmented $eve_app_page_components_segmented
+				input <= Input $eve_app_page_components_input
+				slider <= Slider $eve_app_page_components_slider
+				card <= Card $eve_app_page_components_card
+				avatar <= Avatar $eve_app_page_components_avatar
+				badge <= Badge $eve_app_page_components_badge
+				chip <= Chip $eve_app_page_components_chip
+				empty <= Empty $eve_app_page_components_empty
+				menu <= Menu $eve_app_page_components_menu
+				pagination <= Pagination $eve_app_page_components_pagination
+				alert <= Alert $eve_app_page_components_alert
 
 $eve_app_page_design $eve_page
 	title \Design

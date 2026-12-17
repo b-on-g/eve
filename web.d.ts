@@ -6676,14 +6676,17 @@ declare namespace $ {
 		tab_colors( ): string
 		selected( next?: boolean ): boolean
 		aria_checked( ): string
+		aria_controls_valid( ): string | null
 		size( next?: any ): any
 		variant( next?: string ): string
 		colors( ): ReturnType< $eve_tab['tab_colors'] >
+		aria_controls( next?: string ): string
 		attr( ): ({ 
 			'eve_selected': ReturnType< $eve_tab['selected'] >,
 			'aria-checked': ReturnType< $eve_tab['aria_checked'] >,
 			'role': string,
 			'aria-selected': ReturnType< $eve_tab['aria_checked'] >,
+			'aria-controls': ReturnType< $eve_tab['aria_controls_valid'] >,
 		})  & ReturnType< $eve_button['attr'] >
 	}
 	
@@ -6705,6 +6708,120 @@ declare namespace $.$$ {
     class $eve_tab extends $.$eve_tab {
         tab_colors(): $eve_surface_color;
         aria_checked(): string;
+        /** APG: tab ↔ tabpanel; пустая связь не выкладывается атрибутом. */
+        aria_controls_valid(): string | null;
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+
+	export class $eve_tab_panel extends $eve_surface {
+		label_id_valid( ): string | null
+		content( next?: readonly(any)[] ): readonly(any)[]
+		label_id( next?: string ): string
+		attr( ): ({ 
+			'role': string,
+			'tabindex': number,
+			'aria-labelledby': ReturnType< $eve_tab_panel['label_id_valid'] >,
+		})  & ReturnType< $eve_surface['attr'] >
+		sub( ): ReturnType< $eve_tab_panel['content'] >
+	}
+	
+}
+
+//# sourceMappingURL=panel.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Панель вкладки (WAI-ARIA APG Tabs): `role=tabpanel`, `tabindex=0`,
+     * связь с язычком через `aria-labelledby` (id язычка — `label_id`).
+     * Содержимое — слот `content`; наружу несёт материал `$eve_surface`.
+     */
+    class $eve_tab_panel extends $.$eve_tab_panel {
+        /** Пустая связь не выкладывается атрибутом. */
+        label_id_valid(): string | null;
+    }
+}
+
+declare namespace $ {
+
+	type $eve_tab_group__value_eve_tab_container_1 = $mol_type_enforce<
+		ReturnType< $eve_tab_container['value'] >
+		,
+		ReturnType< $eve_tab_group['value'] >
+	>
+	type $eve_tab_group__options_eve_tab_container_2 = $mol_type_enforce<
+		ReturnType< $eve_tab_container['tabs'] >
+		,
+		ReturnType< $eve_tab_group['options'] >
+	>
+	type $eve_tab_group__option_label_eve_tab_container_3 = $mol_type_enforce<
+		ReturnType< $eve_tab_container['spread_title'] >
+		,
+		ReturnType< $eve_tab_group['option_label'] >
+	>
+	type $eve_tab_group__option_selected_eve_tab_container_4 = $mol_type_enforce<
+		ReturnType< $eve_tab_container['option_selected'] >
+		,
+		ReturnType< $eve_tab_group['option_selected'] >
+	>
+	type $eve_tab_group__option_click_eve_tab_container_5 = $mol_type_enforce<
+		ReturnType< $eve_tab_container['option_click'] >
+		,
+		ReturnType< $eve_tab_group['option_click'] >
+	>
+	type $eve_tab_group__option_controls_eve_tab_container_6 = $mol_type_enforce<
+		ReturnType< $eve_tab_container['option_panel_id'] >
+		,
+		ReturnType< $eve_tab_group['option_controls'] >
+	>
+	type $eve_tab_panel__label_id_eve_tab_container_7 = $mol_type_enforce<
+		ReturnType< $eve_tab_container['tab_label_id'] >
+		,
+		ReturnType< $eve_tab_panel['label_id'] >
+	>
+	type $eve_tab_panel__sub_eve_tab_container_8 = $mol_type_enforce<
+		ReturnType< $eve_tab_container['content'] >
+		,
+		ReturnType< $eve_tab_panel['sub'] >
+	>
+	export class $eve_tab_container extends $eve_surface {
+		tabs( ): readonly(any)[]
+		Tabs( ): $eve_tab_group
+		Content( ): $eve_tab_panel
+		value( next?: string ): string
+		spreads( ): Record<string, any>
+		spread_title( id: any): string
+		option_panel_id( id: any): string
+		tab_label_id( ): string
+		option_selected( id: any): boolean
+		option_click( id: any, next?: any ): any
+		content( ): readonly(any)[]
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=container.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Вкладки с панелями (WAI-ARIA APG Tabs): слева `$eve_tab_group`
+     * (tablist с roving tabindex и стрелками), справа — панель `$eve_tab_panel`
+     * активного разворота. Связка обоих направлений: у язычков —
+     * `aria-controls` на панель (`tab_panel_id`), у панели — `aria-labelledby`
+     * на активный язычок (`tab_label_id`).
+     */
+    class $eve_tab_container extends $.$eve_tab_container {
+        spread_ids(): readonly string[];
+        Spread(id: string): $mol_view;
+        spread_title(id: string): string;
+        content(): $mol_view[];
+        /** DOM id панели: одна панель на контейнер, ярлыки всех язычков ведут в неё. */
+        option_panel_id(id: string): string;
+        /** Связь панели с активным язычком (`aria-labelledby`). */
+        tab_label_id(): string;
     }
 }
 
@@ -6856,7 +6973,7 @@ declare namespace $.$$ {
 
 declare namespace $ {
 
-	export class $eve_selection_single extends $eve_collection {
+	export class $eve_selection_single extends $eve_composite {
 		options( ): Record<string, any>
 		value( next?: string ): string
 		option_ids( ): readonly(string)[]
@@ -6872,6 +6989,12 @@ declare namespace $ {
 declare namespace $.$$ {
     /**
      * Abstract base class for single-selection option groups.
+     *
+     * Развитие: база `$eve_composite` даёт группам (tabs, segmented, radio)
+     * одну таб-остановку, roving tabindex (`option_tab_index*`) и стрелки/
+     * Home/End/typeahead. Клик пункта — `option_click*?event` (только по
+     * событию), «выбор следует за фокусом» — опцией `focus_select?` через
+     * `option_select*?event` ядра composite. Значение — **ключ** пункта.
      */
     class $eve_selection_single extends $.$eve_selection_single {
         options(): Record<string, string>;
@@ -6881,6 +7004,8 @@ declare namespace $.$$ {
         option_label(id: string): string;
         option_selected(id: string): boolean;
         option_typeahead(id: string): string;
+        /** Выбор пункта (focus_select и клик): значение — ключ пункта. */
+        option_select(id: string, event?: Event): Event | null;
         option_click(id: string, event?: Event): Event | null;
     }
 }
@@ -6897,22 +7022,32 @@ declare namespace $ {
 		,
 		ReturnType< $eve_tab['selected'] >
 	>
-	type $eve_tab__event_click_eve_tab_group_3 = $mol_type_enforce<
+	type $eve_tab__tab_index_eve_tab_group_3 = $mol_type_enforce<
+		ReturnType< $eve_tab_group['option_tab_index'] >
+		,
+		ReturnType< $eve_tab['tab_index'] >
+	>
+	type $eve_tab__aria_controls_eve_tab_group_4 = $mol_type_enforce<
+		ReturnType< $eve_tab_group['option_controls'] >
+		,
+		ReturnType< $eve_tab['aria_controls'] >
+	>
+	type $eve_tab__event_click_eve_tab_group_5 = $mol_type_enforce<
 		ReturnType< $eve_tab_group['option_click'] >
 		,
 		ReturnType< $eve_tab['event_click'] >
 	>
-	type $eve_flex__direction_eve_tab_group_4 = $mol_type_enforce<
+	type $eve_flex__direction_eve_tab_group_6 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_flex['direction'] >
 	>
-	type $eve_flex__wrap_eve_tab_group_5 = $mol_type_enforce<
+	type $eve_flex__wrap_eve_tab_group_7 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_flex['wrap'] >
 	>
-	type $eve_flex__sub_eve_tab_group_6 = $mol_type_enforce<
+	type $eve_flex__sub_eve_tab_group_8 = $mol_type_enforce<
 		ReturnType< $eve_tab_group['Options'] >
 		,
 		ReturnType< $eve_flex['sub'] >
@@ -6921,6 +7056,8 @@ declare namespace $ {
 		Option( id: any): $eve_tab
 		Options( ): readonly(any)[]
 		Layout( ): $eve_flex
+		orientation( next?: string ): string
+		option_controls( id: any): string
 		attr( ): ({ 
 			'role': string,
 		})  & ReturnType< $eve_selection_single['attr'] >
@@ -6931,68 +7068,22 @@ declare namespace $ {
 
 //# sourceMappingURL=group.view.tree.d.ts.map
 declare namespace $.$$ {
+    /**
+     * Строй вкладок (WAI-ARIA APG Tabs): `role=tablist`, одна таб-остановка
+     * (roving tabindex), стрелки/Home/End/typeahead — из `$eve_composite`
+     * (база `$eve_selection_single`). Клик выбирает вкладку (`option_click*?event`),
+     * «выбор следует за фокусом» — опцией `focus_select?` (по умолчанию выключен:
+     * ручная активация — безопасный дефолт APG).
+     *
+     * Связь с панелью: `option_controls*( id )` — DOM id панели вкладки
+     * (контейнер `$eve_tab_container` заполняет его своим `Content`).
+     */
     class $eve_tab_group extends $.$eve_tab_group {
         Options(): $.$eve_tab[];
-    }
-}
-
-declare namespace $.$$ {
-}
-
-declare namespace $ {
-
-	type $eve_tab_group__value_eve_tab_container_1 = $mol_type_enforce<
-		ReturnType< $eve_tab_container['value'] >
-		,
-		ReturnType< $eve_tab_group['value'] >
-	>
-	type $eve_tab_group__options_eve_tab_container_2 = $mol_type_enforce<
-		ReturnType< $eve_tab_container['tabs'] >
-		,
-		ReturnType< $eve_tab_group['options'] >
-	>
-	type $eve_tab_group__option_label_eve_tab_container_3 = $mol_type_enforce<
-		ReturnType< $eve_tab_container['spread_title'] >
-		,
-		ReturnType< $eve_tab_group['option_label'] >
-	>
-	type $eve_tab_group__option_selected_eve_tab_container_4 = $mol_type_enforce<
-		ReturnType< $eve_tab_container['option_selected'] >
-		,
-		ReturnType< $eve_tab_group['option_selected'] >
-	>
-	type $eve_tab_group__option_click_eve_tab_container_5 = $mol_type_enforce<
-		ReturnType< $eve_tab_container['option_click'] >
-		,
-		ReturnType< $eve_tab_group['option_click'] >
-	>
-	type $eve_surface__sub_eve_tab_container_6 = $mol_type_enforce<
-		ReturnType< $eve_tab_container['content'] >
-		,
-		ReturnType< $eve_surface['sub'] >
-	>
-	export class $eve_tab_container extends $eve_surface {
-		tabs( ): readonly(any)[]
-		Tabs( ): $eve_tab_group
-		Content( ): $eve_surface
-		value( next?: string ): string
-		spreads( ): Record<string, any>
-		spread_title( id: any): string
-		option_selected( id: any): boolean
-		option_click( id: any, next?: any ): any
-		content( ): readonly(any)[]
-		sub( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=container.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $eve_tab_container extends $.$eve_tab_container {
-        spread_ids(): readonly string[];
-        Spread(id: string): $mol_view;
-        spread_title(id: string): string;
-        content(): $mol_view[];
+        /** DOM id язычка — для `aria-labelledby` панели и фокус-поиска. */
+        option_dom_id(id: string): string;
+        /** Фокус переносится на реальный узел язычка. */
+        focus_option(id: string): void;
     }
 }
 
@@ -7487,6 +7578,25 @@ declare namespace $.$$ {
 
 declare namespace $ {
 
+	export class $eve_app_page_sb_menu_group extends $eve_text {
+		title( ): string
+		text_role( ): string
+		content( ): ReturnType< $eve_app_page_sb_menu_group['title'] >
+	}
+	
+}
+
+//# sourceMappingURL=group.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_app_page_sb_menu_group extends $.$eve_app_page_sb_menu_group {
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+
 	type $eve_page__title_eve_app_page_sb_catalog_1 = $mol_type_enforce<
 		ReturnType< $eve_app_page_sb_catalog['menu_title'] >
 		,
@@ -7522,15 +7632,39 @@ declare namespace $ {
 		,
 		ReturnType< $eve_menu_link['sub'] >
 	>
+	type $eve_app_page_sb_menu_group__title_eve_app_page_sb_catalog_8 = $mol_type_enforce<
+		ReturnType< $eve_app_page_sb_catalog['menu_group_of'] >
+		,
+		ReturnType< $eve_app_page_sb_menu_group['title'] >
+	>
 	export class $eve_app_page_sb_catalog extends $mol_book2_catalog {
 		Placeholder( ): any
+		menu_group_of( id: any): string
 		Menu( ): $eve_page
 		Menu_link( id: any): $eve_menu_link
+		Menu_group( id: any): $eve_app_page_sb_menu_group
 	}
 	
 }
 
 //# sourceMappingURL=catalog.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Каталог витрины: боковое меню `$mol_book2_catalog` поверх страницы Eve.
+     * Локальный патч для навигации: пункты разбиваются группами с мелкими
+     * неакцентными заголовками (`menu_group_of*` → `Menu_group*`, «разделитель»
+     * из TODO.md). При активном поисковом фильтре заголовки прячем: смешение
+     * отфильтрованных групп путает больше, чем помогает.
+     */
+    class $eve_app_page_sb_catalog extends $.$eve_app_page_sb_catalog {
+        /** Имя группы пункта: пусто — пункт без заголовка группы. */
+        menu_group_of(id: string): string;
+        /** Заголовок группы перед первым пунктом своей группы. */
+        Menu_group(id: string): $eve_app_page_sb_menu_group;
+        menu_links(): $mol_view[];
+    }
+}
+
 declare namespace $.$$ {
 }
 
@@ -8235,153 +8369,6 @@ declare namespace $.$$ {
 
 declare namespace $ {
 
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_link_1 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_link_2 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	export class $eve_app_page_components_link extends $eve_app_page_sb_page {
-		Playground_live( ): $eve_app_page_sb_playground
-		title( ): string
-		Head( ): any
-		body( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=link.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $eve_app_page_components_link extends $.$eve_app_page_components_link {
-    }
-}
-
-declare namespace $ {
-
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_menu_1 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_menu_2 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_menu_3 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_menu_4 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_menu_5 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_menu_6 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_menu_7 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_menu_8 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_menu_9 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_menu_10 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_menu_11 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_menu_12 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_menu_13 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_menu_14 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_menu_15 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_menu_16 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_catalog__param_eve_app_page_components_menu_17 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_catalog['param'] >
-	>
-	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_menu_18 = $mol_type_enforce<
-		({ 
-			'bare': ReturnType< $eve_app_page_components_menu['Bare_page'] >,
-			'roles': ReturnType< $eve_app_page_components_menu['Roles_page'] >,
-			'sizes': ReturnType< $eve_app_page_components_menu['Sizes_page'] >,
-			'selected': ReturnType< $eve_app_page_components_menu['Selected_page'] >,
-		}) 
-		,
-		ReturnType< $eve_app_page_sb_catalog['spreads'] >
-	>
-	export class $eve_app_page_components_menu extends $eve_app_page_sb_page {
-		Bare_playground( ): $eve_app_page_sb_playground
-		Bare_page( ): $eve_app_page_sb_page
-		Roles_playground( ): $eve_app_page_sb_playground
-		Roles_page( ): $eve_app_page_sb_page
-		Sizes_playground( ): $eve_app_page_sb_playground
-		Sizes_page( ): $eve_app_page_sb_page
-		Selected_playground( ): $eve_app_page_sb_playground
-		Selected_page( ): $eve_app_page_sb_page
-		Menu_catalog( ): $eve_app_page_sb_catalog
-		title( ): string
-		Head( ): any
-		body( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=menu.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $eve_app_page_components_menu extends $.$eve_app_page_components_menu {
-    }
-}
-
-declare namespace $ {
-
 	type $eve_app_page_sb_playground__component_name_eve_app_page_components_flex_1 = $mol_type_enforce<
 		string
 		,
@@ -8498,6 +8485,33 @@ declare namespace $.$$ {
 
 declare namespace $ {
 
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_link_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_link_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	export class $eve_app_page_components_link extends $eve_app_page_sb_page {
+		Playground_live( ): $eve_app_page_sb_playground
+		title( ): string
+		Head( ): any
+		body( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=link.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_app_page_components_link extends $.$eve_app_page_components_link {
+    }
+}
+
+declare namespace $ {
+
 	export class $mol_icon_check extends $mol_icon {
 		path( ): string
 	}
@@ -8507,116 +8521,43 @@ declare namespace $ {
 //# sourceMappingURL=check.view.tree.d.ts.map
 declare namespace $ {
 
-	export class $mol_icon_check_circle extends $mol_icon {
-		path( ): string
-	}
-	
-}
-
-//# sourceMappingURL=circle.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $mol_icon_information extends $mol_icon {
-		path( ): string
-	}
-	
-}
-
-//# sourceMappingURL=information.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $mol_icon_alert extends $mol_icon {
-		path( ): string
-	}
-	
-}
-
-//# sourceMappingURL=alert.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $mol_icon_close_circle extends $mol_icon {
-		path( ): string
-	}
-	
-}
-
-//# sourceMappingURL=circle.view.tree.d.ts.map
-declare namespace $ {
-
-	type $eve_surface__sub_eve_alert_1 = $mol_type_enforce<
-		ReturnType< $eve_alert['message'] >
-		,
-		ReturnType< $eve_surface['sub'] >
-	>
-	type $eve_surface__sub_eve_alert_2 = $mol_type_enforce<
-		ReturnType< $eve_alert['description'] >
-		,
-		ReturnType< $eve_surface['sub'] >
-	>
-	type $eve_surface__sub_eve_alert_3 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_surface['sub'] >
-	>
-	type $eve_button__variant_eve_alert_4 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_button['variant'] >
-	>
-	type $eve_button__click_eve_alert_5 = $mol_type_enforce<
-		ReturnType< $eve_alert['close'] >
-		,
-		ReturnType< $eve_button['click'] >
-	>
-	type $eve_button__sub_eve_alert_6 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_button['sub'] >
-	>
-	export class $eve_alert extends $eve_flex {
-		Icon( ): $mol_icon
-		message( ): readonly(any)[]
-		Message( ): $eve_surface
-		description( ): readonly(any)[]
-		Description( ): $eve_surface
-		Content( ): $eve_surface
-		Close_icon( ): $mol_icon_close
-		Close_button( ): $eve_button
+	export class $eve_checkbox extends $eve_button {
+		checked( next?: boolean ): boolean
+		aria_checked( ): string
+		aria_role( ): string
+		event_click( next?: any ): any
+		Icon( ): $mol_icon_check
+		indeterminate( next?: any ): any
+		disabled( next?: any ): any
 		colors( next?: string ): string
-		variant( next?: string ): string
-		enabled( next?: boolean ): boolean
-		close( next?: any ): any
+		size( ): any
+		click_toggle( next?: boolean ): boolean
 		attr( ): ({ 
-			'role': string,
-		})  & ReturnType< $eve_flex['attr'] >
+			'mol_check_checked': ReturnType< $eve_checkbox['checked'] >,
+			'aria-checked': ReturnType< $eve_checkbox['aria_checked'] >,
+			'role': ReturnType< $eve_checkbox['aria_role'] >,
+		})  & ReturnType< $eve_button['attr'] >
+		event( ): ({ 
+			click( next?: ReturnType< $eve_checkbox['event_click'] > ): ReturnType< $eve_checkbox['event_click'] >,
+		})  & ReturnType< $eve_button['event'] >
 		sub( ): readonly(any)[]
 	}
 	
 }
 
-//# sourceMappingURL=alert.view.tree.d.ts.map
+//# sourceMappingURL=checkbox.view.tree.d.ts.map
 declare namespace $.$$ {
-    class $eve_alert extends $.$eve_alert {
+    class $eve_checkbox extends $.$eve_checkbox {
+        checked(next?: boolean): boolean;
+        disabled(next?: boolean): boolean;
+        indeterminate(next?: boolean): boolean;
         /**
-         * Whether alert is closed (hidden)
+         * When false, click does not toggle `checked` (parent drives state, e.g. checkbox group).
          */
-        enabled(next?: boolean): boolean;
-        /**
-         * Handle close action
-         */
-        close(event?: Event): void;
-        /**
-         * Override Icon to use color-based icon
-         */
-        Icon(): $mol_icon;
-        /**
-         * Override attr to add with_description and colors attributes
-         */
-        attr(): {
-            eve_alert_with_description: true | undefined;
-            eve_alert_colors: string;
-            role: string;
-        };
+        click_toggle(next?: boolean): boolean;
+        variant(): $eve_surface_variant;
+        event_click(next?: Event): void;
+        aria_checked(): string;
     }
 }
 
@@ -8625,227 +8566,1727 @@ declare namespace $.$$ {
 
 declare namespace $ {
 
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_alert_1 = $mol_type_enforce<
+	type $eve_checkbox__checked_eve_checkbox_labelled_1 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_labelled['checked'] >
+		,
+		ReturnType< $eve_checkbox['checked'] >
+	>
+	type $eve_checkbox__disabled_eve_checkbox_labelled_2 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_labelled['disabled'] >
+		,
+		ReturnType< $eve_checkbox['disabled'] >
+	>
+	type $eve_checkbox__indeterminate_eve_checkbox_labelled_3 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_labelled['indeterminate'] >
+		,
+		ReturnType< $eve_checkbox['indeterminate'] >
+	>
+	type $eve_text__variant_eve_checkbox_labelled_4 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['variant'] >
+	>
+	type $eve_text__colors_eve_checkbox_labelled_5 = $mol_type_enforce<
+		any
+		,
+		ReturnType< $eve_text['colors'] >
+	>
+	type $eve_text__text_role_eve_checkbox_labelled_6 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_text__content_eve_checkbox_labelled_7 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_labelled['label'] >
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	export class $eve_checkbox_labelled extends $eve_button {
+		checked( next?: boolean ): boolean
+		disabled( next?: boolean ): boolean
+		indeterminate( next?: boolean ): boolean
+		Checkbox( ): $eve_checkbox
+		label( ): string
+		Label( ): $eve_text
+		variant( next?: string ): string
+		size( next?: string ): string
+		justify_content( next?: string ): string
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=labelled.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Checkbox with label - based on eve_button ghost variant
+     * Checkbox size is fixed at 1rem, button size controls padding/spacing
+     */
+    class $eve_checkbox_labelled extends $.$eve_checkbox_labelled {
+        dom_name(): string;
+        click(event?: MouseEvent): void;
+    }
+}
+
+declare namespace $ {
+
+	export class $eve_selection_multiple extends $eve_collection {
+		options( ): Record<string, any>
+		option_ids( ): readonly(string)[]
+		option_value( id: any): string
+		option_label( id: any): string
+		option_selected( id: any): boolean
+		option_disabled( id: any): boolean
+		option_indeterminate( id: any): boolean
+		option_click( id: any, next?: any ): any
+	}
+	
+}
+
+//# sourceMappingURL=multiple.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Multi-select option list: `selected()` holds chosen option ids (from `options()` keys).
+     */
+    class $eve_selection_multiple extends $.$eve_selection_multiple {
+        options(): Record<string, string>;
+        selected(next?: readonly string[]): readonly string[];
+        option_ids(): string[];
+        option_value(id: string): string;
+        option_label(id: string): string;
+        option_selected(id: string): boolean;
+        option_disabled(id: string): boolean;
+        option_indeterminate(id: string): boolean;
+        option_typeahead(id: string): string;
+        option_click(id: string, event?: Event): Event | null;
+    }
+}
+
+declare namespace $ {
+
+	type $eve_checkbox__click_toggle_eve_checkbox_group_labelled_1 = $mol_type_enforce<
+		boolean
+		,
+		ReturnType< $eve_checkbox['click_toggle'] >
+	>
+	type $eve_checkbox__checked_eve_checkbox_group_labelled_2 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_group_labelled['checked'] >
+		,
+		ReturnType< $eve_checkbox['checked'] >
+	>
+	type $eve_checkbox__disabled_eve_checkbox_group_labelled_3 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_group_labelled['disabled'] >
+		,
+		ReturnType< $eve_checkbox['disabled'] >
+	>
+	type $eve_checkbox__indeterminate_eve_checkbox_group_labelled_4 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_group_labelled['indeterminate'] >
+		,
+		ReturnType< $eve_checkbox['indeterminate'] >
+	>
+	type $eve_checkbox__event_click_eve_checkbox_group_labelled_5 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_group_labelled['option_click'] >
+		,
+		ReturnType< $eve_checkbox['event_click'] >
+	>
+	type $eve_text__variant_eve_checkbox_group_labelled_6 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['variant'] >
+	>
+	type $eve_text__colors_eve_checkbox_group_labelled_7 = $mol_type_enforce<
+		any
+		,
+		ReturnType< $eve_text['colors'] >
+	>
+	type $eve_text__text_role_eve_checkbox_group_labelled_8 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_text__content_eve_checkbox_group_labelled_9 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_group_labelled['label'] >
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	export class $eve_checkbox_group_labelled extends $eve_checkbox_labelled {
+		checked( next?: boolean ): boolean
+		disabled( next?: boolean ): boolean
+		indeterminate( next?: boolean ): boolean
+		option_click( next?: any ): any
+		Checkbox( ): $eve_checkbox
+		label( ): string
+		Label( ): $eve_text
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=labelled.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_checkbox_group_labelled extends $.$eve_checkbox_group_labelled {
+    }
+}
+
+declare namespace $ {
+
+	type $eve_checkbox_group_labelled__checked_eve_checkbox_group_1 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_group['option_selected'] >
+		,
+		ReturnType< $eve_checkbox_group_labelled['checked'] >
+	>
+	type $eve_checkbox_group_labelled__disabled_eve_checkbox_group_2 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_group['option_disabled'] >
+		,
+		ReturnType< $eve_checkbox_group_labelled['disabled'] >
+	>
+	type $eve_checkbox_group_labelled__indeterminate_eve_checkbox_group_3 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_group['option_indeterminate'] >
+		,
+		ReturnType< $eve_checkbox_group_labelled['indeterminate'] >
+	>
+	type $eve_checkbox_group_labelled__label_eve_checkbox_group_4 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_group['option_label'] >
+		,
+		ReturnType< $eve_checkbox_group_labelled['label'] >
+	>
+	type $eve_checkbox_group_labelled__event_click_eve_checkbox_group_5 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_group['option_click'] >
+		,
+		ReturnType< $eve_checkbox_group_labelled['event_click'] >
+	>
+	type $eve_flex__direction_eve_checkbox_group_6 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['direction'] >
+	>
+	type $eve_flex__sub_eve_checkbox_group_7 = $mol_type_enforce<
+		ReturnType< $eve_checkbox_group['Options'] >
+		,
+		ReturnType< $eve_flex['sub'] >
+	>
+	export class $eve_checkbox_group extends $eve_selection_multiple {
+		group_aria_label( next?: string ): string
+		Option( id: any): $eve_checkbox_group_labelled
+		Options( ): readonly(any)[]
+		Layout( ): $eve_flex
+		attr( ): ({ 
+			'role': string,
+			'aria-label': ReturnType< $eve_checkbox_group['group_aria_label'] >,
+		}) 
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=group.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_checkbox_group extends $.$eve_checkbox_group {
+        /** Доступное имя группы: данные, а не зашитая константа (может быть выставлено формой). */
+        group_aria_label(next?: string): string;
+        Options(): $.$eve_checkbox_group_labelled[];
+    }
+}
+
+declare namespace $ {
+
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_checkbox_1 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_app_page_sb_playground['component_name'] >
 	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_alert_2 = $mol_type_enforce<
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_checkbox_2 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_app_page_sb_playground['default_source'] >
 	>
-	type $eve_surface__sub_eve_app_page_components_alert_3 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_surface['sub'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_alert_4 = $mol_type_enforce<
-		any
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_alert_5 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_alert__colors_eve_app_page_components_alert_6 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_alert['colors'] >
-	>
-	type $eve_alert__message_eve_app_page_components_alert_7 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_alert['message'] >
-	>
-	type $eve_alert__colors_eve_app_page_components_alert_8 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_alert['colors'] >
-	>
-	type $eve_alert__message_eve_app_page_components_alert_9 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_alert['message'] >
-	>
-	type $eve_alert__colors_eve_app_page_components_alert_10 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_alert['colors'] >
-	>
-	type $eve_alert__message_eve_app_page_components_alert_11 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_alert['message'] >
-	>
-	type $eve_alert__colors_eve_app_page_components_alert_12 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_alert['colors'] >
-	>
-	type $eve_alert__message_eve_app_page_components_alert_13 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_alert['message'] >
-	>
-	type $eve_surface__sub_eve_app_page_components_alert_14 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_surface['sub'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_alert_15 = $mol_type_enforce<
+	type $eve_app_page_sb_page__title_eve_app_page_components_checkbox_3 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_app_page_sb_page['title'] >
 	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_alert_16 = $mol_type_enforce<
+	type $eve_app_page_sb_page__body_eve_app_page_components_checkbox_4 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $eve_app_page_sb_page['body'] >
 	>
-	type $eve_alert__colors_eve_app_page_components_alert_17 = $mol_type_enforce<
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_checkbox_5 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_alert['colors'] >
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
 	>
-	type $eve_alert__message_eve_app_page_components_alert_18 = $mol_type_enforce<
-		readonly(any)[]
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_checkbox_6 = $mol_type_enforce<
+		string
 		,
-		ReturnType< $eve_alert['message'] >
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
 	>
-	type $eve_alert__description_eve_app_page_components_alert_19 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_alert['description'] >
-	>
-	type $eve_surface__sub_eve_app_page_components_alert_20 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_surface['sub'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_alert_21 = $mol_type_enforce<
+	type $eve_app_page_sb_page__title_eve_app_page_components_checkbox_7 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_app_page_sb_page['title'] >
 	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_alert_22 = $mol_type_enforce<
+	type $eve_app_page_sb_page__body_eve_app_page_components_checkbox_8 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $eve_app_page_sb_page['body'] >
 	>
-	type $eve_alert__colors_eve_app_page_components_alert_23 = $mol_type_enforce<
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_checkbox_9 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_alert['colors'] >
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
 	>
-	type $eve_alert__message_eve_app_page_components_alert_24 = $mol_type_enforce<
-		readonly(any)[]
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_checkbox_10 = $mol_type_enforce<
+		string
 		,
-		ReturnType< $eve_alert['message'] >
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
 	>
-	type $eve_alert__description_eve_app_page_components_alert_25 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_alert['description'] >
-	>
-	type $eve_surface__sub_eve_app_page_components_alert_26 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_surface['sub'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_alert_27 = $mol_type_enforce<
+	type $eve_app_page_sb_page__title_eve_app_page_components_checkbox_11 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_app_page_sb_page['title'] >
 	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_alert_28 = $mol_type_enforce<
+	type $eve_app_page_sb_page__body_eve_app_page_components_checkbox_12 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $eve_app_page_sb_page['body'] >
 	>
-	type $eve_alert__colors_eve_app_page_components_alert_29 = $mol_type_enforce<
+	type $eve_app_page_sb_catalog__param_eve_app_page_components_checkbox_13 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_alert['colors'] >
+		ReturnType< $eve_app_page_sb_catalog['param'] >
 	>
-	type $eve_alert__Icon_eve_app_page_components_alert_30 = $mol_type_enforce<
-		any
+	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_checkbox_14 = $mol_type_enforce<
+		({ 
+			'bare': ReturnType< $eve_app_page_components_checkbox['Bare_page'] >,
+			'labelled': ReturnType< $eve_app_page_components_checkbox['Labelled_page'] >,
+			'group': ReturnType< $eve_app_page_components_checkbox['Group_page'] >,
+		}) 
 		,
-		ReturnType< $eve_alert['Icon'] >
+		ReturnType< $eve_app_page_sb_catalog['spreads'] >
 	>
-	type $eve_alert__message_eve_app_page_components_alert_31 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_alert['message'] >
-	>
-	type $eve_alert__colors_eve_app_page_components_alert_32 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_alert['colors'] >
-	>
-	type $eve_alert__Close_button_eve_app_page_components_alert_33 = $mol_type_enforce<
-		any
-		,
-		ReturnType< $eve_alert['Close_button'] >
-	>
-	type $eve_alert__message_eve_app_page_components_alert_34 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_alert['message'] >
-	>
-	type $eve_surface__sub_eve_app_page_components_alert_35 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_surface['sub'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_alert_36 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_alert_37 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	export class $eve_app_page_components_alert extends $eve_app_page_sb_page {
-		Playground( ): $eve_app_page_sb_playground
-		Overview( ): $eve_surface
-		Overview_page( ): $eve_app_page_sb_page
-		Info_alert( ): $eve_alert
-		Success_alert( ): $eve_alert
-		Warning_alert( ): $eve_alert
-		Error_alert( ): $eve_alert
-		Variants( ): $eve_surface
-		Variants_page( ): $eve_app_page_sb_page
-		Description_alert( ): $eve_alert
-		With_description( ): $eve_surface
-		With_description_page( ): $eve_app_page_sb_page
-		Closable_alert( ): $eve_alert
-		Closable( ): $eve_surface
-		Closable_page( ): $eve_app_page_sb_page
-		Without_icon_alert( ): $eve_alert
-		No_close_button_alert( ): $eve_alert
-		Without_icon( ): $eve_surface
-		Without_icon_page( ): $eve_app_page_sb_page
-		Head( ): any
+	export class $eve_app_page_components_checkbox extends $eve_app_page_sb_page {
+		Bare_playground( ): $eve_app_page_sb_playground
+		Bare_page( ): $eve_app_page_sb_page
+		Labelled_playground( ): $eve_app_page_sb_playground
+		Labelled_page( ): $eve_app_page_sb_page
+		Group_playground( ): $eve_app_page_sb_playground
+		Group_page( ): $eve_app_page_sb_page
+		Check_catalog( ): $eve_app_page_sb_catalog
 		title( ): string
+		Head( ): any
 		body( ): readonly(any)[]
 	}
 	
 }
 
-//# sourceMappingURL=alert.view.tree.d.ts.map
+//# sourceMappingURL=checkbox.view.tree.d.ts.map
 declare namespace $.$$ {
-    class $eve_app_page_components_alert extends $.$eve_app_page_components_alert {
+    class $eve_app_page_components_checkbox extends $.$eve_app_page_components_checkbox {
+    }
+}
+
+declare namespace $ {
+
+	type $mol_view__dom_name_eve_radio_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $mol_view['dom_name'] >
+	>
+	type $mol_view__attr_eve_radio_2 = $mol_type_enforce<
+		({ 
+			'type': string,
+			'id': ReturnType< $eve_radio['dom_id'] >,
+			'name': ReturnType< $eve_radio['name'] >,
+			'value': ReturnType< $eve_radio['value'] >,
+			'checked': ReturnType< $eve_radio['input_checked'] >,
+			'tabindex': string,
+		}) 
+		,
+		ReturnType< $mol_view['attr'] >
+	>
+	type $eve_surface__colors_eve_radio_3 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_surface['colors'] >
+	>
+	export class $eve_radio extends $eve_button {
+		checked( next?: boolean ): boolean
+		aria_checked( ): string
+		aria_role( ): string
+		event_click( next?: any ): any
+		dom_id( ): string
+		name( ): string
+		value( ): string
+		input_checked( next?: boolean ): boolean
+		Input( ): $mol_view
+		Disc( ): $eve_surface
+		disabled( next?: any ): any
+		colors( next?: string ): string
+		justify_content( next?: string ): string
+		align_items( next?: string ): string
+		size( next?: any ): any
+		attr( ): ({ 
+			'mol_check_checked': ReturnType< $eve_radio['checked'] >,
+			'aria-checked': ReturnType< $eve_radio['aria_checked'] >,
+			'role': ReturnType< $eve_radio['aria_role'] >,
+		})  & ReturnType< $eve_button['attr'] >
+		event( ): ({ 
+			click( next?: ReturnType< $eve_radio['event_click'] > ): ReturnType< $eve_radio['event_click'] >,
+		})  & ReturnType< $eve_button['event'] >
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=radio.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_radio extends $.$eve_radio {
+        dom_id(): string;
+        checked(next?: boolean): boolean;
+        input_checked(): boolean;
+        disabled(next?: boolean): boolean;
+        variant(): $eve_surface_variant;
+        event_click(next?: Event): void;
+        aria_checked(): string;
     }
 }
 
 declare namespace $.$$ {
 }
 
+declare namespace $ {
+
+	type $eve_radio__dom_id_eve_radio_labelled_1 = $mol_type_enforce<
+		ReturnType< $eve_radio_labelled['radio_id'] >
+		,
+		ReturnType< $eve_radio['dom_id'] >
+	>
+	type $eve_radio__name_eve_radio_labelled_2 = $mol_type_enforce<
+		ReturnType< $eve_radio_labelled['name'] >
+		,
+		ReturnType< $eve_radio['name'] >
+	>
+	type $eve_radio__value_eve_radio_labelled_3 = $mol_type_enforce<
+		ReturnType< $eve_radio_labelled['value'] >
+		,
+		ReturnType< $eve_radio['value'] >
+	>
+	type $eve_radio__checked_eve_radio_labelled_4 = $mol_type_enforce<
+		ReturnType< $eve_radio_labelled['checked'] >
+		,
+		ReturnType< $eve_radio['checked'] >
+	>
+	type $eve_radio__disabled_eve_radio_labelled_5 = $mol_type_enforce<
+		ReturnType< $eve_radio_labelled['disabled'] >
+		,
+		ReturnType< $eve_radio['disabled'] >
+	>
+	type $eve_text__variant_eve_radio_labelled_6 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['variant'] >
+	>
+	type $eve_text__colors_eve_radio_labelled_7 = $mol_type_enforce<
+		any
+		,
+		ReturnType< $eve_text['colors'] >
+	>
+	type $eve_text__text_role_eve_radio_labelled_8 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_text__content_eve_radio_labelled_9 = $mol_type_enforce<
+		ReturnType< $eve_radio_labelled['label'] >
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	export class $eve_radio_labelled extends $eve_button {
+		radio_id( ): string
+		name( ): string
+		value( ): string
+		checked( next?: boolean ): boolean
+		disabled( next?: boolean ): boolean
+		Radio( ): $eve_radio
+		label( ): string
+		Label( ): $eve_text
+		variant( next?: string ): string
+		size( next?: string ): string
+		justify_content( next?: string ): string
+		attr( ): ({ 
+			'for': ReturnType< $eve_radio_labelled['radio_id'] >,
+		})  & ReturnType< $eve_button['attr'] >
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=labelled.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Radio with label - based on eve_button ghost variant
+     * Radio size is fixed at 1rem, button size controls padding/spacing
+     * Uses native <label for="..."> to link with <input id="...">
+     */
+    class $eve_radio_labelled extends $.$eve_radio_labelled {
+        dom_name(): string;
+        radio_id(): string;
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+
+	type $eve_radio_labelled__name_eve_radio_group_1 = $mol_type_enforce<
+		ReturnType< $eve_radio_group['group_name'] >
+		,
+		ReturnType< $eve_radio_labelled['name'] >
+	>
+	type $eve_radio_labelled__value_eve_radio_group_2 = $mol_type_enforce<
+		ReturnType< $eve_radio_group['option_value'] >
+		,
+		ReturnType< $eve_radio_labelled['value'] >
+	>
+	type $eve_radio_labelled__checked_eve_radio_group_3 = $mol_type_enforce<
+		ReturnType< $eve_radio_group['option_selected'] >
+		,
+		ReturnType< $eve_radio_labelled['checked'] >
+	>
+	type $eve_radio_labelled__label_eve_radio_group_4 = $mol_type_enforce<
+		ReturnType< $eve_radio_group['option_label'] >
+		,
+		ReturnType< $eve_radio_labelled['label'] >
+	>
+	type $eve_radio_labelled__event_click_eve_radio_group_5 = $mol_type_enforce<
+		ReturnType< $eve_radio_group['option_click'] >
+		,
+		ReturnType< $eve_radio_labelled['event_click'] >
+	>
+	type $eve_flex__direction_eve_radio_group_6 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['direction'] >
+	>
+	type $eve_flex__sub_eve_radio_group_7 = $mol_type_enforce<
+		ReturnType< $eve_radio_group['Options'] >
+		,
+		ReturnType< $eve_flex['sub'] >
+	>
+	export class $eve_radio_group extends $eve_selection_single {
+		group_name( ): string
+		Option( id: any): $eve_radio_labelled
+		Options( ): readonly(any)[]
+		Layout( ): $eve_flex
+		name( ): ReturnType< $eve_radio_group['group_name'] >
+		attr( ): ({ 
+			'role': string,
+		})  & ReturnType< $eve_selection_single['attr'] >
+		event( ): ({ 
+			keydown( next?: any ): any,
+		})  & ReturnType< $eve_selection_single['event'] >
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=group.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_radio_group extends $.$eve_radio_group {
+        /** Имя группы: данные, а не зашитая производная (форма задаёт своё имя радиогруппы). */
+        group_name(next?: string): string;
+        Options(): $.$eve_radio_labelled[];
+    }
+}
+
+declare namespace $ {
+
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_radio_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_radio_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_radio_3 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_radio_4 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_radio_5 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_radio_6 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_radio_7 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_radio_8 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_radio_9 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_radio_10 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_radio_11 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_radio_12 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_catalog__param_eve_app_page_components_radio_13 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_catalog['param'] >
+	>
+	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_radio_14 = $mol_type_enforce<
+		({ 
+			'bare': ReturnType< $eve_app_page_components_radio['Bare_page'] >,
+			'labelled': ReturnType< $eve_app_page_components_radio['Labelled_page'] >,
+			'group': ReturnType< $eve_app_page_components_radio['Group_page'] >,
+		}) 
+		,
+		ReturnType< $eve_app_page_sb_catalog['spreads'] >
+	>
+	export class $eve_app_page_components_radio extends $eve_app_page_sb_page {
+		Bare_playground( ): $eve_app_page_sb_playground
+		Bare_page( ): $eve_app_page_sb_page
+		Labelled_playground( ): $eve_app_page_sb_playground
+		Labelled_page( ): $eve_app_page_sb_page
+		Group_playground( ): $eve_app_page_sb_playground
+		Group_page( ): $eve_app_page_sb_page
+		Radio_catalog( ): $eve_app_page_sb_catalog
+		title( ): string
+		Head( ): any
+		body( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=radio.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_app_page_components_radio extends $.$eve_app_page_components_radio {
+    }
+}
+
+declare namespace $ {
+
+	type $eve_field_label__attr_eve_field_1 = $mol_type_enforce<
+		({ 
+			'for': ReturnType< $eve_field['label_for'] >,
+		})  & ReturnType< $eve_field_label['attr'] >
+		,
+		ReturnType< $eve_field_label['attr'] >
+	>
+	type $eve_field_label__sub_eve_field_2 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_field_label['sub'] >
+	>
+	type $eve_field_contract__Sub_eve_field_3 = $mol_type_enforce<
+		ReturnType< $eve_field['control'] >
+		,
+		ReturnType< $eve_field_contract['Sub'] >
+	>
+	type $eve_field_contract__attr_eve_field_4 = $mol_type_enforce<
+		({ 
+			'aria-describedby': ReturnType< $eve_field['describedby'] >,
+			'aria-invalid': ReturnType< $eve_field['aria_invalid'] >,
+			'aria-required': ReturnType< $eve_field['required_attr'] >,
+			'aria-disabled': ReturnType< $eve_field['disabled_attr'] >,
+		})  & ReturnType< $eve_field_contract['attr'] >
+		,
+		ReturnType< $eve_field_contract['attr'] >
+	>
+	type $eve_field_body__sub_eve_field_5 = $mol_type_enforce<
+		ReturnType< $eve_field['content'] >
+		,
+		ReturnType< $eve_field_body['sub'] >
+	>
+	type $eve_field_descr__sub_eve_field_6 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_field_descr['sub'] >
+	>
+	type $eve_field_error__sub_eve_field_7 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_field_error['sub'] >
+	>
+	export class $eve_field extends $eve_surface {
+		label_for( ): string | null
+		label( next?: string ): string
+		Label( ): $eve_field_label
+		describedby( ): string | null
+		aria_invalid( ): string | null
+		required_attr( ): string | null
+		disabled_attr( ): string | null
+		Contract( ): $eve_field_contract
+		content( ): readonly(any)[]
+		Body( ): $eve_field_body
+		descr( next?: string ): string
+		Descr( ): $eve_field_descr
+		error_shown( ): string
+		Error( ): $eve_field_error
+		dom_name( ): string
+		error( next?: string ): string
+		error_visible( next?: boolean ): boolean
+		required( next?: boolean ): boolean
+		disabled( next?: boolean ): boolean
+		control( ): any
+		sub( ): readonly(any)[]
+	}
+	
+	export class $eve_field_label extends $mol_view {
+		dom_name( ): string
+	}
+	
+	export class $eve_field_body extends $eve_surface {
+	}
+	
+	export class $eve_field_descr extends $mol_view {
+	}
+	
+	export class $eve_field_error extends $mol_view {
+	}
+	
+	export class $eve_field_contract extends $mol_ghost {
+	}
+	
+}
+
+//# sourceMappingURL=field.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Field contract (Ariakit Form/Field, Reka Field): label ↔ control link,
+     * `aria-describedby` for description + error, `aria-invalid` only for a
+     * visible error, `required?` and `disabled?` as plain channels.
+     *
+     * Contract attributes reach the control node through the `$eve_field_contract`
+     * ghost (a `$mol_ghost` mixin over `control()`), so widgets consume the
+     * contract by just binding their control: `control <= Edit $mol_string`.
+     */
+    class $eve_field extends $.$eve_field {
+        /** Empty control placeholder so the contract works without a widget. */
+        control(): $mol_view;
+        /** Error text shown (and announced) only when the error is visible. */
+        error_shown(): string;
+        /** `for` of the label points to the real DOM id of the control. */
+        label_for(): string | null;
+        /** Ids of visible description and error nodes. */
+        describedby(): string | null;
+        aria_invalid(): string | null;
+        required_attr(): string | null;
+        disabled_attr(): string | null;
+    }
+}
+
+declare namespace $ {
+
+	type $mol_string__value_eve_input_1 = $mol_type_enforce<
+		ReturnType< $eve_input['value'] >
+		,
+		ReturnType< $mol_string['value'] >
+	>
+	type $mol_string__hint_eve_input_2 = $mol_type_enforce<
+		ReturnType< $eve_input['hint'] >
+		,
+		ReturnType< $mol_string['hint'] >
+	>
+	type $mol_string__type_eve_input_3 = $mol_type_enforce<
+		ReturnType< $eve_input['type'] >
+		,
+		ReturnType< $mol_string['type'] >
+	>
+	type $mol_string__keyboard_eve_input_4 = $mol_type_enforce<
+		ReturnType< $eve_input['keyboard'] >
+		,
+		ReturnType< $mol_string['keyboard'] >
+	>
+	type $mol_string__length_max_eve_input_5 = $mol_type_enforce<
+		ReturnType< $eve_input['length_max'] >
+		,
+		ReturnType< $mol_string['length_max'] >
+	>
+	type $mol_string__field_eve_input_6 = $mol_type_enforce<
+		({ 
+			'disabled': ReturnType< $eve_input['disabled'] >,
+			'readOnly': ReturnType< $eve_input['readonly'] >,
+		})  & ReturnType< $mol_string['field'] >
+		,
+		ReturnType< $mol_string['field'] >
+	>
+	type $eve_button__size_eve_input_7 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['size'] >
+	>
+	type $eve_button__variant_eve_input_8 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['variant'] >
+	>
+	type $eve_button__colors_eve_input_9 = $mol_type_enforce<
+		any
+		,
+		ReturnType< $eve_button['colors'] >
+	>
+	type $eve_button__label_eve_input_10 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['label'] >
+	>
+	type $eve_button__hint_eve_input_11 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['hint'] >
+	>
+	type $eve_button__enabled_eve_input_12 = $mol_type_enforce<
+		ReturnType< $eve_input['clear_enabled'] >
+		,
+		ReturnType< $eve_button['enabled'] >
+	>
+	type $eve_button__click_eve_input_13 = $mol_type_enforce<
+		ReturnType< $eve_input['clear'] >
+		,
+		ReturnType< $eve_button['click'] >
+	>
+	export class $eve_input extends $eve_field {
+		Edit( ): $mol_string
+		clear_enabled( ): boolean
+		value( next?: string ): string
+		hint( next?: string ): string
+		clearable( next?: boolean ): boolean
+		readonly( next?: boolean ): boolean
+		length_max( next?: number ): number
+		type( next?: string ): string
+		keyboard( next?: string ): string
+		clear( next?: any ): any
+		control( ): ReturnType< $eve_input['Edit'] >
+		Clear( ): $eve_button
+	}
+	
+}
+
+//# sourceMappingURL=input.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Text input: thin stock `$mol_string` control wrapped into the `$eve_field`
+     * contract (label/descr/error) and `$eve_surface` material. Ant Design Input
+     * parity: value round trip via `value?`, allowClear (`clearable?` + `clear?event`),
+     * maxlength (`length_max?`), placeholder (`hint?`), `disabled?` and `readonly?`.
+     */
+    class $eve_input extends $.$eve_input {
+        /** Clear affordance only for non-empty, editable, clearable inputs. */
+        clear_enabled(): boolean;
+        content(): any[];
+        /** `clear?event` is an event channel: preventDefault keeps the value. */
+        clear(next?: Event): Event | null;
+    }
+}
+
+declare namespace $ {
+
+	export class $eve_input_logical_switch extends $eve_button {
+		switch_colors( ): string
+		switch_direction( ): string
+		checked( next?: boolean ): boolean
+		aria_checked( ): string
+		aria_role( ): string
+		event_click( next?: any ): any
+		Slider( ): $eve_surface
+		disabled( next?: any ): any
+		size( ): any
+		colors( ): ReturnType< $eve_input_logical_switch['switch_colors'] >
+		direction( ): ReturnType< $eve_input_logical_switch['switch_direction'] >
+		align_items( ): string
+		justify_content( ): string
+		attr( ): ({ 
+			'mol_check_checked': ReturnType< $eve_input_logical_switch['checked'] >,
+			'aria-checked': ReturnType< $eve_input_logical_switch['aria_checked'] >,
+			'role': ReturnType< $eve_input_logical_switch['aria_role'] >,
+			'type': string,
+		})  & ReturnType< $eve_button['attr'] >
+		event( ): ({ 
+			click( next?: ReturnType< $eve_input_logical_switch['event_click'] > ): ReturnType< $eve_input_logical_switch['event_click'] >,
+		})  & ReturnType< $eve_button['event'] >
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=switch.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Switch control - based on eve_button
+     * Uses eve_surface token system for consistent styling
+     *
+     * Fixed size: 2rem × 1rem (slider 0.75rem)
+     * Uses variant system: outline (unchecked) → solid (checked)
+     * Uses flex direction: row (unchecked) → row-reverse (checked)
+     *
+     * For labeled version use $eve_input_logical_switch_labelled
+     */
+    class $eve_input_logical_switch extends $.$eve_input_logical_switch {
+        dom_name(): string;
+        variant(): $eve_surface_variant;
+        direction(next?: $eve_flex_direction): $eve_flex_direction;
+        switch_colors(next?: $eve_surface_color): $eve_surface_color;
+        checked(next?: boolean): boolean;
+        disabled(next?: boolean): boolean;
+        event_click(next?: Event): void;
+        aria_checked(): string;
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+
+	type $eve_input_logical_switch__checked_eve_input_logical_switch_labelled_1 = $mol_type_enforce<
+		ReturnType< $eve_input_logical_switch_labelled['checked'] >
+		,
+		ReturnType< $eve_input_logical_switch['checked'] >
+	>
+	type $eve_input_logical_switch__disabled_eve_input_logical_switch_labelled_2 = $mol_type_enforce<
+		ReturnType< $eve_input_logical_switch_labelled['disabled'] >
+		,
+		ReturnType< $eve_input_logical_switch['disabled'] >
+	>
+	export class $eve_input_logical_switch_labelled extends $eve_button {
+		checked( next?: boolean ): boolean
+		disabled( next?: boolean ): boolean
+		Switch( ): $eve_input_logical_switch
+		variant( next?: string ): string
+		size( next?: string ): string
+		justify_content( next?: string ): string
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=labelled.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Switch with label - based on eve_button with ghost variant
+     * Inherits size system from eve_surface through eve_button
+     *
+     * Props:
+     * - size: from eve_surface (xs, s, m, l, xl) - affects button height and label
+     * - checked: boolean
+     * - disabled: boolean
+     * - label: string (button label text)
+     *
+     * Note: Switch itself has fixed 2rem × 1rem size
+     */
+    class $eve_input_logical_switch_labelled extends $.$eve_input_logical_switch_labelled {
+        dom_name(): string;
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+
+	export class $eve_switch extends $eve_input_logical_switch {
+	}
+	
+}
+
+//# sourceMappingURL=switch.view.tree.d.ts.map
+declare namespace $ {
+
+	export class $eve_switch_labelled extends $eve_input_logical_switch_labelled {
+	}
+	
+}
+
+//# sourceMappingURL=labelled.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Switch with label - combines switch control with text label
+     * Based on eve_flex for proper layout
+     * Inherits size from eve_surface
+     *
+     * Props:
+     * - size: 's' | 'm' | 'l' (from eve_surface)
+     * - checked: boolean
+     * - disabled: boolean
+     * - title: string (label text)
+     */
+    class $eve_switch_labelled extends $.$eve_switch_labelled {
+        dom_name(): string;
+        event_click(next?: Event): void;
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_switch_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_switch_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_switch_3 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_switch_4 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_switch_5 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_switch_6 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_switch_7 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_switch_8 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_catalog__param_eve_app_page_components_switch_9 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_catalog['param'] >
+	>
+	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_switch_10 = $mol_type_enforce<
+		({ 
+			'bare': ReturnType< $eve_app_page_components_switch['Bare_page'] >,
+			'labelled': ReturnType< $eve_app_page_components_switch['Labelled_page'] >,
+		}) 
+		,
+		ReturnType< $eve_app_page_sb_catalog['spreads'] >
+	>
+	export class $eve_app_page_components_switch extends $eve_app_page_sb_page {
+		Bare_playground( ): $eve_app_page_sb_playground
+		Bare_page( ): $eve_app_page_sb_page
+		Labelled_playground( ): $eve_app_page_sb_playground
+		Labelled_page( ): $eve_app_page_sb_page
+		Switch_catalog( ): $eve_app_page_sb_catalog
+		title( ): string
+		Head( ): any
+		body( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=switch.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_app_page_components_switch extends $.$eve_app_page_components_switch {
+    }
+}
+
+declare namespace $ {
+
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_tab_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_tab_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_tab_3 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_tab_4 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_tab_5 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_tab_6 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_tab_7 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_tab_8 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_catalog__param_eve_app_page_components_tab_9 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_catalog['param'] >
+	>
+	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_tab_10 = $mol_type_enforce<
+		({ 
+			'group': ReturnType< $eve_app_page_components_tab['Group_page'] >,
+			'single': ReturnType< $eve_app_page_components_tab['Single_page'] >,
+		}) 
+		,
+		ReturnType< $eve_app_page_sb_catalog['spreads'] >
+	>
+	export class $eve_app_page_components_tab extends $eve_app_page_sb_page {
+		Group_playground( ): $eve_app_page_sb_playground
+		Group_page( ): $eve_app_page_sb_page
+		Single_playground( ): $eve_app_page_sb_playground
+		Single_page( ): $eve_app_page_sb_page
+		Tab_catalog( ): $eve_app_page_sb_catalog
+		title( ): string
+		Head( ): any
+		body( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=tab.view.tree.d.ts.map
+declare namespace $ {
+
+	export class $eve_segmented_option extends $eve_button {
+		selected( ): boolean
+		aria_checked( ): string
+		variant( next?: string ): string
+		size( next?: string ): string
+		label_text_role( ): string
+		label( ): string
+		attr( ): ({ 
+			'eve_selected': ReturnType< $eve_segmented_option['selected'] >,
+			'aria-checked': ReturnType< $eve_segmented_option['aria_checked'] >,
+			'role': string,
+		})  & ReturnType< $eve_button['attr'] >
+	}
+	
+}
+
+//# sourceMappingURL=option.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_segmented_option extends $.$eve_segmented_option {
+        aria_checked(): string;
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+
+	type $eve_surface__interactive_eve_segmented_1 = $mol_type_enforce<
+		boolean
+		,
+		ReturnType< $eve_surface['interactive'] >
+	>
+	type $eve_surface__colors_eve_segmented_2 = $mol_type_enforce<
+		ReturnType< $eve_segmented['plate_color'] >
+		,
+		ReturnType< $eve_surface['colors'] >
+	>
+	type $eve_surface__variant_eve_segmented_3 = $mol_type_enforce<
+		ReturnType< $eve_segmented['plate_variant'] >
+		,
+		ReturnType< $eve_surface['variant'] >
+	>
+	type $eve_surface__style_eve_segmented_4 = $mol_type_enforce<
+		({ 
+			'width': ReturnType< $eve_segmented['plate_width'] >,
+			'insetInlineStart': ReturnType< $eve_segmented['plate_inset_start'] >,
+		}) 
+		,
+		ReturnType< $eve_surface['style'] >
+	>
+	type $eve_segmented_option__variant_eve_segmented_5 = $mol_type_enforce<
+		ReturnType< $eve_segmented['option_variant'] >
+		,
+		ReturnType< $eve_segmented_option['variant'] >
+	>
+	type $eve_segmented_option__colors_eve_segmented_6 = $mol_type_enforce<
+		ReturnType< $eve_segmented['option_color'] >
+		,
+		ReturnType< $eve_segmented_option['colors'] >
+	>
+	type $eve_segmented_option__label_text_role_eve_segmented_7 = $mol_type_enforce<
+		ReturnType< $eve_segmented['option_label_text_role'] >
+		,
+		ReturnType< $eve_segmented_option['label_text_role'] >
+	>
+	type $eve_segmented_option__selected_eve_segmented_8 = $mol_type_enforce<
+		ReturnType< $eve_segmented['option_selected'] >
+		,
+		ReturnType< $eve_segmented_option['selected'] >
+	>
+	type $eve_segmented_option__label_eve_segmented_9 = $mol_type_enforce<
+		ReturnType< $eve_segmented['option_label'] >
+		,
+		ReturnType< $eve_segmented_option['label'] >
+	>
+	type $eve_segmented_option__tab_index_eve_segmented_10 = $mol_type_enforce<
+		ReturnType< $eve_segmented['option_tab_index'] >
+		,
+		ReturnType< $eve_segmented_option['tab_index'] >
+	>
+	type $eve_segmented_option__event_click_eve_segmented_11 = $mol_type_enforce<
+		ReturnType< $eve_segmented['option_click'] >
+		,
+		ReturnType< $eve_segmented_option['event_click'] >
+	>
+	type $eve_flex__sub_eve_segmented_12 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_flex['sub'] >
+	>
+	export class $eve_segmented extends $eve_selection_single {
+		substrate_variant( ): string
+		substrate_color( ): string
+		plate_color( ): string
+		plate_variant( ): string
+		Plate( ): $eve_surface
+		option_variant( ): string
+		option_color( ): string
+		option_label_text_role( ): string
+		Segment( id: any): $eve_segmented_option
+		segments( ): readonly(any)[]
+		Options_container( ): $eve_flex
+		variant( ): ReturnType< $eve_segmented['substrate_variant'] >
+		colors( ): ReturnType< $eve_segmented['substrate_color'] >
+		size( next?: string ): string
+		orientation( next?: string ): string
+		focus_select( next?: boolean ): boolean
+		plate_width( next?: string ): string
+		plate_inset_start( next?: string ): string
+		plate_border_radius( next?: string ): string
+		attr( ): ({ 
+			'role': string,
+		})  & ReturnType< $eve_selection_single['attr'] >
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=segmented.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Сегментированный контрол с агрегирующей «пробой»: подложка, опции и
+     * плашка получают рецептуры из component bindings активной идентики
+     * ($eve_identity_part), а не зашиты литералами. Мнение unstyled-ядра —
+     * $eve_identity_part_defaults.segmented, бренд с собственными наборами
+     * (как Wildberries) перекрывает слот целиком.
+     */
+    class $eve_segmented extends $.$eve_segmented {
+        substrate_binding(): {
+            readonly surface: $eve_identity_surface;
+            readonly text: $eve_identity_text_role | null;
+        };
+        plate_binding(): {
+            readonly surface: $eve_identity_surface;
+            readonly text: $eve_identity_text_role | null;
+        };
+        option_binding(): {
+            readonly surface: $eve_identity_surface;
+            readonly text: $eve_identity_text_role | null;
+        };
+        substrate_color(): "primary" | "secondary" | "tertiary" | "danger" | "warning" | "success" | "info" | "lowest" | "low" | "medium" | "high" | "highest";
+        substrate_variant(): "text" | "solid" | "outline" | "soft" | "ghost";
+        plate_color(): "primary" | "secondary" | "tertiary" | "danger" | "warning" | "success" | "info" | "lowest" | "low" | "medium" | "high" | "highest";
+        plate_variant(): "text" | "solid" | "outline" | "soft" | "ghost";
+        option_color(): "primary" | "secondary" | "tertiary" | "danger" | "warning" | "success" | "info" | "lowest" | "low" | "medium" | "high" | "highest";
+        option_variant(): "text" | "solid" | "outline" | "soft" | "ghost";
+        option_label_text_role(): "heading" | "subheading" | "body" | "caption" | "button_label" | "link_text" | "field_label" | "field_hint" | "field_error" | "input_text" | "chip_label" | "badge_text" | "tab_label" | "menu_item" | "option_text";
+        segments(): $.$eve_segmented_option[];
+        plate_width(): string;
+        plate_inset_start(): string;
+        /** DOM id сегмента — для фокус-поиска и `aria-activedescendant`. */
+        option_dom_id(id: string): string;
+        /** Фокус переносится на реальный узел сегмента. */
+        focus_option(id: string): void;
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_segmented_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_segmented_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_segmented_3 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_segmented_4 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_catalog__param_eve_app_page_components_segmented_5 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_catalog['param'] >
+	>
+	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_segmented_6 = $mol_type_enforce<
+		({ 
+			'basic': ReturnType< $eve_app_page_components_segmented['Basic_page'] >,
+		}) 
+		,
+		ReturnType< $eve_app_page_sb_catalog['spreads'] >
+	>
+	export class $eve_app_page_components_segmented extends $eve_app_page_sb_page {
+		Basic_playground( ): $eve_app_page_sb_playground
+		Basic_page( ): $eve_app_page_sb_page
+		Segmented_catalog( ): $eve_app_page_sb_catalog
+		title( ): string
+		Head( ): any
+		body( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=segmented.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_app_page_components_segmented extends $.$eve_app_page_components_segmented {
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+
+	type $mol_textarea_edit__value_eve_input_textarea_1 = $mol_type_enforce<
+		ReturnType< $eve_input_textarea['value'] >
+		,
+		ReturnType< $mol_textarea_edit['value'] >
+	>
+	type $mol_textarea_edit__hint_eve_input_textarea_2 = $mol_type_enforce<
+		ReturnType< $eve_input_textarea['hint'] >
+		,
+		ReturnType< $mol_textarea_edit['hint'] >
+	>
+	type $mol_textarea_edit__keyboard_eve_input_textarea_3 = $mol_type_enforce<
+		ReturnType< $eve_input_textarea['keyboard'] >
+		,
+		ReturnType< $mol_textarea_edit['keyboard'] >
+	>
+	type $mol_textarea_edit__length_max_eve_input_textarea_4 = $mol_type_enforce<
+		ReturnType< $eve_input_textarea['length_max'] >
+		,
+		ReturnType< $mol_textarea_edit['length_max'] >
+	>
+	type $mol_textarea_edit__attr_eve_input_textarea_5 = $mol_type_enforce<
+		({ 
+			'type': any,
+		})  & ReturnType< $mol_textarea_edit['attr'] >
+		,
+		ReturnType< $mol_textarea_edit['attr'] >
+	>
+	type $mol_textarea_edit__field_eve_input_textarea_6 = $mol_type_enforce<
+		({ 
+			'disabled': ReturnType< $eve_input_textarea['disabled'] >,
+			'readOnly': ReturnType< $eve_input_textarea['readonly'] >,
+		})  & ReturnType< $mol_textarea_edit['field'] >
+		,
+		ReturnType< $mol_textarea_edit['field'] >
+	>
+	export class $eve_input_textarea extends $eve_input {
+		Edit( ): $mol_textarea_edit
+	}
+	
+}
+
+//# sourceMappingURL=textarea.view.tree.d.ts.map
+declare namespace $ {
+
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_input_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_input_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_input_3 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_input_4 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_input_5 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_input_6 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_input_7 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_input_8 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_input_9 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_input_10 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_input_11 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_input_12 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_input_13 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_input_14 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_input_15 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_input_16 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_catalog__param_eve_app_page_components_input_17 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_catalog['param'] >
+	>
+	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_input_18 = $mol_type_enforce<
+		({ 
+			'basic': ReturnType< $eve_app_page_components_input['Basic_page'] >,
+			'states': ReturnType< $eve_app_page_components_input['States_page'] >,
+			'disabled': ReturnType< $eve_app_page_components_input['Disabled_page'] >,
+			'textarea': ReturnType< $eve_app_page_components_input['Textarea_page'] >,
+		}) 
+		,
+		ReturnType< $eve_app_page_sb_catalog['spreads'] >
+	>
+	export class $eve_app_page_components_input extends $eve_app_page_sb_page {
+		Basic_playground( ): $eve_app_page_sb_playground
+		Basic_page( ): $eve_app_page_sb_page
+		States_playground( ): $eve_app_page_sb_playground
+		States_page( ): $eve_app_page_sb_page
+		Disabled_playground( ): $eve_app_page_sb_playground
+		Disabled_page( ): $eve_app_page_sb_page
+		Textarea_playground( ): $eve_app_page_sb_playground
+		Textarea_page( ): $eve_app_page_sb_page
+		Input_catalog( ): $eve_app_page_sb_catalog
+		title( ): string
+		Head( ): any
+		body( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=input.view.tree.d.ts.map
+declare namespace $ {
+
+	type $eve_text__variant_eve_slider_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['variant'] >
+	>
+	type $eve_text__colors_eve_slider_2 = $mol_type_enforce<
+		any
+		,
+		ReturnType< $eve_text['colors'] >
+	>
+	type $eve_text__text_role_eve_slider_3 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_text__content_eve_slider_4 = $mol_type_enforce<
+		ReturnType< $eve_slider['label'] >
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	type $mol_view__dom_name_eve_slider_5 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $mol_view['dom_name'] >
+	>
+	type $mol_view__attr_eve_slider_6 = $mol_type_enforce<
+		({ 
+			'type': string,
+			'min': ReturnType< $eve_slider['min_str'] >,
+			'max': ReturnType< $eve_slider['max_str'] >,
+			'step': ReturnType< $eve_slider['step_str'] >,
+			'aria_valuetext': ReturnType< $eve_slider['value_text'] >,
+		}) 
+		,
+		ReturnType< $mol_view['attr'] >
+	>
+	type $mol_view__field_eve_slider_7 = $mol_type_enforce<
+		({ 
+			'value': ReturnType< $eve_slider['value_str'] >,
+		}) 
+		,
+		ReturnType< $mol_view['field'] >
+	>
+	type $mol_view__event_eve_slider_8 = $mol_type_enforce<
+		({ 
+			input( next?: ReturnType< $eve_slider['event_input'] > ): ReturnType< $eve_slider['event_input'] >,
+		}) 
+		,
+		ReturnType< $mol_view['event'] >
+	>
+	export class $eve_slider extends $eve_flex {
+		label( ): string
+		Label( ): $eve_text
+		event_input( next?: any ): any
+		Input( ): $mol_view
+		direction( ): string
+		gap( ): string
+		min_str( ): string
+		max_str( ): string
+		step_str( ): string
+		value_str( ): string
+		value_text( ): string
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=slider.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Native range input; semantics: https://www.w3.org/WAI/ARIA/apg/patterns/slider/
+     */
+    class $eve_slider extends $.$eve_slider {
+        label(): string;
+        value(next?: number): number;
+        min(): number;
+        max(): number;
+        step(): number;
+        min_str(): string;
+        max_str(): string;
+        step_str(): string;
+        value_str(): string;
+        value_text(): string;
+        event_input(next?: Event): void;
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_slider_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_slider_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_slider_3 = $mol_type_enforce<
+		any
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_slider_4 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	export class $eve_app_page_components_slider extends $eve_app_page_sb_page {
+		Playground( ): $eve_app_page_sb_playground
+		Overview_page( ): $eve_app_page_sb_page
+		title( ): string
+		Head( ): any
+		body( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=slider.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_app_page_components_slider extends $.$eve_app_page_components_slider {
+    }
+}
+
+declare namespace $ {
+
+	type $mol_paragraph__title_eve_card_1 = $mol_type_enforce<
+		ReturnType< $eve_card['title'] >
+		,
+		ReturnType< $mol_paragraph['title'] >
+	>
+	type $eve_surface__variant_eve_card_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_surface['variant'] >
+	>
+	type $eve_surface__sub_eve_card_3 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_surface['sub'] >
+	>
+	type $eve_flex__direction_eve_card_4 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_flex['direction'] >
+	>
+	type $eve_flex__sub_eve_card_5 = $mol_type_enforce<
+		ReturnType< $eve_card['content'] >
+		,
+		ReturnType< $eve_flex['sub'] >
+	>
+	export class $eve_card extends $eve_flex {
+		title( ): string
+		Title( ): $mol_paragraph
+		Head( ): $eve_surface
+		content( ): readonly($mol_view_content)[]
+		Body( ): $eve_flex
+		direction( next?: string ): string
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=card.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Eve Card component
+     *
+     * Simple card with title and content
+     * Based on eve_surface for consistent styling
+     *
+     * @example
+     * ```tree
+     * <= My_card $eve_card
+     *     title \My Card Title
+     *     content /
+     *         <= Some_text $mol_paragraph
+     *             title \Card content goes here
+     * ```
+     */
+    class $eve_card extends $.$eve_card {
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_card_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_card_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	export class $eve_app_page_components_card extends $eve_app_page_sb_page {
+		Playground( ): $eve_app_page_sb_playground
+		title( ): string
+		Head( ): any
+		body( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=card.view.tree.d.ts.map
 declare namespace $ {
 
 	export class $eve_avatar extends $eve_surface {
@@ -9238,91 +10679,6 @@ declare namespace $.$$ {
 
 declare namespace $ {
 
-	type $mol_paragraph__title_eve_card_1 = $mol_type_enforce<
-		ReturnType< $eve_card['title'] >
-		,
-		ReturnType< $mol_paragraph['title'] >
-	>
-	type $eve_surface__variant_eve_card_2 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_surface['variant'] >
-	>
-	type $eve_surface__sub_eve_card_3 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_surface['sub'] >
-	>
-	type $eve_flex__direction_eve_card_4 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_flex['direction'] >
-	>
-	type $eve_flex__sub_eve_card_5 = $mol_type_enforce<
-		ReturnType< $eve_card['content'] >
-		,
-		ReturnType< $eve_flex['sub'] >
-	>
-	export class $eve_card extends $eve_flex {
-		title( ): string
-		Title( ): $mol_paragraph
-		Head( ): $eve_surface
-		content( ): readonly($mol_view_content)[]
-		Body( ): $eve_flex
-		direction( next?: string ): string
-		sub( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=card.view.tree.d.ts.map
-declare namespace $.$$ {
-    /**
-     * Eve Card component
-     *
-     * Simple card with title and content
-     * Based on eve_surface for consistent styling
-     *
-     * @example
-     * ```tree
-     * <= My_card $eve_card
-     *     title \My Card Title
-     *     content /
-     *         <= Some_text $mol_paragraph
-     *             title \Card content goes here
-     * ```
-     */
-    class $eve_card extends $.$eve_card {
-    }
-}
-
-declare namespace $.$$ {
-}
-
-declare namespace $ {
-
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_card_1 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_card_2 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	export class $eve_app_page_components_card extends $eve_app_page_sb_page {
-		Playground( ): $eve_app_page_sb_playground
-		title( ): string
-		Head( ): any
-		body( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=card.view.tree.d.ts.map
-declare namespace $ {
-
 	type $eve_text__variant_eve_chip_1 = $mol_type_enforce<
 		string
 		,
@@ -9570,6 +10926,126 @@ declare namespace $ {
 //# sourceMappingURL=empty.view.tree.d.ts.map
 declare namespace $.$$ {
     class $eve_app_page_components_empty extends $.$eve_app_page_components_empty {
+    }
+}
+
+declare namespace $ {
+
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_menu_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_menu_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_menu_3 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_menu_4 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_menu_5 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_menu_6 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_menu_7 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_menu_8 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_menu_9 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_menu_10 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_menu_11 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_menu_12 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_menu_13 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
+	>
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_menu_14 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_menu_15 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_menu_16 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_app_page_sb_catalog__param_eve_app_page_components_menu_17 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_catalog['param'] >
+	>
+	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_menu_18 = $mol_type_enforce<
+		({ 
+			'bare': ReturnType< $eve_app_page_components_menu['Bare_page'] >,
+			'roles': ReturnType< $eve_app_page_components_menu['Roles_page'] >,
+			'sizes': ReturnType< $eve_app_page_components_menu['Sizes_page'] >,
+			'selected': ReturnType< $eve_app_page_components_menu['Selected_page'] >,
+		}) 
+		,
+		ReturnType< $eve_app_page_sb_catalog['spreads'] >
+	>
+	export class $eve_app_page_components_menu extends $eve_app_page_sb_page {
+		Bare_playground( ): $eve_app_page_sb_playground
+		Bare_page( ): $eve_app_page_sb_page
+		Roles_playground( ): $eve_app_page_sb_playground
+		Roles_page( ): $eve_app_page_sb_page
+		Sizes_playground( ): $eve_app_page_sb_playground
+		Sizes_page( ): $eve_app_page_sb_page
+		Selected_playground( ): $eve_app_page_sb_playground
+		Selected_page( ): $eve_app_page_sb_page
+		Menu_catalog( ): $eve_app_page_sb_catalog
+		title( ): string
+		Head( ): any
+		body( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=menu.view.tree.d.ts.map
+declare namespace $.$$ {
+    class $eve_app_page_components_menu extends $.$eve_app_page_components_menu {
     }
 }
 
@@ -10222,857 +11698,116 @@ declare namespace $.$$ {
 
 declare namespace $ {
 
-	type $eve_text__variant_eve_slider_1 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['variant'] >
-	>
-	type $eve_text__colors_eve_slider_2 = $mol_type_enforce<
-		any
-		,
-		ReturnType< $eve_text['colors'] >
-	>
-	type $eve_text__text_role_eve_slider_3 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['text_role'] >
-	>
-	type $eve_text__content_eve_slider_4 = $mol_type_enforce<
-		ReturnType< $eve_slider['label'] >
-		,
-		ReturnType< $eve_text['content'] >
-	>
-	type $mol_view__dom_name_eve_slider_5 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $mol_view['dom_name'] >
-	>
-	type $mol_view__attr_eve_slider_6 = $mol_type_enforce<
-		({ 
-			'type': string,
-			'min': ReturnType< $eve_slider['min_str'] >,
-			'max': ReturnType< $eve_slider['max_str'] >,
-			'step': ReturnType< $eve_slider['step_str'] >,
-			'aria_valuetext': ReturnType< $eve_slider['value_text'] >,
-		}) 
-		,
-		ReturnType< $mol_view['attr'] >
-	>
-	type $mol_view__field_eve_slider_7 = $mol_type_enforce<
-		({ 
-			'value': ReturnType< $eve_slider['value_str'] >,
-		}) 
-		,
-		ReturnType< $mol_view['field'] >
-	>
-	type $mol_view__event_eve_slider_8 = $mol_type_enforce<
-		({ 
-			input( next?: ReturnType< $eve_slider['event_input'] > ): ReturnType< $eve_slider['event_input'] >,
-		}) 
-		,
-		ReturnType< $mol_view['event'] >
-	>
-	export class $eve_slider extends $eve_flex {
-		label( ): string
-		Label( ): $eve_text
-		event_input( next?: any ): any
-		Input( ): $mol_view
-		direction( ): string
-		gap( ): string
-		min_str( ): string
-		max_str( ): string
-		step_str( ): string
-		value_str( ): string
-		value_text( ): string
-		sub( ): readonly(any)[]
+	export class $mol_icon_check_circle extends $mol_icon {
+		path( ): string
 	}
 	
 }
 
-//# sourceMappingURL=slider.view.tree.d.ts.map
-declare namespace $.$$ {
-    /**
-     * Native range input; semantics: https://www.w3.org/WAI/ARIA/apg/patterns/slider/
-     */
-    class $eve_slider extends $.$eve_slider {
-        label(): string;
-        value(next?: number): number;
-        min(): number;
-        max(): number;
-        step(): number;
-        min_str(): string;
-        max_str(): string;
-        step_str(): string;
-        value_str(): string;
-        value_text(): string;
-        event_input(next?: Event): void;
-    }
-}
-
-declare namespace $.$$ {
-}
-
+//# sourceMappingURL=circle.view.tree.d.ts.map
 declare namespace $ {
 
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_slider_1 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_slider_2 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_slider_3 = $mol_type_enforce<
-		any
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_slider_4 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	export class $eve_app_page_components_slider extends $eve_app_page_sb_page {
-		Playground( ): $eve_app_page_sb_playground
-		Overview_page( ): $eve_app_page_sb_page
-		title( ): string
-		Head( ): any
-		body( ): readonly(any)[]
+	export class $mol_icon_information extends $mol_icon {
+		path( ): string
 	}
 	
 }
 
-//# sourceMappingURL=slider.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $eve_app_page_components_slider extends $.$eve_app_page_components_slider {
-    }
-}
-
+//# sourceMappingURL=information.view.tree.d.ts.map
 declare namespace $ {
 
-	type $mol_view__dom_name_eve_radio_1 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $mol_view['dom_name'] >
-	>
-	type $mol_view__attr_eve_radio_2 = $mol_type_enforce<
-		({ 
-			'type': string,
-			'id': ReturnType< $eve_radio['dom_id'] >,
-			'name': ReturnType< $eve_radio['name'] >,
-			'value': ReturnType< $eve_radio['value'] >,
-			'checked': ReturnType< $eve_radio['input_checked'] >,
-			'tabindex': string,
-		}) 
-		,
-		ReturnType< $mol_view['attr'] >
-	>
-	type $eve_surface__colors_eve_radio_3 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_surface['colors'] >
-	>
-	export class $eve_radio extends $eve_button {
-		checked( next?: boolean ): boolean
-		aria_checked( ): string
-		aria_role( ): string
-		event_click( next?: any ): any
-		dom_id( ): string
-		name( ): string
-		value( ): string
-		input_checked( next?: boolean ): boolean
-		Input( ): $mol_view
-		Disc( ): $eve_surface
-		disabled( next?: any ): any
-		colors( next?: string ): string
-		justify_content( next?: string ): string
-		align_items( next?: string ): string
-		size( next?: any ): any
-		attr( ): ({ 
-			'mol_check_checked': ReturnType< $eve_radio['checked'] >,
-			'aria-checked': ReturnType< $eve_radio['aria_checked'] >,
-			'role': ReturnType< $eve_radio['aria_role'] >,
-		})  & ReturnType< $eve_button['attr'] >
-		event( ): ({ 
-			click( next?: ReturnType< $eve_radio['event_click'] > ): ReturnType< $eve_radio['event_click'] >,
-		})  & ReturnType< $eve_button['event'] >
-		sub( ): readonly(any)[]
+	export class $mol_icon_alert extends $mol_icon {
+		path( ): string
 	}
 	
 }
 
-//# sourceMappingURL=radio.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $eve_radio extends $.$eve_radio {
-        dom_id(): string;
-        checked(next?: boolean): boolean;
-        input_checked(): boolean;
-        disabled(next?: boolean): boolean;
-        variant(): $eve_surface_variant;
-        event_click(next?: Event): void;
-        aria_checked(): string;
-    }
-}
-
-declare namespace $.$$ {
-}
-
+//# sourceMappingURL=alert.view.tree.d.ts.map
 declare namespace $ {
 
-	type $eve_radio__dom_id_eve_radio_labelled_1 = $mol_type_enforce<
-		ReturnType< $eve_radio_labelled['radio_id'] >
-		,
-		ReturnType< $eve_radio['dom_id'] >
-	>
-	type $eve_radio__name_eve_radio_labelled_2 = $mol_type_enforce<
-		ReturnType< $eve_radio_labelled['name'] >
-		,
-		ReturnType< $eve_radio['name'] >
-	>
-	type $eve_radio__value_eve_radio_labelled_3 = $mol_type_enforce<
-		ReturnType< $eve_radio_labelled['value'] >
-		,
-		ReturnType< $eve_radio['value'] >
-	>
-	type $eve_radio__checked_eve_radio_labelled_4 = $mol_type_enforce<
-		ReturnType< $eve_radio_labelled['checked'] >
-		,
-		ReturnType< $eve_radio['checked'] >
-	>
-	type $eve_radio__disabled_eve_radio_labelled_5 = $mol_type_enforce<
-		ReturnType< $eve_radio_labelled['disabled'] >
-		,
-		ReturnType< $eve_radio['disabled'] >
-	>
-	type $eve_text__variant_eve_radio_labelled_6 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['variant'] >
-	>
-	type $eve_text__colors_eve_radio_labelled_7 = $mol_type_enforce<
-		any
-		,
-		ReturnType< $eve_text['colors'] >
-	>
-	type $eve_text__text_role_eve_radio_labelled_8 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['text_role'] >
-	>
-	type $eve_text__content_eve_radio_labelled_9 = $mol_type_enforce<
-		ReturnType< $eve_radio_labelled['label'] >
-		,
-		ReturnType< $eve_text['content'] >
-	>
-	export class $eve_radio_labelled extends $eve_button {
-		radio_id( ): string
-		name( ): string
-		value( ): string
-		checked( next?: boolean ): boolean
-		disabled( next?: boolean ): boolean
-		Radio( ): $eve_radio
-		label( ): string
-		Label( ): $eve_text
-		variant( next?: string ): string
-		size( next?: string ): string
-		justify_content( next?: string ): string
-		attr( ): ({ 
-			'for': ReturnType< $eve_radio_labelled['radio_id'] >,
-		})  & ReturnType< $eve_button['attr'] >
-		sub( ): readonly(any)[]
+	export class $mol_icon_close_circle extends $mol_icon {
+		path( ): string
 	}
 	
 }
 
-//# sourceMappingURL=labelled.view.tree.d.ts.map
-declare namespace $.$$ {
-    /**
-     * Radio with label - based on eve_button ghost variant
-     * Radio size is fixed at 1rem, button size controls padding/spacing
-     * Uses native <label for="..."> to link with <input id="...">
-     */
-    class $eve_radio_labelled extends $.$eve_radio_labelled {
-        dom_name(): string;
-        radio_id(): string;
-    }
-}
-
-declare namespace $.$$ {
-}
-
+//# sourceMappingURL=circle.view.tree.d.ts.map
 declare namespace $ {
 
-	type $eve_radio_labelled__name_eve_radio_group_1 = $mol_type_enforce<
-		ReturnType< $eve_radio_group['group_name'] >
+	type $eve_surface__sub_eve_alert_1 = $mol_type_enforce<
+		ReturnType< $eve_alert['message'] >
 		,
-		ReturnType< $eve_radio_labelled['name'] >
+		ReturnType< $eve_surface['sub'] >
 	>
-	type $eve_radio_labelled__value_eve_radio_group_2 = $mol_type_enforce<
-		ReturnType< $eve_radio_group['option_value'] >
+	type $eve_surface__sub_eve_alert_2 = $mol_type_enforce<
+		ReturnType< $eve_alert['description'] >
 		,
-		ReturnType< $eve_radio_labelled['value'] >
+		ReturnType< $eve_surface['sub'] >
 	>
-	type $eve_radio_labelled__checked_eve_radio_group_3 = $mol_type_enforce<
-		ReturnType< $eve_radio_group['option_selected'] >
-		,
-		ReturnType< $eve_radio_labelled['checked'] >
-	>
-	type $eve_radio_labelled__label_eve_radio_group_4 = $mol_type_enforce<
-		ReturnType< $eve_radio_group['option_label'] >
-		,
-		ReturnType< $eve_radio_labelled['label'] >
-	>
-	type $eve_radio_labelled__event_click_eve_radio_group_5 = $mol_type_enforce<
-		ReturnType< $eve_radio_group['option_click'] >
-		,
-		ReturnType< $eve_radio_labelled['event_click'] >
-	>
-	type $eve_flex__direction_eve_radio_group_6 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_flex['direction'] >
-	>
-	type $eve_flex__sub_eve_radio_group_7 = $mol_type_enforce<
-		ReturnType< $eve_radio_group['Options'] >
-		,
-		ReturnType< $eve_flex['sub'] >
-	>
-	export class $eve_radio_group extends $eve_selection_single {
-		group_name( ): string
-		Option( id: any): $eve_radio_labelled
-		Options( ): readonly(any)[]
-		Layout( ): $eve_flex
-		name( ): ReturnType< $eve_radio_group['group_name'] >
-		attr( ): ({ 
-			'role': string,
-		}) 
-		sub( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=group.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $eve_radio_group extends $.$eve_radio_group {
-        /** Имя группы: данные, а не зашитая производная (форма задаёт своё имя радиогруппы). */
-        group_name(next?: string): string;
-        Options(): $.$eve_radio_labelled[];
-    }
-}
-
-declare namespace $ {
-
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_radio_1 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_radio_2 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_radio_3 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_radio_4 = $mol_type_enforce<
+	type $eve_surface__sub_eve_alert_3 = $mol_type_enforce<
 		readonly(any)[]
 		,
-		ReturnType< $eve_app_page_sb_page['body'] >
+		ReturnType< $eve_surface['sub'] >
 	>
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_radio_5 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_radio_6 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_radio_7 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_radio_8 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_radio_9 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_radio_10 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_radio_11 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_radio_12 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_catalog__param_eve_app_page_components_radio_13 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_catalog['param'] >
-	>
-	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_radio_14 = $mol_type_enforce<
-		({ 
-			'bare': ReturnType< $eve_app_page_components_radio['Bare_page'] >,
-			'labelled': ReturnType< $eve_app_page_components_radio['Labelled_page'] >,
-			'group': ReturnType< $eve_app_page_components_radio['Group_page'] >,
-		}) 
-		,
-		ReturnType< $eve_app_page_sb_catalog['spreads'] >
-	>
-	export class $eve_app_page_components_radio extends $eve_app_page_sb_page {
-		Bare_playground( ): $eve_app_page_sb_playground
-		Bare_page( ): $eve_app_page_sb_page
-		Labelled_playground( ): $eve_app_page_sb_playground
-		Labelled_page( ): $eve_app_page_sb_page
-		Group_playground( ): $eve_app_page_sb_playground
-		Group_page( ): $eve_app_page_sb_page
-		Radio_catalog( ): $eve_app_page_sb_catalog
-		title( ): string
-		Head( ): any
-		body( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=radio.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $eve_app_page_components_radio extends $.$eve_app_page_components_radio {
-    }
-}
-
-declare namespace $ {
-
-	type $eve_field_label__attr_eve_field_1 = $mol_type_enforce<
-		({ 
-			'for': ReturnType< $eve_field['label_for'] >,
-		})  & ReturnType< $eve_field_label['attr'] >
-		,
-		ReturnType< $eve_field_label['attr'] >
-	>
-	type $eve_field_label__sub_eve_field_2 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_field_label['sub'] >
-	>
-	type $eve_field_contract__Sub_eve_field_3 = $mol_type_enforce<
-		ReturnType< $eve_field['control'] >
-		,
-		ReturnType< $eve_field_contract['Sub'] >
-	>
-	type $eve_field_contract__attr_eve_field_4 = $mol_type_enforce<
-		({ 
-			'aria-describedby': ReturnType< $eve_field['describedby'] >,
-			'aria-invalid': ReturnType< $eve_field['aria_invalid'] >,
-			'aria-required': ReturnType< $eve_field['required_attr'] >,
-			'aria-disabled': ReturnType< $eve_field['disabled_attr'] >,
-		})  & ReturnType< $eve_field_contract['attr'] >
-		,
-		ReturnType< $eve_field_contract['attr'] >
-	>
-	type $eve_field_body__sub_eve_field_5 = $mol_type_enforce<
-		ReturnType< $eve_field['content'] >
-		,
-		ReturnType< $eve_field_body['sub'] >
-	>
-	type $eve_field_descr__sub_eve_field_6 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_field_descr['sub'] >
-	>
-	type $eve_field_error__sub_eve_field_7 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_field_error['sub'] >
-	>
-	export class $eve_field extends $eve_surface {
-		label_for( ): string | null
-		label( next?: string ): string
-		Label( ): $eve_field_label
-		describedby( ): string | null
-		aria_invalid( ): string | null
-		required_attr( ): string | null
-		disabled_attr( ): string | null
-		Contract( ): $eve_field_contract
-		content( ): readonly(any)[]
-		Body( ): $eve_field_body
-		descr( next?: string ): string
-		Descr( ): $eve_field_descr
-		error_shown( ): string
-		Error( ): $eve_field_error
-		dom_name( ): string
-		error( next?: string ): string
-		error_visible( next?: boolean ): boolean
-		required( next?: boolean ): boolean
-		disabled( next?: boolean ): boolean
-		control( ): any
-		sub( ): readonly(any)[]
-	}
-	
-	export class $eve_field_label extends $mol_view {
-		dom_name( ): string
-	}
-	
-	export class $eve_field_body extends $eve_surface {
-	}
-	
-	export class $eve_field_descr extends $mol_view {
-	}
-	
-	export class $eve_field_error extends $mol_view {
-	}
-	
-	export class $eve_field_contract extends $mol_ghost {
-	}
-	
-}
-
-//# sourceMappingURL=field.view.tree.d.ts.map
-declare namespace $.$$ {
-    /**
-     * Field contract (Ariakit Form/Field, Reka Field): label ↔ control link,
-     * `aria-describedby` for description + error, `aria-invalid` only for a
-     * visible error, `required?` and `disabled?` as plain channels.
-     *
-     * Contract attributes reach the control node through the `$eve_field_contract`
-     * ghost (a `$mol_ghost` mixin over `control()`), so widgets consume the
-     * contract by just binding their control: `control <= Edit $mol_string`.
-     */
-    class $eve_field extends $.$eve_field {
-        /** Empty control placeholder so the contract works without a widget. */
-        control(): $mol_view;
-        /** Error text shown (and announced) only when the error is visible. */
-        error_shown(): string;
-        /** `for` of the label points to the real DOM id of the control. */
-        label_for(): string | null;
-        /** Ids of visible description and error nodes. */
-        describedby(): string | null;
-        aria_invalid(): string | null;
-        required_attr(): string | null;
-        disabled_attr(): string | null;
-    }
-}
-
-declare namespace $ {
-
-	type $mol_string__value_eve_input_1 = $mol_type_enforce<
-		ReturnType< $eve_input['value'] >
-		,
-		ReturnType< $mol_string['value'] >
-	>
-	type $mol_string__hint_eve_input_2 = $mol_type_enforce<
-		ReturnType< $eve_input['hint'] >
-		,
-		ReturnType< $mol_string['hint'] >
-	>
-	type $mol_string__type_eve_input_3 = $mol_type_enforce<
-		ReturnType< $eve_input['type'] >
-		,
-		ReturnType< $mol_string['type'] >
-	>
-	type $mol_string__keyboard_eve_input_4 = $mol_type_enforce<
-		ReturnType< $eve_input['keyboard'] >
-		,
-		ReturnType< $mol_string['keyboard'] >
-	>
-	type $mol_string__length_max_eve_input_5 = $mol_type_enforce<
-		ReturnType< $eve_input['length_max'] >
-		,
-		ReturnType< $mol_string['length_max'] >
-	>
-	type $mol_string__field_eve_input_6 = $mol_type_enforce<
-		({ 
-			'disabled': ReturnType< $eve_input['disabled'] >,
-			'readOnly': ReturnType< $eve_input['readonly'] >,
-		})  & ReturnType< $mol_string['field'] >
-		,
-		ReturnType< $mol_string['field'] >
-	>
-	type $eve_button__size_eve_input_7 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_button['size'] >
-	>
-	type $eve_button__variant_eve_input_8 = $mol_type_enforce<
+	type $eve_button__variant_eve_alert_4 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_button['variant'] >
 	>
-	type $eve_button__colors_eve_input_9 = $mol_type_enforce<
-		any
-		,
-		ReturnType< $eve_button['colors'] >
-	>
-	type $eve_button__label_eve_input_10 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_button['label'] >
-	>
-	type $eve_button__hint_eve_input_11 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_button['hint'] >
-	>
-	type $eve_button__enabled_eve_input_12 = $mol_type_enforce<
-		ReturnType< $eve_input['clear_enabled'] >
-		,
-		ReturnType< $eve_button['enabled'] >
-	>
-	type $eve_button__click_eve_input_13 = $mol_type_enforce<
-		ReturnType< $eve_input['clear'] >
+	type $eve_button__click_eve_alert_5 = $mol_type_enforce<
+		ReturnType< $eve_alert['close'] >
 		,
 		ReturnType< $eve_button['click'] >
 	>
-	export class $eve_input extends $eve_field {
-		Edit( ): $mol_string
-		clear_enabled( ): boolean
-		value( next?: string ): string
-		hint( next?: string ): string
-		clearable( next?: boolean ): boolean
-		readonly( next?: boolean ): boolean
-		length_max( next?: number ): number
-		type( next?: string ): string
-		keyboard( next?: string ): string
-		clear( next?: any ): any
-		control( ): ReturnType< $eve_input['Edit'] >
-		Clear( ): $eve_button
-	}
-	
-}
-
-//# sourceMappingURL=input.view.tree.d.ts.map
-declare namespace $.$$ {
-    /**
-     * Text input: thin stock `$mol_string` control wrapped into the `$eve_field`
-     * contract (label/descr/error) and `$eve_surface` material. Ant Design Input
-     * parity: value round trip via `value?`, allowClear (`clearable?` + `clear?event`),
-     * maxlength (`length_max?`), placeholder (`hint?`), `disabled?` and `readonly?`.
-     */
-    class $eve_input extends $.$eve_input {
-        /** Clear affordance only for non-empty, editable, clearable inputs. */
-        clear_enabled(): boolean;
-        content(): any[];
-        /** `clear?event` is an event channel: preventDefault keeps the value. */
-        clear(next?: Event): Event | null;
-    }
-}
-
-declare namespace $ {
-
-	type $mol_textarea_edit__value_eve_input_textarea_1 = $mol_type_enforce<
-		ReturnType< $eve_input_textarea['value'] >
-		,
-		ReturnType< $mol_textarea_edit['value'] >
-	>
-	type $mol_textarea_edit__hint_eve_input_textarea_2 = $mol_type_enforce<
-		ReturnType< $eve_input_textarea['hint'] >
-		,
-		ReturnType< $mol_textarea_edit['hint'] >
-	>
-	type $mol_textarea_edit__keyboard_eve_input_textarea_3 = $mol_type_enforce<
-		ReturnType< $eve_input_textarea['keyboard'] >
-		,
-		ReturnType< $mol_textarea_edit['keyboard'] >
-	>
-	type $mol_textarea_edit__length_max_eve_input_textarea_4 = $mol_type_enforce<
-		ReturnType< $eve_input_textarea['length_max'] >
-		,
-		ReturnType< $mol_textarea_edit['length_max'] >
-	>
-	type $mol_textarea_edit__attr_eve_input_textarea_5 = $mol_type_enforce<
-		({ 
-			'type': any,
-		})  & ReturnType< $mol_textarea_edit['attr'] >
-		,
-		ReturnType< $mol_textarea_edit['attr'] >
-	>
-	type $mol_textarea_edit__field_eve_input_textarea_6 = $mol_type_enforce<
-		({ 
-			'disabled': ReturnType< $eve_input_textarea['disabled'] >,
-			'readOnly': ReturnType< $eve_input_textarea['readonly'] >,
-		})  & ReturnType< $mol_textarea_edit['field'] >
-		,
-		ReturnType< $mol_textarea_edit['field'] >
-	>
-	export class $eve_input_textarea extends $eve_input {
-		Edit( ): $mol_textarea_edit
-	}
-	
-}
-
-//# sourceMappingURL=textarea.view.tree.d.ts.map
-declare namespace $ {
-
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_input_1 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_input_2 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_input_3 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_input_4 = $mol_type_enforce<
+	type $eve_button__sub_eve_alert_6 = $mol_type_enforce<
 		readonly(any)[]
 		,
-		ReturnType< $eve_app_page_sb_page['body'] >
+		ReturnType< $eve_button['sub'] >
 	>
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_input_5 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_input_6 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_input_7 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_input_8 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_input_9 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_input_10 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_input_11 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_input_12 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_input_13 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_input_14 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_input_15 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_input_16 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_catalog__param_eve_app_page_components_input_17 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_catalog['param'] >
-	>
-	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_input_18 = $mol_type_enforce<
-		({ 
-			'basic': ReturnType< $eve_app_page_components_input['Basic_page'] >,
-			'states': ReturnType< $eve_app_page_components_input['States_page'] >,
-			'disabled': ReturnType< $eve_app_page_components_input['Disabled_page'] >,
-			'textarea': ReturnType< $eve_app_page_components_input['Textarea_page'] >,
-		}) 
-		,
-		ReturnType< $eve_app_page_sb_catalog['spreads'] >
-	>
-	export class $eve_app_page_components_input extends $eve_app_page_sb_page {
-		Basic_playground( ): $eve_app_page_sb_playground
-		Basic_page( ): $eve_app_page_sb_page
-		States_playground( ): $eve_app_page_sb_playground
-		States_page( ): $eve_app_page_sb_page
-		Disabled_playground( ): $eve_app_page_sb_playground
-		Disabled_page( ): $eve_app_page_sb_page
-		Textarea_playground( ): $eve_app_page_sb_playground
-		Textarea_page( ): $eve_app_page_sb_page
-		Input_catalog( ): $eve_app_page_sb_catalog
-		title( ): string
-		Head( ): any
-		body( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=input.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $eve_checkbox extends $eve_button {
-		checked( next?: boolean ): boolean
-		aria_checked( ): string
-		aria_role( ): string
-		event_click( next?: any ): any
-		Icon( ): $mol_icon_check
-		indeterminate( next?: any ): any
-		disabled( next?: any ): any
+	export class $eve_alert extends $eve_flex {
+		Icon( ): $mol_icon
+		message( ): readonly(any)[]
+		Message( ): $eve_surface
+		description( ): readonly(any)[]
+		Description( ): $eve_surface
+		Content( ): $eve_surface
+		Close_icon( ): $mol_icon_close
+		Close_button( ): $eve_button
 		colors( next?: string ): string
-		size( ): any
-		click_toggle( next?: boolean ): boolean
+		variant( next?: string ): string
+		enabled( next?: boolean ): boolean
+		close( next?: any ): any
 		attr( ): ({ 
-			'mol_check_checked': ReturnType< $eve_checkbox['checked'] >,
-			'aria-checked': ReturnType< $eve_checkbox['aria_checked'] >,
-			'role': ReturnType< $eve_checkbox['aria_role'] >,
-		})  & ReturnType< $eve_button['attr'] >
-		event( ): ({ 
-			click( next?: ReturnType< $eve_checkbox['event_click'] > ): ReturnType< $eve_checkbox['event_click'] >,
-		})  & ReturnType< $eve_button['event'] >
+			'role': string,
+		})  & ReturnType< $eve_flex['attr'] >
 		sub( ): readonly(any)[]
 	}
 	
 }
 
-//# sourceMappingURL=checkbox.view.tree.d.ts.map
+//# sourceMappingURL=alert.view.tree.d.ts.map
 declare namespace $.$$ {
-    class $eve_checkbox extends $.$eve_checkbox {
-        checked(next?: boolean): boolean;
-        disabled(next?: boolean): boolean;
-        indeterminate(next?: boolean): boolean;
+    class $eve_alert extends $.$eve_alert {
         /**
-         * When false, click does not toggle `checked` (parent drives state, e.g. checkbox group).
+         * Whether alert is closed (hidden)
          */
-        click_toggle(next?: boolean): boolean;
-        variant(): $eve_surface_variant;
-        event_click(next?: Event): void;
-        aria_checked(): string;
+        enabled(next?: boolean): boolean;
+        /**
+         * Handle close action
+         */
+        close(event?: Event): void;
+        /**
+         * Override Icon to use color-based icon
+         */
+        Icon(): $mol_icon;
+        /**
+         * Override attr to add with_description and colors attributes
+         */
+        attr(): {
+            eve_alert_with_description: true | undefined;
+            eve_alert_colors: string;
+            role: string;
+        };
     }
 }
 
@@ -11081,806 +11816,221 @@ declare namespace $.$$ {
 
 declare namespace $ {
 
-	type $eve_checkbox__checked_eve_checkbox_labelled_1 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_labelled['checked'] >
-		,
-		ReturnType< $eve_checkbox['checked'] >
-	>
-	type $eve_checkbox__disabled_eve_checkbox_labelled_2 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_labelled['disabled'] >
-		,
-		ReturnType< $eve_checkbox['disabled'] >
-	>
-	type $eve_checkbox__indeterminate_eve_checkbox_labelled_3 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_labelled['indeterminate'] >
-		,
-		ReturnType< $eve_checkbox['indeterminate'] >
-	>
-	type $eve_text__variant_eve_checkbox_labelled_4 = $mol_type_enforce<
+	type $eve_app_page_sb_playground__component_name_eve_app_page_components_alert_1 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['variant'] >
+		ReturnType< $eve_app_page_sb_playground['component_name'] >
 	>
-	type $eve_text__colors_eve_checkbox_labelled_5 = $mol_type_enforce<
+	type $eve_app_page_sb_playground__default_source_eve_app_page_components_alert_2 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_playground['default_source'] >
+	>
+	type $eve_surface__sub_eve_app_page_components_alert_3 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_surface['sub'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_alert_4 = $mol_type_enforce<
 		any
 		,
-		ReturnType< $eve_text['colors'] >
+		ReturnType< $eve_app_page_sb_page['title'] >
 	>
-	type $eve_text__text_role_eve_checkbox_labelled_6 = $mol_type_enforce<
+	type $eve_app_page_sb_page__body_eve_app_page_components_alert_5 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_alert__colors_eve_app_page_components_alert_6 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_role'] >
+		ReturnType< $eve_alert['colors'] >
 	>
-	type $eve_text__content_eve_checkbox_labelled_7 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_labelled['label'] >
+	type $eve_alert__message_eve_app_page_components_alert_7 = $mol_type_enforce<
+		readonly(any)[]
 		,
-		ReturnType< $eve_text['content'] >
+		ReturnType< $eve_alert['message'] >
 	>
-	export class $eve_checkbox_labelled extends $eve_button {
-		checked( next?: boolean ): boolean
-		disabled( next?: boolean ): boolean
-		indeterminate( next?: boolean ): boolean
-		Checkbox( ): $eve_checkbox
-		label( ): string
-		Label( ): $eve_text
-		variant( next?: string ): string
-		size( next?: string ): string
-		justify_content( next?: string ): string
-		sub( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=labelled.view.tree.d.ts.map
-declare namespace $.$$ {
-    /**
-     * Checkbox with label - based on eve_button ghost variant
-     * Checkbox size is fixed at 1rem, button size controls padding/spacing
-     */
-    class $eve_checkbox_labelled extends $.$eve_checkbox_labelled {
-        dom_name(): string;
-        click(event?: MouseEvent): void;
-    }
-}
-
-declare namespace $ {
-
-	export class $eve_selection_multiple extends $eve_collection {
-		options( ): Record<string, any>
-		option_ids( ): readonly(string)[]
-		option_value( id: any): string
-		option_label( id: any): string
-		option_selected( id: any): boolean
-		option_disabled( id: any): boolean
-		option_indeterminate( id: any): boolean
-		option_click( id: any, next?: any ): any
-	}
-	
-}
-
-//# sourceMappingURL=multiple.view.tree.d.ts.map
-declare namespace $.$$ {
-    /**
-     * Multi-select option list: `selected()` holds chosen option ids (from `options()` keys).
-     */
-    class $eve_selection_multiple extends $.$eve_selection_multiple {
-        options(): Record<string, string>;
-        selected(next?: readonly string[]): readonly string[];
-        option_ids(): string[];
-        option_value(id: string): string;
-        option_label(id: string): string;
-        option_selected(id: string): boolean;
-        option_disabled(id: string): boolean;
-        option_indeterminate(id: string): boolean;
-        option_typeahead(id: string): string;
-        option_click(id: string, event?: Event): Event | null;
-    }
-}
-
-declare namespace $ {
-
-	type $eve_checkbox__click_toggle_eve_checkbox_group_labelled_1 = $mol_type_enforce<
-		boolean
-		,
-		ReturnType< $eve_checkbox['click_toggle'] >
-	>
-	type $eve_checkbox__checked_eve_checkbox_group_labelled_2 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_group_labelled['checked'] >
-		,
-		ReturnType< $eve_checkbox['checked'] >
-	>
-	type $eve_checkbox__disabled_eve_checkbox_group_labelled_3 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_group_labelled['disabled'] >
-		,
-		ReturnType< $eve_checkbox['disabled'] >
-	>
-	type $eve_checkbox__indeterminate_eve_checkbox_group_labelled_4 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_group_labelled['indeterminate'] >
-		,
-		ReturnType< $eve_checkbox['indeterminate'] >
-	>
-	type $eve_checkbox__event_click_eve_checkbox_group_labelled_5 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_group_labelled['option_click'] >
-		,
-		ReturnType< $eve_checkbox['event_click'] >
-	>
-	type $eve_text__variant_eve_checkbox_group_labelled_6 = $mol_type_enforce<
+	type $eve_alert__colors_eve_app_page_components_alert_8 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['variant'] >
+		ReturnType< $eve_alert['colors'] >
 	>
-	type $eve_text__colors_eve_checkbox_group_labelled_7 = $mol_type_enforce<
+	type $eve_alert__message_eve_app_page_components_alert_9 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_alert['message'] >
+	>
+	type $eve_alert__colors_eve_app_page_components_alert_10 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_alert['colors'] >
+	>
+	type $eve_alert__message_eve_app_page_components_alert_11 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_alert['message'] >
+	>
+	type $eve_alert__colors_eve_app_page_components_alert_12 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_alert['colors'] >
+	>
+	type $eve_alert__message_eve_app_page_components_alert_13 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_alert['message'] >
+	>
+	type $eve_surface__sub_eve_app_page_components_alert_14 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_surface['sub'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_alert_15 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_alert_16 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_alert__colors_eve_app_page_components_alert_17 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_alert['colors'] >
+	>
+	type $eve_alert__message_eve_app_page_components_alert_18 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_alert['message'] >
+	>
+	type $eve_alert__description_eve_app_page_components_alert_19 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_alert['description'] >
+	>
+	type $eve_surface__sub_eve_app_page_components_alert_20 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_surface['sub'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_alert_21 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_alert_22 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_alert__colors_eve_app_page_components_alert_23 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_alert['colors'] >
+	>
+	type $eve_alert__message_eve_app_page_components_alert_24 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_alert['message'] >
+	>
+	type $eve_alert__description_eve_app_page_components_alert_25 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_alert['description'] >
+	>
+	type $eve_surface__sub_eve_app_page_components_alert_26 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_surface['sub'] >
+	>
+	type $eve_app_page_sb_page__title_eve_app_page_components_alert_27 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_app_page_sb_page['title'] >
+	>
+	type $eve_app_page_sb_page__body_eve_app_page_components_alert_28 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_app_page_sb_page['body'] >
+	>
+	type $eve_alert__colors_eve_app_page_components_alert_29 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_alert['colors'] >
+	>
+	type $eve_alert__Icon_eve_app_page_components_alert_30 = $mol_type_enforce<
 		any
 		,
-		ReturnType< $eve_text['colors'] >
+		ReturnType< $eve_alert['Icon'] >
 	>
-	type $eve_text__text_role_eve_checkbox_group_labelled_8 = $mol_type_enforce<
+	type $eve_alert__message_eve_app_page_components_alert_31 = $mol_type_enforce<
+		readonly(any)[]
+		,
+		ReturnType< $eve_alert['message'] >
+	>
+	type $eve_alert__colors_eve_app_page_components_alert_32 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $eve_text['text_role'] >
+		ReturnType< $eve_alert['colors'] >
 	>
-	type $eve_text__content_eve_checkbox_group_labelled_9 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_group_labelled['label'] >
+	type $eve_alert__Close_button_eve_app_page_components_alert_33 = $mol_type_enforce<
+		any
 		,
-		ReturnType< $eve_text['content'] >
+		ReturnType< $eve_alert['Close_button'] >
 	>
-	export class $eve_checkbox_group_labelled extends $eve_checkbox_labelled {
-		checked( next?: boolean ): boolean
-		disabled( next?: boolean ): boolean
-		indeterminate( next?: boolean ): boolean
-		option_click( next?: any ): any
-		Checkbox( ): $eve_checkbox
-		label( ): string
-		Label( ): $eve_text
-		sub( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=labelled.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $eve_checkbox_group_labelled extends $.$eve_checkbox_group_labelled {
-    }
-}
-
-declare namespace $ {
-
-	type $eve_checkbox_group_labelled__checked_eve_checkbox_group_1 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_group['option_selected'] >
+	type $eve_alert__message_eve_app_page_components_alert_34 = $mol_type_enforce<
+		readonly(any)[]
 		,
-		ReturnType< $eve_checkbox_group_labelled['checked'] >
+		ReturnType< $eve_alert['message'] >
 	>
-	type $eve_checkbox_group_labelled__disabled_eve_checkbox_group_2 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_group['option_disabled'] >
+	type $eve_surface__sub_eve_app_page_components_alert_35 = $mol_type_enforce<
+		readonly(any)[]
 		,
-		ReturnType< $eve_checkbox_group_labelled['disabled'] >
+		ReturnType< $eve_surface['sub'] >
 	>
-	type $eve_checkbox_group_labelled__indeterminate_eve_checkbox_group_3 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_group['option_indeterminate'] >
-		,
-		ReturnType< $eve_checkbox_group_labelled['indeterminate'] >
-	>
-	type $eve_checkbox_group_labelled__label_eve_checkbox_group_4 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_group['option_label'] >
-		,
-		ReturnType< $eve_checkbox_group_labelled['label'] >
-	>
-	type $eve_checkbox_group_labelled__event_click_eve_checkbox_group_5 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_group['option_click'] >
-		,
-		ReturnType< $eve_checkbox_group_labelled['event_click'] >
-	>
-	type $eve_flex__direction_eve_checkbox_group_6 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_flex['direction'] >
-	>
-	type $eve_flex__sub_eve_checkbox_group_7 = $mol_type_enforce<
-		ReturnType< $eve_checkbox_group['Options'] >
-		,
-		ReturnType< $eve_flex['sub'] >
-	>
-	export class $eve_checkbox_group extends $eve_selection_multiple {
-		group_aria_label( next?: string ): string
-		Option( id: any): $eve_checkbox_group_labelled
-		Options( ): readonly(any)[]
-		Layout( ): $eve_flex
-		attr( ): ({ 
-			'role': string,
-			'aria-label': ReturnType< $eve_checkbox_group['group_aria_label'] >,
-		}) 
-		sub( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=group.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $eve_checkbox_group extends $.$eve_checkbox_group {
-        /** Доступное имя группы: данные, а не зашитая константа (может быть выставлено формой). */
-        group_aria_label(next?: string): string;
-        Options(): $.$eve_checkbox_group_labelled[];
-    }
-}
-
-declare namespace $ {
-
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_checkbox_1 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_checkbox_2 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_checkbox_3 = $mol_type_enforce<
+	type $eve_app_page_sb_page__title_eve_app_page_components_alert_36 = $mol_type_enforce<
 		string
 		,
 		ReturnType< $eve_app_page_sb_page['title'] >
 	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_checkbox_4 = $mol_type_enforce<
+	type $eve_app_page_sb_page__body_eve_app_page_components_alert_37 = $mol_type_enforce<
 		readonly(any)[]
 		,
 		ReturnType< $eve_app_page_sb_page['body'] >
 	>
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_checkbox_5 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_checkbox_6 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_checkbox_7 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_checkbox_8 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_checkbox_9 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_checkbox_10 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_checkbox_11 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_checkbox_12 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_catalog__param_eve_app_page_components_checkbox_13 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_catalog['param'] >
-	>
-	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_checkbox_14 = $mol_type_enforce<
-		({ 
-			'bare': ReturnType< $eve_app_page_components_checkbox['Bare_page'] >,
-			'labelled': ReturnType< $eve_app_page_components_checkbox['Labelled_page'] >,
-			'group': ReturnType< $eve_app_page_components_checkbox['Group_page'] >,
-		}) 
-		,
-		ReturnType< $eve_app_page_sb_catalog['spreads'] >
-	>
-	export class $eve_app_page_components_checkbox extends $eve_app_page_sb_page {
-		Bare_playground( ): $eve_app_page_sb_playground
-		Bare_page( ): $eve_app_page_sb_page
-		Labelled_playground( ): $eve_app_page_sb_playground
-		Labelled_page( ): $eve_app_page_sb_page
-		Group_playground( ): $eve_app_page_sb_playground
-		Group_page( ): $eve_app_page_sb_page
-		Check_catalog( ): $eve_app_page_sb_catalog
-		title( ): string
+	export class $eve_app_page_components_alert extends $eve_app_page_sb_page {
+		Playground( ): $eve_app_page_sb_playground
+		Overview( ): $eve_surface
+		Overview_page( ): $eve_app_page_sb_page
+		Info_alert( ): $eve_alert
+		Success_alert( ): $eve_alert
+		Warning_alert( ): $eve_alert
+		Error_alert( ): $eve_alert
+		Variants( ): $eve_surface
+		Variants_page( ): $eve_app_page_sb_page
+		Description_alert( ): $eve_alert
+		With_description( ): $eve_surface
+		With_description_page( ): $eve_app_page_sb_page
+		Closable_alert( ): $eve_alert
+		Closable( ): $eve_surface
+		Closable_page( ): $eve_app_page_sb_page
+		Without_icon_alert( ): $eve_alert
+		No_close_button_alert( ): $eve_alert
+		Without_icon( ): $eve_surface
+		Without_icon_page( ): $eve_app_page_sb_page
 		Head( ): any
+		title( ): string
 		body( ): readonly(any)[]
 	}
 	
 }
 
-//# sourceMappingURL=checkbox.view.tree.d.ts.map
+//# sourceMappingURL=alert.view.tree.d.ts.map
 declare namespace $.$$ {
-    class $eve_app_page_components_checkbox extends $.$eve_app_page_components_checkbox {
-    }
-}
-
-declare namespace $ {
-
-	export class $eve_input_logical_switch extends $eve_button {
-		switch_colors( ): string
-		switch_direction( ): string
-		checked( next?: boolean ): boolean
-		aria_checked( ): string
-		aria_role( ): string
-		event_click( next?: any ): any
-		Slider( ): $eve_surface
-		disabled( next?: any ): any
-		size( ): any
-		colors( ): ReturnType< $eve_input_logical_switch['switch_colors'] >
-		direction( ): ReturnType< $eve_input_logical_switch['switch_direction'] >
-		align_items( ): string
-		justify_content( ): string
-		attr( ): ({ 
-			'mol_check_checked': ReturnType< $eve_input_logical_switch['checked'] >,
-			'aria-checked': ReturnType< $eve_input_logical_switch['aria_checked'] >,
-			'role': ReturnType< $eve_input_logical_switch['aria_role'] >,
-			'type': string,
-		})  & ReturnType< $eve_button['attr'] >
-		event( ): ({ 
-			click( next?: ReturnType< $eve_input_logical_switch['event_click'] > ): ReturnType< $eve_input_logical_switch['event_click'] >,
-		})  & ReturnType< $eve_button['event'] >
-		sub( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=switch.view.tree.d.ts.map
-declare namespace $.$$ {
-    /**
-     * Switch control - based on eve_button
-     * Uses eve_surface token system for consistent styling
-     *
-     * Fixed size: 2rem × 1rem (slider 0.75rem)
-     * Uses variant system: outline (unchecked) → solid (checked)
-     * Uses flex direction: row (unchecked) → row-reverse (checked)
-     *
-     * For labeled version use $eve_input_logical_switch_labelled
-     */
-    class $eve_input_logical_switch extends $.$eve_input_logical_switch {
-        dom_name(): string;
-        variant(): $eve_surface_variant;
-        direction(next?: $eve_flex_direction): $eve_flex_direction;
-        switch_colors(next?: $eve_surface_color): $eve_surface_color;
-        checked(next?: boolean): boolean;
-        disabled(next?: boolean): boolean;
-        event_click(next?: Event): void;
-        aria_checked(): string;
-    }
-}
-
-declare namespace $.$$ {
-}
-
-declare namespace $ {
-
-	type $eve_input_logical_switch__checked_eve_input_logical_switch_labelled_1 = $mol_type_enforce<
-		ReturnType< $eve_input_logical_switch_labelled['checked'] >
-		,
-		ReturnType< $eve_input_logical_switch['checked'] >
-	>
-	type $eve_input_logical_switch__disabled_eve_input_logical_switch_labelled_2 = $mol_type_enforce<
-		ReturnType< $eve_input_logical_switch_labelled['disabled'] >
-		,
-		ReturnType< $eve_input_logical_switch['disabled'] >
-	>
-	export class $eve_input_logical_switch_labelled extends $eve_button {
-		checked( next?: boolean ): boolean
-		disabled( next?: boolean ): boolean
-		Switch( ): $eve_input_logical_switch
-		variant( next?: string ): string
-		size( next?: string ): string
-		justify_content( next?: string ): string
-		sub( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=labelled.view.tree.d.ts.map
-declare namespace $.$$ {
-    /**
-     * Switch with label - based on eve_button with ghost variant
-     * Inherits size system from eve_surface through eve_button
-     *
-     * Props:
-     * - size: from eve_surface (xs, s, m, l, xl) - affects button height and label
-     * - checked: boolean
-     * - disabled: boolean
-     * - label: string (button label text)
-     *
-     * Note: Switch itself has fixed 2rem × 1rem size
-     */
-    class $eve_input_logical_switch_labelled extends $.$eve_input_logical_switch_labelled {
-        dom_name(): string;
-    }
-}
-
-declare namespace $.$$ {
-}
-
-declare namespace $ {
-
-	export class $eve_switch extends $eve_input_logical_switch {
-	}
-	
-}
-
-//# sourceMappingURL=switch.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $eve_switch_labelled extends $eve_input_logical_switch_labelled {
-	}
-	
-}
-
-//# sourceMappingURL=labelled.view.tree.d.ts.map
-declare namespace $.$$ {
-    /**
-     * Switch with label - combines switch control with text label
-     * Based on eve_flex for proper layout
-     * Inherits size from eve_surface
-     *
-     * Props:
-     * - size: 's' | 'm' | 'l' (from eve_surface)
-     * - checked: boolean
-     * - disabled: boolean
-     * - title: string (label text)
-     */
-    class $eve_switch_labelled extends $.$eve_switch_labelled {
-        dom_name(): string;
-        event_click(next?: Event): void;
-    }
-}
-
-declare namespace $.$$ {
-}
-
-declare namespace $ {
-
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_switch_1 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_switch_2 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_switch_3 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_switch_4 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_switch_5 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_switch_6 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_switch_7 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_switch_8 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_catalog__param_eve_app_page_components_switch_9 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_catalog['param'] >
-	>
-	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_switch_10 = $mol_type_enforce<
-		({ 
-			'bare': ReturnType< $eve_app_page_components_switch['Bare_page'] >,
-			'labelled': ReturnType< $eve_app_page_components_switch['Labelled_page'] >,
-		}) 
-		,
-		ReturnType< $eve_app_page_sb_catalog['spreads'] >
-	>
-	export class $eve_app_page_components_switch extends $eve_app_page_sb_page {
-		Bare_playground( ): $eve_app_page_sb_playground
-		Bare_page( ): $eve_app_page_sb_page
-		Labelled_playground( ): $eve_app_page_sb_playground
-		Labelled_page( ): $eve_app_page_sb_page
-		Switch_catalog( ): $eve_app_page_sb_catalog
-		title( ): string
-		Head( ): any
-		body( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=switch.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $eve_app_page_components_switch extends $.$eve_app_page_components_switch {
-    }
-}
-
-declare namespace $ {
-
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_tab_1 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_tab_2 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_tab_3 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_tab_4 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_tab_5 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_tab_6 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_tab_7 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_tab_8 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_catalog__param_eve_app_page_components_tab_9 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_catalog['param'] >
-	>
-	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_tab_10 = $mol_type_enforce<
-		({ 
-			'group': ReturnType< $eve_app_page_components_tab['Group_page'] >,
-			'single': ReturnType< $eve_app_page_components_tab['Single_page'] >,
-		}) 
-		,
-		ReturnType< $eve_app_page_sb_catalog['spreads'] >
-	>
-	export class $eve_app_page_components_tab extends $eve_app_page_sb_page {
-		Group_playground( ): $eve_app_page_sb_playground
-		Group_page( ): $eve_app_page_sb_page
-		Single_playground( ): $eve_app_page_sb_playground
-		Single_page( ): $eve_app_page_sb_page
-		Tab_catalog( ): $eve_app_page_sb_catalog
-		title( ): string
-		Head( ): any
-		body( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=tab.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $eve_segmented_option extends $eve_button {
-		selected( ): boolean
-		aria_checked( ): string
-		variant( next?: string ): string
-		size( next?: string ): string
-		label_text_role( ): string
-		label( ): string
-		attr( ): ({ 
-			'eve_selected': ReturnType< $eve_segmented_option['selected'] >,
-			'aria-checked': ReturnType< $eve_segmented_option['aria_checked'] >,
-			'role': string,
-			'aria-selected': ReturnType< $eve_segmented_option['aria_checked'] >,
-		})  & ReturnType< $eve_button['attr'] >
-	}
-	
-}
-
-//# sourceMappingURL=option.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $eve_segmented_option extends $.$eve_segmented_option {
-        aria_checked(): string;
-    }
-}
-
-declare namespace $.$$ {
-}
-
-declare namespace $ {
-
-	type $eve_surface__interactive_eve_segmented_1 = $mol_type_enforce<
-		boolean
-		,
-		ReturnType< $eve_surface['interactive'] >
-	>
-	type $eve_surface__colors_eve_segmented_2 = $mol_type_enforce<
-		ReturnType< $eve_segmented['plate_color'] >
-		,
-		ReturnType< $eve_surface['colors'] >
-	>
-	type $eve_surface__variant_eve_segmented_3 = $mol_type_enforce<
-		ReturnType< $eve_segmented['plate_variant'] >
-		,
-		ReturnType< $eve_surface['variant'] >
-	>
-	type $eve_surface__style_eve_segmented_4 = $mol_type_enforce<
-		({ 
-			'width': ReturnType< $eve_segmented['plate_width'] >,
-			'insetInlineStart': ReturnType< $eve_segmented['plate_inset_start'] >,
-		}) 
-		,
-		ReturnType< $eve_surface['style'] >
-	>
-	type $eve_segmented_option__variant_eve_segmented_5 = $mol_type_enforce<
-		ReturnType< $eve_segmented['option_variant'] >
-		,
-		ReturnType< $eve_segmented_option['variant'] >
-	>
-	type $eve_segmented_option__colors_eve_segmented_6 = $mol_type_enforce<
-		ReturnType< $eve_segmented['option_color'] >
-		,
-		ReturnType< $eve_segmented_option['colors'] >
-	>
-	type $eve_segmented_option__label_text_role_eve_segmented_7 = $mol_type_enforce<
-		ReturnType< $eve_segmented['option_label_text_role'] >
-		,
-		ReturnType< $eve_segmented_option['label_text_role'] >
-	>
-	type $eve_segmented_option__selected_eve_segmented_8 = $mol_type_enforce<
-		ReturnType< $eve_segmented['option_selected'] >
-		,
-		ReturnType< $eve_segmented_option['selected'] >
-	>
-	type $eve_segmented_option__label_eve_segmented_9 = $mol_type_enforce<
-		ReturnType< $eve_segmented['option_label'] >
-		,
-		ReturnType< $eve_segmented_option['label'] >
-	>
-	type $eve_segmented_option__event_click_eve_segmented_10 = $mol_type_enforce<
-		ReturnType< $eve_segmented['option_click'] >
-		,
-		ReturnType< $eve_segmented_option['event_click'] >
-	>
-	type $eve_flex__sub_eve_segmented_11 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_flex['sub'] >
-	>
-	export class $eve_segmented extends $eve_selection_single {
-		substrate_variant( ): string
-		substrate_color( ): string
-		plate_color( ): string
-		plate_variant( ): string
-		Plate( ): $eve_surface
-		option_variant( ): string
-		option_color( ): string
-		option_label_text_role( ): string
-		Segment( id: any): $eve_segmented_option
-		segments( ): readonly(any)[]
-		Options_container( ): $eve_flex
-		variant( ): ReturnType< $eve_segmented['substrate_variant'] >
-		colors( ): ReturnType< $eve_segmented['substrate_color'] >
-		size( next?: string ): string
-		plate_width( next?: string ): string
-		plate_inset_start( next?: string ): string
-		plate_border_radius( next?: string ): string
-		sub( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=segmented.view.tree.d.ts.map
-declare namespace $.$$ {
-    /**
-     * Сегментированный контрол с агрегирующей «пробой»: подложка, опции и
-     * плашка получают рецептуры из component bindings активной идентики
-     * ($eve_identity_part), а не зашиты литералами. Мнение unstyled-ядра —
-     * $eve_identity_part_defaults.segmented, бренд с собственными наборами
-     * (как Wildberries) перекрывает слот целиком.
-     */
-    class $eve_segmented extends $.$eve_segmented {
-        substrate_binding(): {
-            readonly surface: $eve_identity_surface;
-            readonly text: $eve_identity_text_role | null;
-        };
-        plate_binding(): {
-            readonly surface: $eve_identity_surface;
-            readonly text: $eve_identity_text_role | null;
-        };
-        option_binding(): {
-            readonly surface: $eve_identity_surface;
-            readonly text: $eve_identity_text_role | null;
-        };
-        substrate_color(): "primary" | "secondary" | "tertiary" | "danger" | "warning" | "success" | "info" | "lowest" | "low" | "medium" | "high" | "highest";
-        substrate_variant(): "text" | "solid" | "outline" | "soft" | "ghost";
-        plate_color(): "primary" | "secondary" | "tertiary" | "danger" | "warning" | "success" | "info" | "lowest" | "low" | "medium" | "high" | "highest";
-        plate_variant(): "text" | "solid" | "outline" | "soft" | "ghost";
-        option_color(): "primary" | "secondary" | "tertiary" | "danger" | "warning" | "success" | "info" | "lowest" | "low" | "medium" | "high" | "highest";
-        option_variant(): "text" | "solid" | "outline" | "soft" | "ghost";
-        option_label_text_role(): "heading" | "subheading" | "body" | "caption" | "button_label" | "link_text" | "field_label" | "field_hint" | "field_error" | "input_text" | "chip_label" | "badge_text" | "tab_label" | "menu_item" | "option_text";
-        segments(): $.$eve_segmented_option[];
-        plate_width(): string;
-        plate_inset_start(): string;
-    }
-}
-
-declare namespace $.$$ {
-}
-
-declare namespace $ {
-
-	type $eve_app_page_sb_playground__component_name_eve_app_page_components_segmented_1 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['component_name'] >
-	>
-	type $eve_app_page_sb_playground__default_source_eve_app_page_components_segmented_2 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_playground['default_source'] >
-	>
-	type $eve_app_page_sb_page__title_eve_app_page_components_segmented_3 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_page['title'] >
-	>
-	type $eve_app_page_sb_page__body_eve_app_page_components_segmented_4 = $mol_type_enforce<
-		readonly(any)[]
-		,
-		ReturnType< $eve_app_page_sb_page['body'] >
-	>
-	type $eve_app_page_sb_catalog__param_eve_app_page_components_segmented_5 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_app_page_sb_catalog['param'] >
-	>
-	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_segmented_6 = $mol_type_enforce<
-		({ 
-			'basic': ReturnType< $eve_app_page_components_segmented['Basic_page'] >,
-		}) 
-		,
-		ReturnType< $eve_app_page_sb_catalog['spreads'] >
-	>
-	export class $eve_app_page_components_segmented extends $eve_app_page_sb_page {
-		Basic_playground( ): $eve_app_page_sb_playground
-		Basic_page( ): $eve_app_page_sb_page
-		Segmented_catalog( ): $eve_app_page_sb_catalog
-		title( ): string
-		Head( ): any
-		body( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=segmented.view.tree.d.ts.map
-declare namespace $.$$ {
-    class $eve_app_page_components_segmented extends $.$eve_app_page_components_segmented {
+    class $eve_app_page_components_alert extends $.$eve_app_page_components_alert {
     }
 }
 
@@ -11899,28 +12049,33 @@ declare namespace $ {
 		,
 		ReturnType< $eve_app_page_sb_catalog['menu_filter_enabled'] >
 	>
-	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_3 = $mol_type_enforce<
+	type $eve_app_page_sb_catalog__menu_group_of_eve_app_page_components_3 = $mol_type_enforce<
+		ReturnType< $eve_app_page_components['spread_group'] >
+		,
+		ReturnType< $eve_app_page_sb_catalog['menu_group_of'] >
+	>
+	type $eve_app_page_sb_catalog__spreads_eve_app_page_components_4 = $mol_type_enforce<
 		({ 
 			'surfaces': ReturnType< $eve_app_page_components['Surfaces'] >,
 			'text': ReturnType< $eve_app_page_components['Text'] >,
-			'link': ReturnType< $eve_app_page_components['Link'] >,
-			'menu': ReturnType< $eve_app_page_components['Menu'] >,
 			'flex': ReturnType< $eve_app_page_components['Flex'] >,
 			'button': ReturnType< $eve_app_page_components['Button'] >,
-			'alert': ReturnType< $eve_app_page_components['Alert'] >,
-			'avatar': ReturnType< $eve_app_page_components['Avatar'] >,
-			'badge': ReturnType< $eve_app_page_components['Badge'] >,
-			'card': ReturnType< $eve_app_page_components['Card'] >,
-			'chip': ReturnType< $eve_app_page_components['Chip'] >,
-			'empty': ReturnType< $eve_app_page_components['Empty'] >,
-			'pagination': ReturnType< $eve_app_page_components['Pagination'] >,
-			'slider': ReturnType< $eve_app_page_components['Slider'] >,
-			'radio': ReturnType< $eve_app_page_components['Radio'] >,
-			'input': ReturnType< $eve_app_page_components['Input'] >,
+			'link': ReturnType< $eve_app_page_components['Link'] >,
 			'checkbox': ReturnType< $eve_app_page_components['Checkbox'] >,
+			'radio': ReturnType< $eve_app_page_components['Radio'] >,
 			'switch': ReturnType< $eve_app_page_components['Switch'] >,
 			'tab': ReturnType< $eve_app_page_components['Tab'] >,
 			'segmented': ReturnType< $eve_app_page_components['Segmented'] >,
+			'input': ReturnType< $eve_app_page_components['Input'] >,
+			'slider': ReturnType< $eve_app_page_components['Slider'] >,
+			'card': ReturnType< $eve_app_page_components['Card'] >,
+			'avatar': ReturnType< $eve_app_page_components['Avatar'] >,
+			'badge': ReturnType< $eve_app_page_components['Badge'] >,
+			'chip': ReturnType< $eve_app_page_components['Chip'] >,
+			'empty': ReturnType< $eve_app_page_components['Empty'] >,
+			'menu': ReturnType< $eve_app_page_components['Menu'] >,
+			'pagination': ReturnType< $eve_app_page_components['Pagination'] >,
+			'alert': ReturnType< $eve_app_page_components['Alert'] >,
 		}) 
 		,
 		ReturnType< $eve_app_page_sb_catalog['spreads'] >
@@ -11928,27 +12083,28 @@ declare namespace $ {
 	export class $eve_app_page_components extends $eve_page {
 		Surfaces( ): $eve_app_page_components_surface
 		Text( ): $eve_app_page_components_text
-		Link( ): $eve_app_page_components_link
-		Menu( ): $eve_app_page_components_menu
 		Flex( ): $eve_app_page_components_flex
 		Button( ): $eve_app_page_components_button
-		Alert( ): $eve_app_page_components_alert
-		Avatar( ): $eve_app_page_components_avatar
-		Badge( ): $eve_app_page_components_badge
-		Card( ): $eve_app_page_components_card
-		Chip( ): $eve_app_page_components_chip
-		Empty( ): $eve_app_page_components_empty
-		Pagination( ): $eve_app_page_components_pagination
-		Slider( ): $eve_app_page_components_slider
-		Radio( ): $eve_app_page_components_radio
-		Input( ): $eve_app_page_components_input
+		Link( ): $eve_app_page_components_link
 		Checkbox( ): $eve_app_page_components_checkbox
+		Radio( ): $eve_app_page_components_radio
 		Switch( ): $eve_app_page_components_switch
 		Tab( ): $eve_app_page_components_tab
 		Segmented( ): $eve_app_page_components_segmented
+		Input( ): $eve_app_page_components_input
+		Slider( ): $eve_app_page_components_slider
+		Card( ): $eve_app_page_components_card
+		Avatar( ): $eve_app_page_components_avatar
+		Badge( ): $eve_app_page_components_badge
+		Chip( ): $eve_app_page_components_chip
+		Empty( ): $eve_app_page_components_empty
+		Menu( ): $eve_app_page_components_menu
+		Pagination( ): $eve_app_page_components_pagination
+		Alert( ): $eve_app_page_components_alert
 		Nav_menu( ): $eve_app_page_sb_catalog
 		title( ): string
 		Head( ): any
+		spread_group( id: any): string
 		body( ): readonly(any)[]
 	}
 	
@@ -11958,6 +12114,7 @@ declare namespace $ {
 declare namespace $.$$ {
     class $eve_app_page_components extends $.$eve_app_page_components {
         spread_title(id: string): string;
+        spread_group(id: string): string;
     }
 }
 

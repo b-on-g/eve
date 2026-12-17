@@ -4338,68 +4338,6 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    // Ключевые слоты реестра `option_*( id )` без ключа не читаются
-    // ($mol_mem_key требует id) — гоняются как диспетчеры пункта с probe-ключом,
-    // как в collection.test.ts; семантика ниже — с настоящими ключами и событиями.
-    $eve_testing_props_suite($eve_selection_single, {
-        handlers: [
-            'option_activatable',
-            'option_aria_disabled',
-            'option_click',
-            'option_disabled',
-            'option_dom_id',
-            'option_index',
-            'option_key',
-            'option_label',
-            'option_navigable',
-            'option_row',
-            'option_selected',
-            'option_typeahead',
-            'option_value',
-        ],
-        samples: {
-            'option_activatable': 'probe',
-            'option_aria_disabled': 'probe',
-            'option_click': 'probe',
-            'option_disabled': 'probe',
-            'option_dom_id': 'probe',
-            'option_index': 'probe',
-            'option_key': 'probe',
-            'option_label': 'probe',
-            'option_navigable': 'probe',
-            'option_row': 'probe',
-            'option_selected': 'probe',
-            'option_typeahead': 'probe',
-            'option_value': 'probe',
-            'value': 'home',
-            'options': { home: 'Home', profile: 'Profile' },
-        },
-    });
-    $mol_test({
-        'selection_single: click selects exactly one option'($) {
-            const view = $eve_testing_make($eve_selection_single, $, {
-                options: () => ({ home: 'Home', profile: 'Profile' }),
-            });
-            view.option_click('home', $eve_testing_click_event());
-            view.option_click('profile', $eve_testing_click_event());
-            $mol_assert_equal(view.value(), 'profile');
-            $mol_assert_equal(view.option_selected('home'), false);
-            $mol_assert_equal(view.option_selected('profile'), true);
-        },
-        'selection_single: click without event is ignored'($) {
-            const view = $eve_testing_make($eve_selection_single, $, {
-                options: () => ({ home: 'Home', profile: 'Profile' }),
-            });
-            view.option_click('home');
-            $mol_assert_equal(view.value(), '');
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
     class $eve_composite_test extends $eve_composite {
         ids = [];
         row_of = {};
@@ -4630,6 +4568,116 @@ var $;
             event.preventDefault();
             view.event_key(event);
             $mol_assert_equal(view.active_id(), 'a');
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    // Ключевые слоты реестра `option_*( id )` без ключа не читаются
+    // ($mol_mem_key требует id) — гоняются как диспетчеры пункта с probe-ключом,
+    // как в collection.test.ts; семантика ниже — с настоящими ключами и событиями.
+    // Наследие `$eve_composite` (roving/typeahead) — probe-хелперы по образцу
+    // composite.test.ts.
+    $eve_testing_props_suite($eve_selection_single, {
+        handlers: [
+            'char_of',
+            'focus_option',
+            'nearest_id',
+            'option_activatable',
+            'option_active',
+            'option_aria_disabled',
+            'option_click',
+            'option_disabled',
+            'option_dom_id',
+            'option_index',
+            'option_key',
+            'option_navigable',
+            'option_row',
+            'option_select',
+            'option_selected',
+            'option_tab_index',
+            'option_typeahead',
+            'option_value',
+            'typeahead_push',
+        ],
+        samples: {
+            'char_of': 'a',
+            'focus_option': 'probe',
+            'nearest_id': [],
+            'option_activatable': 'probe',
+            'option_active': 'probe',
+            'option_aria_disabled': 'probe',
+            'option_click': 'probe',
+            'option_disabled': 'probe',
+            'option_dom_id': 'probe',
+            'option_index': 'probe',
+            'option_key': 'probe',
+            'option_navigable': 'probe',
+            'option_row': 'probe',
+            'option_select': 'probe',
+            'option_selected': 'probe',
+            'option_tab_index': 'probe',
+            'option_typeahead': 'probe',
+            'option_value': 'probe',
+            'typeahead_push': 'a',
+            'value': 'home',
+            'options': { home: 'Home', profile: 'Profile' },
+        },
+    });
+    $mol_test({
+        'selection_single: click selects exactly one option'($) {
+            const view = $eve_testing_make($eve_selection_single, $, {
+                options: () => ({ home: 'Home', profile: 'Profile' }),
+            });
+            view.option_click('home', $eve_testing_click_event());
+            view.option_click('profile', $eve_testing_click_event());
+            $mol_assert_equal(view.value(), 'profile');
+            $mol_assert_equal(view.option_selected('home'), false);
+            $mol_assert_equal(view.option_selected('profile'), true);
+        },
+        'selection_single: click without event is ignored'($) {
+            const view = $eve_testing_make($eve_selection_single, $, {
+                options: () => ({ home: 'Home', profile: 'Profile' }),
+            });
+            view.option_click('home');
+            $mol_assert_equal(view.value(), '');
+        },
+        'selection_single: arrows walk the roving tab stop'($) {
+            const view = $eve_testing_make($eve_selection_single, $, {
+                options: () => ({ home: 'Home', profile: 'Profile', settings: 'Settings' }),
+            });
+            $mol_assert_equal(view.active_id(), 'home');
+            $mol_assert_equal(view.option_tab_index('home'), 0);
+            $mol_assert_equal(view.option_tab_index('profile'), -1);
+            view.event_key($eve_testing_key_event($mol_keyboard_code.down));
+            $mol_assert_equal(view.active_id(), 'profile');
+            $mol_assert_equal(view.option_tab_index('profile'), 0);
+            $mol_assert_equal(view.option_tab_index('home'), -1);
+            // Без focus_select фокус двигается, значение не меняется
+            $mol_assert_equal(view.value(), '');
+            view.event_key($eve_testing_key_event($mol_keyboard_code.end));
+            $mol_assert_equal(view.active_id(), 'settings');
+            view.event_key($eve_testing_key_event($mol_keyboard_code.home));
+            $mol_assert_equal(view.active_id(), 'home');
+        },
+        'selection_single: focus_select makes the choice follow the focus'($) {
+            const view = $eve_testing_make($eve_selection_single, $, {
+                options: () => ({ home: 'Home', profile: 'Profile' }),
+                focus_select: () => true,
+            });
+            view.event_key($eve_testing_key_event($mol_keyboard_code.down));
+            $mol_assert_equal(view.active_id(), 'profile');
+            $mol_assert_equal(view.value(), 'profile');
+        },
+        'selection_single: typeahead finds the next matching option'($) {
+            const view = $eve_testing_make($eve_selection_single, $, {
+                options: () => ({ home: 'Home', profile: 'Profile', settings: 'Settings' }),
+            });
+            view.event_key($eve_testing_key_event($mol_keyboard_code.S));
+            $mol_assert_equal(view.active_id(), 'settings');
         },
     });
 })($ || ($ = {}));
@@ -7004,52 +7052,37 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    // Ключевые слоты реестра `option_*( id )` без ключа не читаются
-    // ($mol_mem_key требует id) — гоняются как диспетчеры пункта с probe-ключом.
-    $eve_testing_props_suite($eve_tab_group, {
-        handlers: [
-            'option_activatable',
-            'option_aria_disabled',
-            'option_click',
-            'option_disabled',
-            'option_dom_id',
-            'option_index',
-            'option_key',
-            'option_label',
-            'option_navigable',
-            'option_row',
-            'option_selected',
-            'option_typeahead',
-            'option_value',
-        ],
+    $eve_testing_props_suite($eve_tab_panel, {
         samples: {
-            'option_activatable': 'probe',
-            'option_aria_disabled': 'probe',
-            'option_click': 'probe',
-            'option_disabled': 'probe',
-            'option_dom_id': 'probe',
-            'option_index': 'probe',
-            'option_key': 'probe',
-            'option_label': 'probe',
-            'option_navigable': 'probe',
-            'option_row': 'probe',
-            'option_selected': 'probe',
-            'option_typeahead': 'probe',
-            'option_value': 'probe',
-            'value': 'home',
-            'options': { home: 'Home', profile: 'Profile' },
+            'label_id': 'tab/home',
+            'content': [],
+        },
+    });
+    $eve_testing_conformance($eve_tab_panel, {
+        role: 'tabpanel',
+        attr: {
+            'role': 'tabpanel',
+            'tabindex': '0',
+            'aria-labelledby': null,
+        },
+        channels: {
+            'label_id': 'tab/home',
         },
     });
     $mol_test({
-        'tab_group: option click selects the tab'($) {
-            const view = $eve_testing_make($eve_tab_group, $, {
-                options: () => ({ home: 'Home', profile: 'Profile' }),
+        'tab_panel: labelled by the tab and hosting its content'($) {
+            const view = $eve_testing_make($eve_tab_panel, $, {
+                label_id: () => 'tab/home',
+                content: () => ['Body'],
             });
-            view.option_click('profile', $eve_testing_click_event());
-            $mol_assert_equal(view.value(), 'profile');
-            $mol_assert_equal(view.option_selected('profile'), true);
-            $mol_assert_equal(view.option_selected('home'), false);
-            $mol_assert_equal(view.Options().length, 2);
+            const node = $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'aria-labelledby'), 'tab/home');
+            $mol_assert_equal(node.textContent, 'Body');
+        },
+        'tab_panel: empty label link is not rendered'($) {
+            const view = $eve_testing_make($eve_tab_panel, $);
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'aria-labelledby'), null);
         },
     });
 })($ || ($ = {}));
@@ -7081,6 +7114,124 @@ var $;
             $eve_testing_channel(view, 'value')('props');
             $mol_assert_equal(view.spread_ids(), ['code', 'props']);
             $mol_assert_equal(view.content().length, 1);
+        },
+        'tab_container: panel and tabs are linked both ways'($) {
+            const view = $eve_testing_make($eve_tab_container, $, {
+                spreads: () => ({ code: new $mol_view(), props: new $mol_view() }),
+            });
+            $eve_testing_channel(view, 'value')('code');
+            // Панель ссылается на активный язычок
+            $mol_assert_equal(view.tab_label_id(), view.Tabs().option_dom_id('code'));
+            // Язычки ссылаются на панель
+            const panel_id = view.Content().dom_id();
+            $mol_assert_equal(view.Tabs().option_controls('code'), panel_id);
+            $mol_assert_equal(view.Tabs().option_controls('props'), panel_id);
+            // Атрибуты связи видны в DOM
+            const panel = view.Content();
+            $eve_testing_dom(panel);
+            $mol_assert_equal($eve_testing_attr(panel, 'aria-labelledby'), view.Tabs().option_dom_id('code'));
+            $mol_assert_equal($eve_testing_attr(panel, 'role'), 'tabpanel');
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    // Ключевые слоты реестра `option_*( id )` без ключа не читаются
+    // ($mol_mem_key требует id) — гоняются как диспетчеры пункта с probe-ключом.
+    // Наследие `$eve_composite` (roving/typeahead) — probe-хелперы по образцу
+    // composite.test.ts.
+    $eve_testing_props_suite($eve_tab_group, {
+        handlers: [
+            'char_of',
+            'focus_option',
+            'nearest_id',
+            'typeahead_push',
+            'option_activatable',
+            'option_active',
+            'option_aria_disabled',
+            'option_click',
+            'option_controls',
+            'option_disabled',
+            'option_dom_id',
+            'option_index',
+            'option_key',
+            'option_navigable',
+            'option_row',
+            'option_select',
+            'option_selected',
+            'option_tab_index',
+            'option_typeahead',
+            'option_value',
+        ],
+        samples: {
+            'char_of': 'a',
+            'focus_option': 'probe',
+            'nearest_id': [],
+            'typeahead_push': 'a',
+            'option_activatable': 'probe',
+            'option_active': 'probe',
+            'option_aria_disabled': 'probe',
+            'option_click': 'probe',
+            'option_controls': 'probe',
+            'option_disabled': 'probe',
+            'option_dom_id': 'probe',
+            'option_index': 'probe',
+            'option_key': 'probe',
+            'option_navigable': 'probe',
+            'option_row': 'probe',
+            'option_select': 'probe',
+            'option_selected': 'probe',
+            'option_tab_index': 'probe',
+            'option_typeahead': 'probe',
+            'option_value': 'probe',
+            'value': 'home',
+            'options': { home: 'Home', profile: 'Profile' },
+        },
+    });
+    $mol_test({
+        'tab_group: option click selects the tab'($) {
+            const view = $eve_testing_make($eve_tab_group, $, {
+                options: () => ({ home: 'Home', profile: 'Profile' }),
+            });
+            view.option_click('profile', $eve_testing_click_event());
+            $mol_assert_equal(view.value(), 'profile');
+            $mol_assert_equal(view.option_selected('profile'), true);
+            $mol_assert_equal(view.option_selected('home'), false);
+            $mol_assert_equal(view.Options().length, 2);
+        },
+        'tab_group: roving tab stop and arrows walk the tabs'($) {
+            const view = $eve_testing_make($eve_tab_group, $, {
+                options: () => ({ home: 'Home', profile: 'Profile', settings: 'Settings' }),
+            });
+            $mol_assert_equal(view.active_id(), 'home');
+            $mol_assert_equal(view.option_tab_index('home'), 0);
+            $mol_assert_equal(view.option_tab_index('profile'), -1);
+            view.event_key($eve_testing_key_event($mol_keyboard_code.right));
+            $mol_assert_equal(view.active_id(), 'profile');
+            // Ручная активация (дефолт APG): фокус едет, выбор не следует
+            $mol_assert_equal(view.value(), '');
+            view.event_key($eve_testing_key_event($mol_keyboard_code.end));
+            $mol_assert_equal(view.active_id(), 'settings');
+            view.event_key($eve_testing_key_event($mol_keyboard_code.home));
+            $mol_assert_equal(view.active_id(), 'home');
+        },
+        'tab_group: focus_select makes activation follow the focus'($) {
+            const view = $eve_testing_make($eve_tab_group, $, {
+                options: () => ({ home: 'Home', profile: 'Profile' }),
+                focus_select: () => true,
+            });
+            view.event_key($eve_testing_key_event($mol_keyboard_code.right));
+            $mol_assert_equal(view.value(), 'profile');
+        },
+        'tab_group: every tab exposes its aria-controls link'($) {
+            const view = $eve_testing_make($eve_tab_group, $, {
+                options: () => ({ home: 'Home', profile: 'Profile' }),
+            });
+            $mol_assert_equal(view.option_dom_id('home'), view.Option('home').dom_id());
+            $mol_assert_equal(view.Option('home').aria_controls_valid(), view.option_controls('home') || null);
         },
     });
 })($ || ($ = {}));
@@ -9641,302 +9792,6 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    $eve_testing_props_suite($eve_alert, {
-        samples: {
-            'message': ['Saved!'],
-            'description': ['Your changes are live.'],
-            'colors': 'warning',
-            'variant': 'soft',
-            'enabled': false,
-            'direction': 'row',
-            'align_items': 'center',
-            'justify_content': 'flex-start',
-            'gap': '0.5rem',
-        },
-    });
-    $eve_testing_conformance($eve_alert, {
-        role: 'alert',
-        attr: {
-            'role': 'alert',
-            'eve_alert_with_description': null,
-        },
-    });
-    $mol_test({
-        'alert: close dismisses the alert'($) {
-            const view = $eve_testing_make($eve_alert, $);
-            $mol_assert_equal(view.enabled(), true);
-            view.close($eve_testing_click_event());
-            $mol_assert_equal(view.enabled(), false);
-        },
-        'alert: description flag only appears with a description'($) {
-            const brief = $eve_testing_make($eve_alert, $, { message: () => ['Hi'] });
-            $eve_testing_dom(brief);
-            $mol_assert_equal($eve_testing_attr(brief, 'eve_alert_with_description'), null);
-            const verbose = $eve_testing_make($eve_alert, $, {
-                message: () => ['Hi'],
-                description: () => ['More'],
-            });
-            $eve_testing_dom(verbose);
-            $mol_assert_equal($eve_testing_attr(verbose, 'eve_alert_with_description'), 'true');
-        },
-        'alert: icon follows alert color'($) {
-            const success = $eve_testing_make($eve_alert, $, { colors: () => 'success' });
-            $mol_assert_equal(success.Icon() instanceof $mol_icon_check_circle, true);
-            const danger = $eve_testing_make($eve_alert, $, { colors: () => 'danger' });
-            $mol_assert_equal(danger.Icon() instanceof $mol_icon_close_circle, true);
-            const info = $eve_testing_make($eve_alert, $, { colors: () => 'info' });
-            $mol_assert_equal(info.Icon() instanceof $mol_icon_information, true);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $eve_testing_props_suite($eve_avatar, {
-        samples: {
-            'name': 'Ann Lee',
-            'uri': 'https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg',
-            'colors': 'medium',
-            'variant': 'solid',
-            'initials': 'AL',
-            'size': 'm',
-        },
-    });
-    $eve_testing_conformance($eve_avatar, {
-        attr: {
-            'role': 'img',
-        },
-    });
-    $mol_test({
-        'avatar: initials are built from name words'($) {
-            const view = $eve_testing_make($eve_avatar, $, { name: () => 'Ann Lee' });
-            $mol_assert_equal($eve_testing_channel(view, 'initials')(), 'AL');
-            $mol_assert_equal($eve_testing_dom(view).textContent, 'AL');
-        },
-        'avatar: empty name falls back to question mark'($) {
-            const view = $eve_testing_make($eve_avatar, $);
-            $mol_assert_equal($eve_testing_channel(view, 'initials')(), '?');
-        },
-        'avatar: label role only without image'($) {
-            const plain = $eve_testing_make($eve_avatar, $, { name: () => 'Ann Lee' });
-            $eve_testing_dom(plain);
-            $mol_assert_equal($eve_testing_attr(plain, 'role'), 'img');
-            $mol_assert_equal($eve_testing_attr(plain, 'aria-label'), 'Ann Lee');
-            const photo = $eve_testing_make($eve_avatar, $, {
-                name: () => 'Ann Lee',
-                uri: () => 'https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg',
-            });
-            const node = $eve_testing_dom(photo);
-            $mol_assert_equal(node.getAttribute('role'), null);
-            $mol_assert_equal(node.querySelector('img') !== null, true);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    // Ключевые слоты `avatar_*( id )` без ключа не читаются ($mol_mem_key
-    // требует id) — гоняются как диспетчеры пункта с probe-ключом.
-    $eve_testing_props_suite($eve_avatar_group, {
-        handlers: [
-            'avatar_name',
-            'avatar_uri',
-        ],
-        samples: {
-            'avatar_name': 'probe',
-            'avatar_uri': 'probe',
-            'avatars': { a: 'Alice Smith', b: 'Bob Jones' },
-            'group_aria_label': 'Team',
-            'gap': '0.25rem',
-        },
-    });
-    $mol_test({
-        'avatar_group: stacked avatars come from the avatars dict'($) {
-            const view = $eve_testing_make($eve_avatar_group, $, {
-                avatars: () => ({ a: 'Alice Smith', b: 'Bob Jones' }),
-            });
-            $mol_assert_equal(view.avatar_ids(), ['a', 'b']);
-            $mol_assert_equal(view.Avatars().length, 2);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $eve_testing_props_suite($eve_card, {
-        samples: {
-            'content': ['Card body text'],
-            'direction': 'column',
-            'colors': 'low',
-        },
-    });
-    $mol_test({
-        'card: title and content render together'($) {
-            const view = $eve_testing_make($eve_card, $, {
-                title: () => 'Card title',
-                content: () => ['Card body text'],
-            });
-            const node = $eve_testing_dom(view);
-            const text = node.textContent ?? '';
-            $mol_assert_equal(text.includes('Card title'), true);
-            $mol_assert_equal(text.includes('Card body text'), true);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $eve_testing_props_suite($eve_chip, {
-        samples: {
-            'label': 'Tag',
-            'remove_hint': 'Remove tag',
-            'colors': 'low',
-            'variant': 'soft',
-            'size': 's',
-        },
-    });
-    $mol_test({
-        'chip: label renders inside the group'($) {
-            const view = $eve_testing_make($eve_chip, $, { label: () => 'Tag' });
-            const node = $eve_testing_dom(view);
-            $mol_assert_equal(view.label(), 'Tag');
-            $mol_assert_equal(node.textContent?.includes('Tag'), true);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $eve_testing_props_suite($eve_empty, {
-        samples: {
-            'description': 'No items yet',
-            'action': ['Retry'],
-            'direction': 'column',
-            'align_items': 'center',
-            'justify_content': 'center',
-            'gap': '1rem',
-            'colors': 'low',
-            'variant': 'ghost',
-        },
-    });
-    $eve_testing_conformance($eve_empty, {
-        role: 'region',
-        attr: {
-            'role': 'region',
-        },
-    });
-    $mol_test({
-        'empty: region is labelled by its title'($) {
-            const view = $eve_testing_make($eve_empty, $, { title: () => 'Saved drafts' });
-            $eve_testing_dom(view);
-            $mol_assert_equal($eve_testing_attr(view, 'aria-label'), 'Saved drafts');
-        },
-        'empty: description and actions render below the title'($) {
-            const view = $eve_testing_make($eve_empty, $, {
-                title: () => 'Nothing here',
-                description: () => 'Try another filter',
-                action: () => ['Reset'],
-            });
-            const node = $eve_testing_dom(view);
-            const text = node.textContent ?? '';
-            $mol_assert_equal(text.includes('Nothing here'), true);
-            $mol_assert_equal(text.includes('Try another filter'), true);
-            $mol_assert_equal(text.includes('Reset'), true);
-            $mol_assert_equal(node.querySelector('[mol_view_error]'), null);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $eve_testing_props_suite($eve_pagination, {
-        samples: {
-            'pagination_label': 'Pages',
-            'page': 1,
-            'page_count': 3,
-            'page_click': '2',
-            'prev_label': 'Previous',
-            'next_label': 'Next',
-        },
-    });
-    $mol_test({
-        'pagination: page stays within bounds'($) {
-            const view = $eve_testing_make($eve_pagination, $, { page_count: () => 3 });
-            const channel = (next) => view.page(next);
-            channel(2);
-            $mol_assert_equal(channel(), 2);
-            channel(99);
-            $mol_assert_equal(channel(), 3);
-            channel(-5);
-            $mol_assert_equal(channel(), 1);
-        },
-        'pagination: prev and next walk the pages'($) {
-            const view = $eve_testing_make($eve_pagination, $, { page_count: () => 3 });
-            view.page(2);
-            view.prev_click($eve_testing_click_event());
-            $mol_assert_equal(view.page(), 1);
-            $mol_assert_equal(view.prev_disabled(), true);
-            view.prev_click($eve_testing_click_event());
-            $mol_assert_equal(view.page(), 1);
-            view.next_click($eve_testing_click_event());
-            $mol_assert_equal(view.page(), 2);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $eve_testing_props_suite($eve_slider, {
-        samples: {
-            'label': 'Volume',
-            'min': 10,
-            'max': 50,
-            'step': 5,
-            'value': 25,
-            'direction': 'column',
-            'gap': '0.5rem',
-        },
-    });
-    $mol_test({
-        'slider: value clamps between min and max'($) {
-            const view = $eve_testing_make($eve_slider, $, { min: () => 10, max: () => 50, step: () => 5 });
-            $eve_testing_channel(view, 'value')(25);
-            $mol_assert_equal($eve_testing_channel(view, 'value')(), 25);
-            $eve_testing_channel(view, 'value')(500);
-            $mol_assert_equal($eve_testing_channel(view, 'value')(), 50);
-            $eve_testing_channel(view, 'value')(-1);
-            $mol_assert_equal($eve_testing_channel(view, 'value')(), 10);
-        },
-        'slider: range input reflects value bounds'($) {
-            const view = $eve_testing_make($eve_slider, $, { min: () => 10, max: () => 50, step: () => 5 });
-            $eve_testing_channel(view, 'value')(25);
-            const node = $eve_testing_dom(view);
-            const input = node.querySelector('input');
-            $mol_assert_equal(input?.getAttribute('min'), '10');
-            $mol_assert_equal(input?.getAttribute('max'), '50');
-            $mol_assert_equal(input?.getAttribute('step'), '5');
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
     class $eve_radio_test extends $eve_radio {
         name_text = '';
         value_text = '';
@@ -10089,7 +9944,12 @@ var $;
             'group_name': 'lang',
             'value': 'a',
             'options': { a: 'Apple' },
+            'char_of': 'a',
+            'focus_option': 'probe',
+            'nearest_id': [],
+            'typeahead_push': 'a',
             'option_activatable': 'probe',
+            'option_active': 'probe',
             'option_aria_disabled': 'probe',
             'option_disabled': 'probe',
             'option_dom_id': 'probe',
@@ -10097,14 +9957,22 @@ var $;
             'option_label': 'probe',
             'option_navigable': 'probe',
             'option_row': 'probe',
+            'option_select': 'probe',
             'option_selected': 'probe',
+            'option_tab_index': 'probe',
             'option_typeahead': 'probe',
             'option_value': 'probe',
         },
-        // Ключевые слоты реестра (`option_*( id )` — $mol_mem_key требует ключ):
-        // гоняются как диспетчеры пункта с probe-ключом.
+        // Ключевые слоты реестра (`option_*( id )` — $mol_mem_key требует ключ) и
+        // probe-хелперы наследия `$eve_composite`: гоняются как диспетчеры пункта
+        // с probe-ключом.
         handlers: [
+            'char_of',
+            'focus_option',
+            'nearest_id',
+            'typeahead_push',
             'option_activatable',
+            'option_active',
             'option_aria_disabled',
             'option_disabled',
             'option_dom_id',
@@ -10112,7 +9980,9 @@ var $;
             'option_label',
             'option_navigable',
             'option_row',
+            'option_select',
             'option_selected',
+            'option_tab_index',
             'option_typeahead',
             'option_value',
         ],
@@ -10153,6 +10023,11 @@ var $;
             $mol_assert_equal(view.option_selected('b'), true);
             $mol_assert_equal(view.Option('b').checked(), true);
             $mol_assert_equal(view.Option('a').checked(), false);
+        },
+        'radio group: composite keyboard stays out of native radios'($) {
+            const view = group_make($);
+            const events = view.event();
+            $mol_assert_equal(events['keydown'] ?? null, null);
         },
     });
 })($ || ($ = {}));
@@ -10395,78 +10270,6 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    function textarea_make($) {
-        const view = new $eve_input_textarea();
-        view.$ = $;
-        return view;
-    }
-    function textarea_node(view) {
-        return view.control().dom_node();
-    }
-    $eve_testing_props_suite($eve_input_textarea, {
-        samples: {
-            'value': 'line 1\nline 2',
-            'length_max': 100,
-            'clearable': true,
-            'label': 'Message',
-            'descr': 'Hint',
-            'error': 'Boom',
-            'error_visible': true,
-            'required': true,
-        },
-    });
-    $eve_testing_conformance($eve_input_textarea, {
-        channels: {
-            'value': 'Hello',
-            'hint': 'Comment',
-            'length_max': 100,
-        },
-    });
-    $eve_testing_field({
-        make: textarea_make,
-        label: view => view.Label(),
-        control: view => view.control(),
-        descr: view => view.Descr(),
-        error: view => view.Error(),
-        set_descr: (view, text) => { view.descr(text); },
-        set_error: (view, text, visible) => {
-            view.error(text);
-            view.error_visible(visible);
-        },
-        set_required: (view, on) => { view.required(on); },
-    });
-    $mol_test({
-        'input: textarea is a multiline stock control'($) {
-            const view = textarea_make($);
-            $eve_testing_dom(view);
-            $mol_assert_equal(textarea_node(view).tagName.toLowerCase(), 'textarea');
-            $mol_assert_equal($eve_testing_attr(view.control(), 'type'), null);
-        },
-        'input: textarea value round trip'($) {
-            const view = textarea_make($);
-            view.value('line 1\nline 2');
-            $eve_testing_dom(view);
-            $mol_assert_equal(view.value(), 'line 1\nline 2');
-            $mol_assert_equal(textarea_node(view).value, 'line 1\nline 2');
-        },
-        'input: textarea readonly and disabled forms'($) {
-            const view = textarea_make($);
-            $eve_testing_dom(view);
-            view.readonly(true);
-            view.dom_tree();
-            $mol_assert_equal(textarea_node(view).readOnly, true);
-            view.disabled(true);
-            view.dom_tree();
-            $mol_assert_equal(textarea_node(view).disabled, true);
-            $mol_assert_equal($eve_testing_attr(view.control(), 'aria-disabled'), 'true');
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
     function switch_make($) {
         const view = new $eve_input_logical_switch();
         view.$ = $;
@@ -10663,20 +10466,31 @@ var $;
     $eve_testing_props_suite($eve_segmented_option, {
         samples: {
             'label': 'Option',
-            'selected': false,
+            'selected': true,
         },
     });
     $mol_test({
-        'segmented_option: selected mirrors into tab semantics'($) {
+        'segmented_option: selected mirrors into radio semantics'($) {
             const view = $eve_testing_make($eve_segmented_option, $, {
                 label: () => 'Option',
                 selected: () => true,
             });
             const node = $eve_testing_dom(view);
             $mol_assert_equal(node.getAttribute('aria-checked'), 'true');
-            $mol_assert_equal(node.getAttribute('aria-selected'), 'true');
             $mol_assert_equal(node.getAttribute('eve_selected'), 'true');
-            $mol_assert_equal(node.getAttribute('role'), 'tab');
+            $mol_assert_equal(node.getAttribute('role'), 'radio');
+            // role=radio не несёт aria-selected (строгий a11y-линт)
+            $mol_assert_equal(node.getAttribute('aria-selected'), null);
+        },
+        'segmented_option: unchecked option stays in the group'($) {
+            const view = $eve_testing_make($eve_segmented_option, $, {
+                label: () => 'Option',
+                selected: () => false,
+            });
+            const node = $eve_testing_dom(view);
+            $mol_assert_equal(node.getAttribute('aria-checked'), 'false');
+            $mol_assert_equal(node.getAttribute('eve_selected'), null);
+            $mol_assert_equal(node.getAttribute('role'), 'radio');
         },
     });
 })($ || ($ = {}));
@@ -10689,6 +10503,10 @@ var $;
     // ($mol_mem_key требует id) — гоняются как диспетчеры пункта с probe-ключом.
     $eve_testing_props_suite($eve_segmented, {
         handlers: [
+            'char_of',
+            'focus_option',
+            'nearest_id',
+            'typeahead_push',
             'option_activatable',
             'option_aria_disabled',
             'option_click',
@@ -10699,11 +10517,17 @@ var $;
             'option_label',
             'option_navigable',
             'option_row',
+            'option_select',
             'option_selected',
+            'option_tab_index',
             'option_typeahead',
             'option_value',
         ],
         samples: {
+            'char_of': 'a',
+            'focus_option': 'probe',
+            'nearest_id': [],
+            'typeahead_push': 'a',
             'option_activatable': 'probe',
             'option_aria_disabled': 'probe',
             'option_click': 'probe',
@@ -10714,7 +10538,9 @@ var $;
             'option_label': 'probe',
             'option_navigable': 'probe',
             'option_row': 'probe',
+            'option_select': 'probe',
             'option_selected': 'probe',
+            'option_tab_index': 'probe',
             'option_typeahead': 'probe',
             'option_value': 'probe',
             'value': 'home',
@@ -10730,6 +10556,395 @@ var $;
             view.option_click('profile', $eve_testing_click_event());
             $mol_assert_equal(view.value(), 'profile');
             $mol_assert_equal(view.option_selected('profile'), true);
+        },
+        'segmented: radiogroup with roving tab stop'($) {
+            const view = $eve_testing_make($eve_segmented, $, {
+                options: () => ({ home: 'Home', profile: 'Profile' }),
+            });
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'role'), 'radiogroup');
+            $mol_assert_equal(view.option_tab_index('home'), 0);
+            $mol_assert_equal(view.option_tab_index('profile'), -1);
+        },
+        'segmented: arrows move and select the segment (radio group semantics)'($) {
+            const view = $eve_testing_make($eve_segmented, $, {
+                options: () => ({ home: 'Home', profile: 'Profile', settings: 'Settings' }),
+            });
+            view.event_key($eve_testing_key_event($mol_keyboard_code.right));
+            $mol_assert_equal(view.active_id(), 'profile');
+            $mol_assert_equal(view.value(), 'profile');
+            view.event_key($eve_testing_key_event($mol_keyboard_code.left));
+            $mol_assert_equal(view.value(), 'home');
+            view.event_key($eve_testing_key_event($mol_keyboard_code.end));
+            $mol_assert_equal(view.value(), 'settings');
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    function textarea_make($) {
+        const view = new $eve_input_textarea();
+        view.$ = $;
+        return view;
+    }
+    function textarea_node(view) {
+        return view.control().dom_node();
+    }
+    $eve_testing_props_suite($eve_input_textarea, {
+        samples: {
+            'value': 'line 1\nline 2',
+            'length_max': 100,
+            'clearable': true,
+            'label': 'Message',
+            'descr': 'Hint',
+            'error': 'Boom',
+            'error_visible': true,
+            'required': true,
+        },
+    });
+    $eve_testing_conformance($eve_input_textarea, {
+        channels: {
+            'value': 'Hello',
+            'hint': 'Comment',
+            'length_max': 100,
+        },
+    });
+    $eve_testing_field({
+        make: textarea_make,
+        label: view => view.Label(),
+        control: view => view.control(),
+        descr: view => view.Descr(),
+        error: view => view.Error(),
+        set_descr: (view, text) => { view.descr(text); },
+        set_error: (view, text, visible) => {
+            view.error(text);
+            view.error_visible(visible);
+        },
+        set_required: (view, on) => { view.required(on); },
+    });
+    $mol_test({
+        'input: textarea is a multiline stock control'($) {
+            const view = textarea_make($);
+            $eve_testing_dom(view);
+            $mol_assert_equal(textarea_node(view).tagName.toLowerCase(), 'textarea');
+            $mol_assert_equal($eve_testing_attr(view.control(), 'type'), null);
+        },
+        'input: textarea value round trip'($) {
+            const view = textarea_make($);
+            view.value('line 1\nline 2');
+            $eve_testing_dom(view);
+            $mol_assert_equal(view.value(), 'line 1\nline 2');
+            $mol_assert_equal(textarea_node(view).value, 'line 1\nline 2');
+        },
+        'input: textarea readonly and disabled forms'($) {
+            const view = textarea_make($);
+            $eve_testing_dom(view);
+            view.readonly(true);
+            view.dom_tree();
+            $mol_assert_equal(textarea_node(view).readOnly, true);
+            view.disabled(true);
+            view.dom_tree();
+            $mol_assert_equal(textarea_node(view).disabled, true);
+            $mol_assert_equal($eve_testing_attr(view.control(), 'aria-disabled'), 'true');
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_slider, {
+        samples: {
+            'label': 'Volume',
+            'min': 10,
+            'max': 50,
+            'step': 5,
+            'value': 25,
+            'direction': 'column',
+            'gap': '0.5rem',
+        },
+    });
+    $mol_test({
+        'slider: value clamps between min and max'($) {
+            const view = $eve_testing_make($eve_slider, $, { min: () => 10, max: () => 50, step: () => 5 });
+            $eve_testing_channel(view, 'value')(25);
+            $mol_assert_equal($eve_testing_channel(view, 'value')(), 25);
+            $eve_testing_channel(view, 'value')(500);
+            $mol_assert_equal($eve_testing_channel(view, 'value')(), 50);
+            $eve_testing_channel(view, 'value')(-1);
+            $mol_assert_equal($eve_testing_channel(view, 'value')(), 10);
+        },
+        'slider: range input reflects value bounds'($) {
+            const view = $eve_testing_make($eve_slider, $, { min: () => 10, max: () => 50, step: () => 5 });
+            $eve_testing_channel(view, 'value')(25);
+            const node = $eve_testing_dom(view);
+            const input = node.querySelector('input');
+            $mol_assert_equal(input?.getAttribute('min'), '10');
+            $mol_assert_equal(input?.getAttribute('max'), '50');
+            $mol_assert_equal(input?.getAttribute('step'), '5');
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_card, {
+        samples: {
+            'content': ['Card body text'],
+            'direction': 'column',
+            'colors': 'low',
+        },
+    });
+    $mol_test({
+        'card: title and content render together'($) {
+            const view = $eve_testing_make($eve_card, $, {
+                title: () => 'Card title',
+                content: () => ['Card body text'],
+            });
+            const node = $eve_testing_dom(view);
+            const text = node.textContent ?? '';
+            $mol_assert_equal(text.includes('Card title'), true);
+            $mol_assert_equal(text.includes('Card body text'), true);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_avatar, {
+        samples: {
+            'name': 'Ann Lee',
+            'uri': 'https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg',
+            'colors': 'medium',
+            'variant': 'solid',
+            'initials': 'AL',
+            'size': 'm',
+        },
+    });
+    $eve_testing_conformance($eve_avatar, {
+        attr: {
+            'role': 'img',
+        },
+    });
+    $mol_test({
+        'avatar: initials are built from name words'($) {
+            const view = $eve_testing_make($eve_avatar, $, { name: () => 'Ann Lee' });
+            $mol_assert_equal($eve_testing_channel(view, 'initials')(), 'AL');
+            $mol_assert_equal($eve_testing_dom(view).textContent, 'AL');
+        },
+        'avatar: empty name falls back to question mark'($) {
+            const view = $eve_testing_make($eve_avatar, $);
+            $mol_assert_equal($eve_testing_channel(view, 'initials')(), '?');
+        },
+        'avatar: label role only without image'($) {
+            const plain = $eve_testing_make($eve_avatar, $, { name: () => 'Ann Lee' });
+            $eve_testing_dom(plain);
+            $mol_assert_equal($eve_testing_attr(plain, 'role'), 'img');
+            $mol_assert_equal($eve_testing_attr(plain, 'aria-label'), 'Ann Lee');
+            const photo = $eve_testing_make($eve_avatar, $, {
+                name: () => 'Ann Lee',
+                uri: () => 'https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg',
+            });
+            const node = $eve_testing_dom(photo);
+            $mol_assert_equal(node.getAttribute('role'), null);
+            $mol_assert_equal(node.querySelector('img') !== null, true);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    // Ключевые слоты `avatar_*( id )` без ключа не читаются ($mol_mem_key
+    // требует id) — гоняются как диспетчеры пункта с probe-ключом.
+    $eve_testing_props_suite($eve_avatar_group, {
+        handlers: [
+            'avatar_name',
+            'avatar_uri',
+        ],
+        samples: {
+            'avatar_name': 'probe',
+            'avatar_uri': 'probe',
+            'avatars': { a: 'Alice Smith', b: 'Bob Jones' },
+            'group_aria_label': 'Team',
+            'gap': '0.25rem',
+        },
+    });
+    $mol_test({
+        'avatar_group: stacked avatars come from the avatars dict'($) {
+            const view = $eve_testing_make($eve_avatar_group, $, {
+                avatars: () => ({ a: 'Alice Smith', b: 'Bob Jones' }),
+            });
+            $mol_assert_equal(view.avatar_ids(), ['a', 'b']);
+            $mol_assert_equal(view.Avatars().length, 2);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_chip, {
+        samples: {
+            'label': 'Tag',
+            'remove_hint': 'Remove tag',
+            'colors': 'low',
+            'variant': 'soft',
+            'size': 's',
+        },
+    });
+    $mol_test({
+        'chip: label renders inside the group'($) {
+            const view = $eve_testing_make($eve_chip, $, { label: () => 'Tag' });
+            const node = $eve_testing_dom(view);
+            $mol_assert_equal(view.label(), 'Tag');
+            $mol_assert_equal(node.textContent?.includes('Tag'), true);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_empty, {
+        samples: {
+            'description': 'No items yet',
+            'action': ['Retry'],
+            'direction': 'column',
+            'align_items': 'center',
+            'justify_content': 'center',
+            'gap': '1rem',
+            'colors': 'low',
+            'variant': 'ghost',
+        },
+    });
+    $eve_testing_conformance($eve_empty, {
+        role: 'region',
+        attr: {
+            'role': 'region',
+        },
+    });
+    $mol_test({
+        'empty: region is labelled by its title'($) {
+            const view = $eve_testing_make($eve_empty, $, { title: () => 'Saved drafts' });
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'aria-label'), 'Saved drafts');
+        },
+        'empty: description and actions render below the title'($) {
+            const view = $eve_testing_make($eve_empty, $, {
+                title: () => 'Nothing here',
+                description: () => 'Try another filter',
+                action: () => ['Reset'],
+            });
+            const node = $eve_testing_dom(view);
+            const text = node.textContent ?? '';
+            $mol_assert_equal(text.includes('Nothing here'), true);
+            $mol_assert_equal(text.includes('Try another filter'), true);
+            $mol_assert_equal(text.includes('Reset'), true);
+            $mol_assert_equal(node.querySelector('[mol_view_error]'), null);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_pagination, {
+        samples: {
+            'pagination_label': 'Pages',
+            'page': 1,
+            'page_count': 3,
+            'page_click': '2',
+            'prev_label': 'Previous',
+            'next_label': 'Next',
+        },
+    });
+    $mol_test({
+        'pagination: page stays within bounds'($) {
+            const view = $eve_testing_make($eve_pagination, $, { page_count: () => 3 });
+            const channel = (next) => view.page(next);
+            channel(2);
+            $mol_assert_equal(channel(), 2);
+            channel(99);
+            $mol_assert_equal(channel(), 3);
+            channel(-5);
+            $mol_assert_equal(channel(), 1);
+        },
+        'pagination: prev and next walk the pages'($) {
+            const view = $eve_testing_make($eve_pagination, $, { page_count: () => 3 });
+            view.page(2);
+            view.prev_click($eve_testing_click_event());
+            $mol_assert_equal(view.page(), 1);
+            $mol_assert_equal(view.prev_disabled(), true);
+            view.prev_click($eve_testing_click_event());
+            $mol_assert_equal(view.page(), 1);
+            view.next_click($eve_testing_click_event());
+            $mol_assert_equal(view.page(), 2);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_alert, {
+        samples: {
+            'message': ['Saved!'],
+            'description': ['Your changes are live.'],
+            'colors': 'warning',
+            'variant': 'soft',
+            'enabled': false,
+            'direction': 'row',
+            'align_items': 'center',
+            'justify_content': 'flex-start',
+            'gap': '0.5rem',
+        },
+    });
+    $eve_testing_conformance($eve_alert, {
+        role: 'alert',
+        attr: {
+            'role': 'alert',
+            'eve_alert_with_description': null,
+        },
+    });
+    $mol_test({
+        'alert: close dismisses the alert'($) {
+            const view = $eve_testing_make($eve_alert, $);
+            $mol_assert_equal(view.enabled(), true);
+            view.close($eve_testing_click_event());
+            $mol_assert_equal(view.enabled(), false);
+        },
+        'alert: description flag only appears with a description'($) {
+            const brief = $eve_testing_make($eve_alert, $, { message: () => ['Hi'] });
+            $eve_testing_dom(brief);
+            $mol_assert_equal($eve_testing_attr(brief, 'eve_alert_with_description'), null);
+            const verbose = $eve_testing_make($eve_alert, $, {
+                message: () => ['Hi'],
+                description: () => ['More'],
+            });
+            $eve_testing_dom(verbose);
+            $mol_assert_equal($eve_testing_attr(verbose, 'eve_alert_with_description'), 'true');
+        },
+        'alert: icon follows alert color'($) {
+            const success = $eve_testing_make($eve_alert, $, { colors: () => 'success' });
+            $mol_assert_equal(success.Icon() instanceof $mol_icon_check_circle, true);
+            const danger = $eve_testing_make($eve_alert, $, { colors: () => 'danger' });
+            $mol_assert_equal(danger.Icon() instanceof $mol_icon_close_circle, true);
+            const info = $eve_testing_make($eve_alert, $, { colors: () => 'info' });
+            $mol_assert_equal(info.Icon() instanceof $mol_icon_information, true);
         },
     });
 })($ || ($ = {}));
