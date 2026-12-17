@@ -7273,7 +7273,7 @@ var $;
         if (session_pack.name === pack.name)
             return;
         if (session_locked) {
-            throw new $eve_identity_failure(`Идентика «${session_pack.name}» закреплена рендером: переключение на «${pack.name}» в этой сессии запрещено. Переключение идентики — только новой сессией (identity selector → пребилд/перезагрузка).`);
+            throw new $eve_identity_failure(`Идентика «${session_pack.name}» закреплена рендером: переключение на «${pack.name}» в этой сессии запрещено. Переключение идентики — только новой сессией: перезагрузка с адресом «#!identity=${pack.name}» (или «?identity=${pack.name}»).`);
         }
         session_pack = pack;
     }
@@ -7489,7 +7489,16 @@ var $;
                     $eve_identity_theme_assert(preset.name);
                     return preset.names[0];
                 }
-                return this.$.$mol_lights() ? this.light() : this.dark();
+                // Auto: тема строго из активной идентики, по освещению экрана.
+                // Молчаливых замен на темы другой идентики не бывает.
+                const mode = this.$.$mol_lights() ? 'light' : 'dark';
+                const allowed = $eve_identity_theme_names();
+                const found = $eve_palette_theme_presets.find(theme => allowed.includes(theme.name) && theme.mode === mode) ?? $eve_palette_theme_presets.find(theme => allowed.includes(theme.name));
+                if (!found) {
+                    throw new $eve_identity_failure(`В идентике «${$eve_identity_active().name}» нет темы режима «${mode}».`);
+                }
+                $eve_identity_theme_assert(found.name);
+                return found.names[0];
             }
         }
         $$.$eve_theme_auto = $eve_theme_auto;
@@ -26025,6 +26034,21 @@ var $;
             identity_packs() {
                 return [$eve_identity_mol, $eve_identity_geist, $eve_identity_wildberries];
             }
+            /**
+             * Аргументы адреса: хеш-канон mol (`#!key=val`), а привычная query-форма
+             * (`?key=val`) — равноправный алиас (её поддерживают обе).
+             */
+            arg_query(key) {
+                try {
+                    const href = this.$.$mol_dom_context.location.href;
+                    if (!href)
+                        return null;
+                    return new URL(href).searchParams.get(key);
+                }
+                catch (error) {
+                    return null;
+                }
+            }
             // Выбранная идентика бренда живёт в адресе страницы, иначе запоминается локально.
             // Строго: выбор закрепляет идентику за сессией; дернувший резолвер лочит её,
             // и любая попытка «селектора» переключиться дальше — падение.
@@ -26033,6 +26057,7 @@ var $;
                 const local = this.$.$mol_state_local;
                 const name = (next !== undefined ? next : null)
                     ?? arg.value('identity')
+                    ?? this.arg_query('identity')
                     ?? local.value('$eve_identity')
                     ?? 'mol';
                 const pack = this.identity_packs().find(pack => pack.name === name);
@@ -26050,13 +26075,34 @@ var $;
                 }
                 return next;
             }
-            // Выбранная тема живёт в адресе страницы, иначе запоминается локально
+            /**
+             * Выбранная тема живёт в адресе страницы, иначе запоминается локально.
+             *
+             * Строго: явный запрос темы (адрес) чужой идентики — падение.
+             * Сохранённая тема чужой идентики — след прошлой сессии: новая сессия
+             * с новой идентикой стартует с `auto` (тему выбирает `$eve_theme_auto`
+             * строго из тем активной идентики).
+             */
             theme_preset(next) {
                 const arg = this.$.$mol_state_arg;
                 const local = this.$.$mol_state_local;
                 if (next === undefined) {
-                    return arg.value('theme') ?? local.value('$eve_theme') ?? 'auto';
+                    const explicit = arg.value('theme') ?? this.arg_query('theme');
+                    if (explicit !== null) {
+                        if (explicit !== 'auto')
+                            $eve_identity_theme_assert(explicit);
+                        return explicit;
+                    }
+                    const saved = local.value('$eve_theme');
+                    if (saved && saved !== 'auto') {
+                        if ($eve_identity_theme_names().includes(saved))
+                            return saved;
+                        local.value('$eve_theme', null);
+                    }
+                    return 'auto';
                 }
+                if (next !== 'auto')
+                    $eve_identity_theme_assert(next);
                 if (arg.value('theme') === null) {
                     local.value('$eve_theme', next === 'auto' ? null : next);
                 }
@@ -26071,12 +26117,16 @@ var $;
                 const arg = this.$.$mol_state_arg;
                 if (next !== undefined)
                     return arg.value('page', next) ?? '0';
-                return arg.value('page') ?? (arg.value('component') ? '1' : '0');
+                return arg.value('page') ?? this.arg_query('page')
+                    ?? ((arg.value('component') ?? this.arg_query('component')) ? '1' : '0');
             }
         }
         __decorate([
             $mol_mem
         ], $eve_app.prototype, "identity_packs", null);
+        __decorate([
+            $mol_mem_key
+        ], $eve_app.prototype, "arg_query", null);
         __decorate([
             $mol_mem
         ], $eve_app.prototype, "identity_preset", null);

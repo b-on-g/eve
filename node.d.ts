@@ -13612,7 +13612,20 @@ declare namespace $.$$ {
          * столько паков, сколько брендов обслуживают).
          */
         identity_packs(): readonly $eve_identity_pack[];
+        /**
+         * Аргументы адреса: хеш-канон mol (`#!key=val`), а привычная query-форма
+         * (`?key=val`) — равноправный алиас (её поддерживают обе).
+         */
+        protected arg_query(key: string): string | null;
         identity_preset(next?: string): string;
+        /**
+         * Выбранная тема живёт в адресе страницы, иначе запоминается локально.
+         *
+         * Строго: явный запрос темы (адрес) чужой идентики — падение.
+         * Сохранённая тема чужой идентики — след прошлой сессии: новая сессия
+         * с новой идентикой стартует с `auto` (тему выбирает `$eve_theme_auto`
+         * строго из тем активной идентики).
+         */
         theme_preset(next?: string): string;
         deck_page(next?: string): string;
     }
