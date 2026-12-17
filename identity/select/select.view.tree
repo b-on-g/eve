@@ -1,2 +1,16 @@
 $eve_identity_select $mol_select
+	- Переключатель идентики витрины: выбор закрепляет бренд за сессией,
+	- а в закреплённой сессии клик по опции даёт явное действие
+	- «Переключить на <бренд> →» — навигацию на адрес новой сессии.
 	hint @ \Identity..
+	switch_name? \
+	switch_text @ \Переключить на {brand} →
+	switch_hint @ \Новая сессия: идентика закреплена текущим рендером
+	switch_title \
+	switch_label \
+	switch_href \
+	Switch $eve_button
+		variant \ghost
+		label <= switch_label
+		hint <= switch_hint
+		click?event <=> switch_go?event null

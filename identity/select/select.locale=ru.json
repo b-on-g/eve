@@ -1,3 +1,5 @@
 {
-	"$eve_identity_select_hint" : "Идентика.."
+	"$eve_identity_select_hint" : "Идентика..",
+	"$eve_identity_select_switch_text" : "Переключить на {brand} →",
+	"$eve_identity_select_switch_hint" : "Новая сессия: идентика закреплена текущим рендером"
 }
