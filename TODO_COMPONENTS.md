@@ -39,7 +39,7 @@ Button, Surface, Flex, Page, Alert, Card, Checkbox (+ group), Radio (+ group), S
 - [ ] **Menu** — inline, vertical, selectable
 - [ ] **Pagination**
 - [ ] **Steps**
-- [x] **Tabs** — есть, выровнять API/доступность под Ant при необходимости
+- [x] **Tabs** — выровнен (коммит `7e53bea`): roving tabindex (одна таб-остановка), ручная активация APG («выбор следует за фокусом» — опцией `focus_select?`), `role=tablist`/`role=tab`/`role=tabpanel`, связь `aria-controls`↔`aria-labelledby`; API/доступность под Ant при необходимости
 
 ---
 
@@ -55,7 +55,7 @@ Button, Surface, Flex, Page, Alert, Card, Checkbox (+ group), Radio (+ group), S
 - [ ] **InputNumber**
 - [ ] **Mentions**
 - [ ] **Input.OTP**
-- [x] **Radio** — есть (+ Radio Group)
+- [x] **Radio** — есть (+ Radio Group; стрелки — нативные radio-инпуты, клавиатура `$eve_composite` в группе гасится)
 - [ ] **Rate**
 - [ ] **Select** — single / multiple / virtual scroll
 - [ ] **Slider**
@@ -80,7 +80,7 @@ Button, Surface, Flex, Page, Alert, Card, Checkbox (+ group), Radio (+ group), S
 - [ ] **List**
 - [ ] **Popover**
 - [ ] **QRCode**
-- [x] **Segmented**
+- [x] **Segmented** — выровнен (коммит `7e53bea`): семантика antd `role=radiogroup`/`role=radio`, стрелки двигают И выбирают (APG radio), roving tabindex
 - [ ] **Statistic**
 - [ ] **Table** — сортировка, фильтры, виртуализация
 - [ ] **Tag** — закрываемый, цвета
