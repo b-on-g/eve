@@ -6391,110 +6391,48 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    // Сюит покрывает добавленные виджетом слоты (`packs`); контрактные
-    // `value`/`options`/`option_label` наследованы от `$mol_select` и живут
-    // в сценариях ниже — `value` ещё и лочит сессию бренда.
-    $eve_testing_props_suite($eve_identity_select);
-    $mol_test({
-        'identity_select: lists brand packs of the bundle'($) {
-            const view = $eve_testing_make($eve_identity_select, $);
-            $eve_identity_reset();
-            try {
-                $mol_assert_equal($eve_testing_channel(view, 'options')().join(), 'mol,geist,wildberries');
-                $mol_assert_equal($eve_testing_channel(view, 'option_label')('geist'), 'Vercel Geist');
-                $mol_assert_equal($eve_testing_channel(view, 'option_label')('wildberries'), 'Wildberries');
-            }
-            finally {
-                $eve_identity_reset();
-            }
-        },
-        'identity_select: choice pins identity, locked session switch fails'($) {
-            const view = $eve_testing_make($eve_identity_select, $);
-            $eve_identity_reset();
-            try {
-                // До закрепления сессии выбор работает и пишет бренд сессии.
-                $eve_testing_channel(view, 'value')('geist');
-                $mol_assert_equal($eve_testing_channel(view, 'value')(), 'geist');
-                $mol_assert_equal($eve_identity_session_name(), 'geist');
-                // Первый рендере-резолв лочит сессию в выбранной идентике.
-                $eve_identity_active();
-                try {
-                    $eve_testing_channel(view, 'value')('wildberries');
-                    $mol_fail(new Error('Expected $eve_identity_failure'));
-                }
-                catch (error) {
-                    $mol_assert_ok(error instanceof $eve_identity_failure);
-                }
-                $mol_assert_equal($eve_identity_session_name(), 'geist');
-            }
-            finally {
-                $eve_identity_reset();
-            }
-        },
-        'identity_select: unknown identity name is rejected'($) {
-            const view = $eve_testing_make($eve_identity_select, $);
-            $eve_identity_reset();
-            try {
-                try {
-                    $eve_testing_channel(view, 'value')('unknown_brand');
-                    $mol_fail(new Error('Expected $eve_identity_failure'));
-                }
-                catch (error) {
-                    $mol_assert_ok(error instanceof $eve_identity_failure);
-                }
-            }
-            finally {
-                $eve_identity_reset();
-            }
+    $eve_testing_props_suite($eve_flex, {
+        samples: {
+            'colors': 'low',
+            'variant': 'ghost',
+            'direction': 'column',
+            'justify_content': 'center',
+            'align_items': 'center',
+            'wrap': 'wrap',
+            'gap': '0.5rem',
         },
     });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $eve_testing_props_suite($eve_theme_select);
-    $mol_test({
-        'theme_select: lists auto plus identity themes'($) {
-            const view = $eve_testing_make($eve_theme_select, $);
-            $mol_assert_equal(view.options(), ['auto', ...$eve_identity_theme_names()]);
-        },
-        'theme_select: labels come from the palette'($) {
-            const view = $eve_testing_make($eve_theme_select, $);
-            $mol_assert_equal(view.option_label('auto'), 'Auto');
-            $mol_assert_equal(view.option_label(''), 'Auto');
-            const name = $eve_identity_theme_names()[0];
-            const preset = $eve_palette_theme_presets.find(theme => theme.name === name);
-            $mol_assert_equal(view.option_label(name), preset ? preset.title : name);
+    $eve_testing_conformance($eve_flex, {
+        attr: {
+            'role': null,
         },
     });
-})($ || ($ = {}));
-
-;
-"use strict";
-/** @jsx $mol_jsx */
-/** @jsxFrag $mol_jsx_frag */
-var $;
-(function ($) {
     $mol_test({
-        'safe tag'() {
-            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("div", null, "foo")])[0]), $mol_dom_serialize($mol_jsx("div", null, "foo")));
+        'flex: layout channels map into prefixed attributes'($) {
+            const view = $eve_testing_make($eve_flex, $);
+            $eve_testing_channel(view, 'direction')('row-reverse');
+            $eve_testing_channel(view, 'justify_content')('space-between');
+            $eve_testing_channel(view, 'align_items')('flex-end');
+            $eve_testing_channel(view, 'wrap')('wrap-reverse');
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_direction'), 'row-reverse');
+            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_justify_content'), 'space-between');
+            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_align_items'), 'flex-end');
+            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_wrap'), 'wrap-reverse');
         },
-        'bad tag'() {
-            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("script", null, "alert('ahtung!')")])[0]), $mol_dom_serialize($mol_jsx($mol_jsx_frag, null, "alert('ahtung!')")));
+        'flex: gap flows into style channel'($) {
+            const view = $eve_testing_make($eve_flex, $);
+            $eve_testing_channel(view, 'gap')('2px');
+            $eve_testing_dom(view);
+            $mol_assert_equal(view.style()['gap'], '2px');
         },
-        'common attr'() {
-            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { id: "foo" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", { id: "foo" }, "foo")));
-        },
-        'safe attr'() {
-            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { href: "https://example.org/" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", { href: "https://example.org/" }, "foo")));
-        },
-        'bad attr'() {
-            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { onclick: "alert('ahtung!')" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", null, "foo")));
-        },
-        'danger attr'() {
-            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { href: "javascript:alert('ahtung!')" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", { href: "about:blank#javascript:alert('ahtung!')" }, "foo")));
+        'flex: layout defaults'($) {
+            const view = $eve_testing_make($eve_flex, $);
+            $eve_testing_dom(view);
+            $mol_assert_equal(view.direction(), 'row');
+            $mol_assert_equal(view.justify_content(), 'flex-start');
+            $mol_assert_equal(view.align_items(), 'stretch');
+            $mol_assert_equal(view.wrap(), 'nowrap');
         },
     });
 })($ || ($ = {}));
@@ -6555,6 +6493,34 @@ var $;
 
 ;
 "use strict";
+/** @jsx $mol_jsx */
+/** @jsxFrag $mol_jsx_frag */
+var $;
+(function ($) {
+    $mol_test({
+        'safe tag'() {
+            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("div", null, "foo")])[0]), $mol_dom_serialize($mol_jsx("div", null, "foo")));
+        },
+        'bad tag'() {
+            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("script", null, "alert('ahtung!')")])[0]), $mol_dom_serialize($mol_jsx($mol_jsx_frag, null, "alert('ahtung!')")));
+        },
+        'common attr'() {
+            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { id: "foo" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", { id: "foo" }, "foo")));
+        },
+        'safe attr'() {
+            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { href: "https://example.org/" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", { href: "https://example.org/" }, "foo")));
+        },
+        'bad attr'() {
+            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { onclick: "alert('ahtung!')" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", null, "foo")));
+        },
+        'danger attr'() {
+            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { href: "javascript:alert('ahtung!')" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", { href: "about:blank#javascript:alert('ahtung!')" }, "foo")));
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
 var $;
 (function ($_1) {
     $eve_testing_conformance($eve_text, {
@@ -6599,56 +6565,6 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    $eve_testing_props_suite($eve_flex, {
-        samples: {
-            'colors': 'low',
-            'variant': 'ghost',
-            'direction': 'column',
-            'justify_content': 'center',
-            'align_items': 'center',
-            'wrap': 'wrap',
-            'gap': '0.5rem',
-        },
-    });
-    $eve_testing_conformance($eve_flex, {
-        attr: {
-            'role': null,
-        },
-    });
-    $mol_test({
-        'flex: layout channels map into prefixed attributes'($) {
-            const view = $eve_testing_make($eve_flex, $);
-            $eve_testing_channel(view, 'direction')('row-reverse');
-            $eve_testing_channel(view, 'justify_content')('space-between');
-            $eve_testing_channel(view, 'align_items')('flex-end');
-            $eve_testing_channel(view, 'wrap')('wrap-reverse');
-            $eve_testing_dom(view);
-            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_direction'), 'row-reverse');
-            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_justify_content'), 'space-between');
-            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_align_items'), 'flex-end');
-            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_wrap'), 'wrap-reverse');
-        },
-        'flex: gap flows into style channel'($) {
-            const view = $eve_testing_make($eve_flex, $);
-            $eve_testing_channel(view, 'gap')('2px');
-            $eve_testing_dom(view);
-            $mol_assert_equal(view.style()['gap'], '2px');
-        },
-        'flex: layout defaults'($) {
-            const view = $eve_testing_make($eve_flex, $);
-            $eve_testing_dom(view);
-            $mol_assert_equal(view.direction(), 'row');
-            $mol_assert_equal(view.justify_content(), 'flex-start');
-            $mol_assert_equal(view.align_items(), 'stretch');
-            $mol_assert_equal(view.wrap(), 'nowrap');
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
     $eve_testing_props_suite($eve_link, {
         samples: {
             'colors': 'danger',
@@ -6661,6 +6577,303 @@ var $;
             const view = $eve_testing_make($eve_link, $);
             $mol_assert_equal(view instanceof $eve_text, true);
             $eve_testing_dom(view);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    class $eve_button_test extends $eve_button {
+        label_text = '';
+        hint_text = '';
+        enabled_state = true;
+        fail = false;
+        log = [];
+        label() {
+            return this.label_text;
+        }
+        hint() {
+            return this.hint_text;
+        }
+        enabled() {
+            return this.enabled_state;
+        }
+        click(next) {
+            if (next === undefined)
+                return null;
+            if (this.fail)
+                throw new Error('boom');
+            this.log.push(next);
+            return next;
+        }
+    }
+    class $eve_button_bad_hint extends $eve_button_test {
+        hint() {
+            throw new Error('hint boom');
+        }
+    }
+    function button_make($) {
+        const view = new $eve_button_test();
+        view.$ = $;
+        return view;
+    }
+    $eve_testing_props_suite($eve_button, {
+        samples: {
+            'colors': 'danger',
+            'variant': 'outline',
+            'size': 's',
+            'enabled': false,
+            'interactive': false,
+            'status': [new Error('boom')],
+        },
+    });
+    $eve_testing_conformance($eve_button, {
+        role: 'button',
+        attr: {
+            'role': 'button',
+            'tabindex': '0',
+            'disabled': null,
+            'title': '',
+        },
+        channels: {
+            'colors': 'danger',
+            'variant': 'outline',
+            'size': 's',
+        },
+    });
+    $eve_testing_action({
+        make: button_make,
+        enable: (view, on) => { view.enabled_state = on; },
+        activate: (view, event) => { view.activate(event); },
+        key: (view, event) => { view.key_press(event); },
+        events: view => view.log,
+    });
+    $mol_test({
+        'button: label is rendered as text content'($) {
+            const view = button_make($);
+            view.label_text = 'Go';
+            $mol_assert_equal(view.Label().content(), 'Go');
+            $mol_assert_equal($eve_testing_dom(view).textContent, 'Go');
+        },
+        'button: hint becomes title attribute'($) {
+            const view = button_make($);
+            view.hint_text = 'Help';
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'title'), 'Help');
+        },
+        'button: hint error degrades to empty title'($) {
+            const view = new $eve_button_bad_hint();
+            view.$ = $;
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'title'), '');
+        },
+        'button: enabled state hides disabled attribute'($) {
+            const view = button_make($);
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'disabled'), null);
+            $mol_assert_equal($eve_testing_attr(view, 'tabindex'), '0');
+        },
+        'button: disabled state blocks tab stop'($) {
+            const view = button_make($);
+            view.enabled_state = false;
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'disabled'), 'true');
+            $mol_assert_equal($eve_testing_attr(view, 'tabindex'), '-1');
+        },
+        'button: click error moves to status and speck'($) {
+            const view = button_make($);
+            view.fail = true;
+            $mol_assert_fail(() => { view.activate($eve_testing_click_event()); }, 'boom');
+            return Promise.resolve().then(() => {
+                $mol_assert_equal(view.error() !== '', true);
+                $mol_assert_equal(view.sub_visible().length, 2);
+                view.fail = false;
+                view.activate($eve_testing_click_event());
+                $mol_assert_equal(view.error(), '');
+                $mol_assert_equal(view.sub_visible().length, 1);
+            });
+        },
+        'button: activation without event is ignored'($) {
+            const view = button_make($);
+            view.event_activate(undefined);
+            $mol_assert_equal(view.log.length, 0);
+        },
+        'button: sub visible hides speck without error'($) {
+            const view = button_make($);
+            $mol_assert_equal(view.sub_visible().length, 1);
+        },
+        'button: status keeps error codes from actions'($) {
+            const view = button_make($);
+            $mol_assert_equal(view.status().length, 0);
+            view.activate($eve_testing_click_event());
+            $mol_assert_equal(view.status().length, 1);
+        },
+        'button: dom node is interactive surface with single text slot'($) {
+            const view = button_make($);
+            $mol_assert_equal(view.interactive(), true);
+            $mol_assert_equal(view.sub().length, 1);
+            $mol_assert_equal(view.dom_name(), $eve_testing_dom(view).nodeName.toLowerCase());
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    // Сюит покрывает добавленные виджетом слоты (`packs`, действие переключения);
+    // контрактные `value`/`options`/`option_label`/`event_select` наследованы
+    // от `$mol_select` (machinery `$mol_*` не в инвентаре) и гоняются сценариями
+    // ниже. `switch_navigate` — реальная навигация документа, сценарий мокает её.
+    $eve_testing_props_suite($eve_identity_select, {
+        handlers: [
+            'switch_go',
+        ],
+        samples: {
+            'switch_name': 'geist',
+        },
+        skip: {
+            'switch_navigate': 'реальная навигация/перезагрузка документа; сценарий ниже мокает её',
+        },
+    });
+    function identity_select_make($) {
+        return $eve_testing_make($eve_identity_select, $);
+    }
+    $mol_test({
+        'identity_select: lists brand packs of the bundle'($) {
+            const view = identity_select_make($);
+            $eve_identity_reset();
+            try {
+                $mol_assert_equal($eve_testing_channel(view, 'options')().join(), 'mol,geist,wildberries');
+                $mol_assert_equal($eve_testing_channel(view, 'option_label')('geist'), 'Vercel Geist');
+                $mol_assert_equal($eve_testing_channel(view, 'option_label')('wildberries'), 'Wildberries');
+            }
+            finally {
+                $eve_identity_reset();
+            }
+        },
+        'identity_select: choice pins identity, session is never mixed'($) {
+            const view = identity_select_make($);
+            $eve_identity_reset();
+            try {
+                // До закрепления сессии выбор работает и пишет бренд сессии.
+                $eve_testing_channel(view, 'value')('geist');
+                $mol_assert_equal($eve_testing_channel(view, 'value')(), 'geist');
+                $mol_assert_equal($eve_identity_session_name(), 'geist');
+                // Первый резолв лочит сессию в выбранной идентике.
+                $eve_identity_active();
+                // Программный контракт остаётся fail-fast.
+                try {
+                    $eve_testing_channel(view, 'value')('wildberries');
+                    $mol_fail(new Error('Expected $eve_identity_failure'));
+                }
+                catch (error) {
+                    $mol_assert_ok(error instanceof $eve_identity_failure);
+                }
+                $mol_assert_equal($eve_identity_session_name(), 'geist');
+            }
+            finally {
+                $eve_identity_reset();
+            }
+        },
+        'identity_select: locked session click becomes explicit switch action'($) {
+            // Шаблон действия перекрыт sample-ом: сценарий проверяет сборку
+            // «<шаблон> + бренд», не завися от локалей тестового раннера.
+            const view = $eve_testing_make($eve_identity_select, $, {
+                switch_text: 'Switch to {brand} →',
+            });
+            $eve_identity_reset();
+            try {
+                $eve_testing_channel(view, 'value')('geist');
+                $eve_identity_active();
+                // Клик по опции в живой сессии НЕ валит рендер и НЕ смешивает бренды.
+                view.event_select('wildberries', $eve_testing_click_event());
+                $mol_assert_equal($eve_identity_session_name(), 'geist');
+                $mol_assert_equal($eve_testing_channel(view, 'value')(), 'geist');
+                // …а даёт явное действие «Переключить на <бренд> →».
+                $mol_assert_equal($eve_testing_channel(view, 'switch_name')(), 'wildberries');
+                $mol_assert_equal(view.switch_title(), 'Wildberries');
+                $mol_assert_equal(view.switch_label(), 'Switch to Wildberries →');
+                const rows = view.menu_content();
+                $mol_assert_equal(rows.some(item => item === view.Switch()), true);
+                // Успешный выбор целевого действия не появляется.
+                $eve_testing_channel(view, 'switch_name')('');
+                $mol_assert_equal(view.switch_label(), '');
+                // Манифест-safe: мол-локаль при непереведённом ключе возвращает
+                // сам ключ — в подписи остаётся имя бренда, не сырой ключ.
+                const bare = $eve_testing_make($eve_identity_select, $, {
+                    switch_text: '$eve_identity_select_switch_text',
+                    switch_name: 'wildberries',
+                });
+                $mol_assert_equal(bare.switch_label(), 'Wildberries');
+            }
+            finally {
+                $eve_identity_reset();
+            }
+        },
+        'identity_select: switch action navigates by state arg link'($) {
+            $eve_testing_state_arg_safe($);
+            const navigated = [];
+            const test = $eve_testing_make($eve_identity_select, $, {
+                switch_navigate: (href) => { navigated.push(href); },
+            });
+            $eve_identity_reset();
+            try {
+                const arg = $.$mol_state_arg;
+                $eve_testing_channel(test, 'switch_name')('wildberries');
+                // Адрес новой сессии строится ссылкой аргументов, не отложенной записью.
+                const href = test.switch_href();
+                $mol_assert_equal(href, arg.link({ identity: 'wildberries' }));
+                $mol_assert_ok(href.includes('identity=wildberries'));
+                test.switch_go($eve_testing_click_event());
+                $mol_assert_equal(navigated.join(), href);
+                // Путь строго навигационный: канал аргументов не переписан,
+                // перезагрузка отдана браузеру по новому адресу.
+                $mol_assert_equal(arg.value('identity'), null);
+            }
+            finally {
+                $eve_identity_reset();
+            }
+        },
+        'identity_select: unknown identity name is rejected'($) {
+            const view = identity_select_make($);
+            $eve_identity_reset();
+            try {
+                try {
+                    $eve_testing_channel(view, 'value')('unknown_brand');
+                    $mol_fail(new Error('Expected $eve_identity_failure'));
+                }
+                catch (error) {
+                    $mol_assert_ok(error instanceof $eve_identity_failure);
+                }
+                $mol_assert_equal($eve_testing_channel(view, 'switch_name')(), '');
+            }
+            finally {
+                $eve_identity_reset();
+            }
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_theme_select);
+    $mol_test({
+        'theme_select: lists auto plus identity themes'($) {
+            const view = $eve_testing_make($eve_theme_select, $);
+            $mol_assert_equal(view.options(), ['auto', ...$eve_identity_theme_names()]);
+        },
+        'theme_select: labels come from the palette'($) {
+            const view = $eve_testing_make($eve_theme_select, $);
+            $mol_assert_equal(view.option_label('auto'), 'Auto');
+            $mol_assert_equal(view.option_label(''), 'Auto');
+            const name = $eve_identity_theme_names()[0];
+            const preset = $eve_palette_theme_presets.find(theme => theme.name === name);
+            $mol_assert_equal(view.option_label(name), preset ? preset.title : name);
         },
     });
 })($ || ($ = {}));
@@ -6874,144 +7087,6 @@ var $;
                 'bar': (input, belt) => [input.struct('777', input.hack(belt))],
             });
             $mol_assert_equal(res.map(String), ['foo 777 xxx\n']);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    class $eve_button_test extends $eve_button {
-        label_text = '';
-        hint_text = '';
-        enabled_state = true;
-        fail = false;
-        log = [];
-        label() {
-            return this.label_text;
-        }
-        hint() {
-            return this.hint_text;
-        }
-        enabled() {
-            return this.enabled_state;
-        }
-        click(next) {
-            if (next === undefined)
-                return null;
-            if (this.fail)
-                throw new Error('boom');
-            this.log.push(next);
-            return next;
-        }
-    }
-    class $eve_button_bad_hint extends $eve_button_test {
-        hint() {
-            throw new Error('hint boom');
-        }
-    }
-    function button_make($) {
-        const view = new $eve_button_test();
-        view.$ = $;
-        return view;
-    }
-    $eve_testing_props_suite($eve_button, {
-        samples: {
-            'colors': 'danger',
-            'variant': 'outline',
-            'size': 's',
-            'enabled': false,
-            'interactive': false,
-            'status': [new Error('boom')],
-        },
-    });
-    $eve_testing_conformance($eve_button, {
-        role: 'button',
-        attr: {
-            'role': 'button',
-            'tabindex': '0',
-            'disabled': null,
-            'title': '',
-        },
-        channels: {
-            'colors': 'danger',
-            'variant': 'outline',
-            'size': 's',
-        },
-    });
-    $eve_testing_action({
-        make: button_make,
-        enable: (view, on) => { view.enabled_state = on; },
-        activate: (view, event) => { view.activate(event); },
-        key: (view, event) => { view.key_press(event); },
-        events: view => view.log,
-    });
-    $mol_test({
-        'button: label is rendered as text content'($) {
-            const view = button_make($);
-            view.label_text = 'Go';
-            $mol_assert_equal(view.Label().content(), 'Go');
-            $mol_assert_equal($eve_testing_dom(view).textContent, 'Go');
-        },
-        'button: hint becomes title attribute'($) {
-            const view = button_make($);
-            view.hint_text = 'Help';
-            $eve_testing_dom(view);
-            $mol_assert_equal($eve_testing_attr(view, 'title'), 'Help');
-        },
-        'button: hint error degrades to empty title'($) {
-            const view = new $eve_button_bad_hint();
-            view.$ = $;
-            $eve_testing_dom(view);
-            $mol_assert_equal($eve_testing_attr(view, 'title'), '');
-        },
-        'button: enabled state hides disabled attribute'($) {
-            const view = button_make($);
-            $eve_testing_dom(view);
-            $mol_assert_equal($eve_testing_attr(view, 'disabled'), null);
-            $mol_assert_equal($eve_testing_attr(view, 'tabindex'), '0');
-        },
-        'button: disabled state blocks tab stop'($) {
-            const view = button_make($);
-            view.enabled_state = false;
-            $eve_testing_dom(view);
-            $mol_assert_equal($eve_testing_attr(view, 'disabled'), 'true');
-            $mol_assert_equal($eve_testing_attr(view, 'tabindex'), '-1');
-        },
-        'button: click error moves to status and speck'($) {
-            const view = button_make($);
-            view.fail = true;
-            $mol_assert_fail(() => { view.activate($eve_testing_click_event()); }, 'boom');
-            return Promise.resolve().then(() => {
-                $mol_assert_equal(view.error() !== '', true);
-                $mol_assert_equal(view.sub_visible().length, 2);
-                view.fail = false;
-                view.activate($eve_testing_click_event());
-                $mol_assert_equal(view.error(), '');
-                $mol_assert_equal(view.sub_visible().length, 1);
-            });
-        },
-        'button: activation without event is ignored'($) {
-            const view = button_make($);
-            view.event_activate(undefined);
-            $mol_assert_equal(view.log.length, 0);
-        },
-        'button: sub visible hides speck without error'($) {
-            const view = button_make($);
-            $mol_assert_equal(view.sub_visible().length, 1);
-        },
-        'button: status keeps error codes from actions'($) {
-            const view = button_make($);
-            $mol_assert_equal(view.status().length, 0);
-            view.activate($eve_testing_click_event());
-            $mol_assert_equal(view.status().length, 1);
-        },
-        'button: dom node is interactive surface with single text slot'($) {
-            const view = button_make($);
-            $mol_assert_equal(view.interactive(), true);
-            $mol_assert_equal(view.sub().length, 1);
-            $mol_assert_equal(view.dom_name(), $eve_testing_dom(view).nodeName.toLowerCase());
         },
     });
 })($ || ($ = {}));

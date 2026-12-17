@@ -1302,7 +1302,7 @@ declare namespace $ {
      * Gap in CSS
      * @see https://page.hyoo.ru/#!=msdb74_bm7nsq
      */
-    let $mol_gap: Record<"text" | "page" | "block" | "blur" | "space" | "round" | "emoji", $mol_style_func<"var", unknown>>;
+    let $mol_gap: Record<"text" | "block" | "page" | "blur" | "space" | "round" | "emoji", $mol_style_func<"var", unknown>>;
 }
 
 declare namespace $ {
@@ -4067,211 +4067,49 @@ declare namespace $ {
 }
 
 declare namespace $ {
-    /**
-     * Идентика Vercel Geist: контрастная шкала дисплей/хединг + мелкие
-     * label-стили, гарнитура Geist. Имена стилей локальны бренду (ge_*),
-     * роли маппятся в собственные ступени Geist.
-     */
-    const $eve_identity_geist: $eve_identity_pack;
-}
 
-declare namespace $ {
-    /**
-     * Идентика Wildberries: осознанно МЕНЬШЕ стилей, чем в других паках.
-     * Роли схлопываются many-to-one (subheading → тот же wb_title, что и
-     * heading; hint/error/caption/badge → общий wb_caption) — это законный
-     * режим контракта: иерархия бренда «сплющивается», но ничего не падает.
-     * У сегментированных контролей WB свой агрегат — переопределяем
-     * компонент целиком, через свой ключ реестра поверхностей.
-     */
-    const $eve_identity_wildberries: $eve_identity_pack;
-}
-
-declare namespace $ {
-
-	export class $eve_identity_select extends $mol_select {
-		hint( ): string
+	export class $eve_flex extends $eve_surface {
+		direction( next?: string ): string
+		justify_content( next?: string ): string
+		align_items( next?: string ): string
+		wrap( next?: string ): string
+		gap( next?: any ): any
 	}
 	
 }
 
-//# sourceMappingURL=select.view.tree.d.ts.map
+//# sourceMappingURL=flex.view.tree.d.ts.map
 declare namespace $.$$ {
+    type $eve_flex_direction = typeof $eve_flex.DIRECTIONS[number];
+    type $eve_flex_wrap = 'wrap' | 'nowrap' | 'wrap-reverse';
+    type $eve_flex_justify_content = typeof $eve_flex.JUSTIFY_CONTENTS[number];
+    type $eve_flex_align_items = typeof $eve_flex.ALIGN_ITEMS[number];
     /**
-     * Переключатель идентики бренда для витрины.
-     *
-     * Строго (правило «сторибук живёт в одной идентике»): выбор идентики
-     * закрепляет её за сессией; повторное переключение в живой сессии —
-     * падение с подсказкой. Полное переключение бренда — новая сессия
-     * (пребилд/перезагрузка с `?identity=...`), см. identity/readme.md.
+     * Well-known basic flex component.
      */
-    class $eve_identity_select extends $.$eve_identity_select {
-        packs(): $eve_identity_pack[];
-        options(): string[];
-        option_label(id: string): string;
-        value(next?: string): string;
+    class $eve_flex extends $.$eve_flex {
+        static readonly DIRECTIONS: readonly ["row", "row-reverse", "column", "column-reverse"];
+        static readonly JUSTIFY_CONTENTS: readonly ["flex-start", "flex-end", "center", "space-between", "space-around", "space-evenly"];
+        static readonly ALIGN_ITEMS: readonly ["flex-start", "flex-end", "center", "space-between", "space-around", "space-evenly", "stretch"];
+        static readonly WRAPS: readonly ["wrap", "nowrap", "wrap-reverse"];
+        attr(): {
+            eve_flex_direction: "row" | "row-reverse" | "column" | "column-reverse";
+            eve_flex_justify_content: "center" | "flex-start" | "flex-end" | "space-between" | "space-around" | "space-evenly";
+            eve_flex_align_items: "center" | "flex-start" | "flex-end" | "space-between" | "space-around" | "space-evenly" | "stretch";
+            eve_flex_wrap: $eve_flex_wrap;
+        };
+        style(): {
+            gap?: string | undefined;
+        };
+        direction(next?: $eve_flex_direction): $eve_flex_direction;
+        justify_content(next?: $eve_flex_justify_content): $eve_flex_justify_content;
+        align_items(next?: $eve_flex_align_items): $eve_flex_align_items;
+        wrap(next?: $eve_flex_wrap): $eve_flex_wrap;
+        gap(next?: string): string | undefined;
     }
 }
 
-declare namespace $ {
-
-	export class $eve_theme_select extends $mol_select {
-		hint( ): string
-	}
-	
-}
-
-//# sourceMappingURL=select.view.tree.d.ts.map
 declare namespace $.$$ {
-    /**
-     * Выпадающий список пресетов тем интерфейса — строго в рамках активной
-     * идентики: темы другой идентики в список не попадают, а выбор чужой
-     * темы (программно, через канал значения) — падение: смешение брендов
-     * в одной сессии запрещено.
-     */
-    class $eve_theme_select extends $.$eve_theme_select {
-        options(): string[];
-        option_label(id: string): string;
-        value(next?: string): string;
-    }
-}
-
-declare namespace $ {
-    function $mol_dom_safe_uri(uri: string): string;
-    function $mol_dom_safe_attr(val: string): string;
-    let $mol_dom_safe_rules: Record<string, Record<string, (val: string) => string>>;
-    function $mol_dom_safe(this: $, nodes: ChildNode[]): ChildNode[];
-}
-
-declare namespace $ {
-
-	export class $mol_link extends $mol_view {
-		uri_toggle( ): string
-		uri_unsafe( ): ReturnType< $mol_link['uri_toggle'] >
-		hint( ): string
-		hint_safe( ): ReturnType< $mol_link['hint'] >
-		target( ): string
-		file_name( ): string
-		current( ): boolean
-		relation( ): string
-		event_click( next?: any ): any
-		click( next?: ReturnType< $mol_link['event_click'] > ): ReturnType< $mol_link['event_click'] >
-		uri( ): string
-		dom_name( ): string
-		uri_off( ): string
-		uri_native( ): any
-		external( ): boolean
-		attr( ): ({ 
-			'href': ReturnType< $mol_link['uri_unsafe'] >,
-			'title': ReturnType< $mol_link['hint_safe'] >,
-			'target': ReturnType< $mol_link['target'] >,
-			'download': ReturnType< $mol_link['file_name'] >,
-			'mol_link_current': ReturnType< $mol_link['current'] >,
-			'rel': ReturnType< $mol_link['relation'] >,
-		})  & ReturnType< $mol_view['attr'] >
-		sub( ): readonly($mol_view_content)[]
-		arg( ): Record<string, any>
-		event( ): ({ 
-			click( next?: ReturnType< $mol_link['click'] > ): ReturnType< $mol_link['click'] >,
-		})  & ReturnType< $mol_view['event'] >
-	}
-	
-}
-
-//# sourceMappingURL=link.view.tree.d.ts.map
-declare namespace $.$$ {
-    /**
-     * Dynamic hyperlink. It can add, change or remove parameters. A link that leads to the current page has [mol_link_current] attribute set to true.
-     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_link_demo
-     */
-    class $mol_link extends $.$mol_link {
-        uri_toggle(): string;
-        uri(): string;
-        uri_off(): string;
-        uri_native(): URL;
-        current(): boolean;
-        file_name(): string;
-        minimal_height(): number;
-        external(): boolean;
-        target(): '_self' | '_blank' | '_top' | '_parent' | string;
-        hint_safe(): string;
-        uri_unsafe(): string;
-    }
-}
-
-declare namespace $ {
-}
-
-declare namespace $ {
-
-	export class $mol_icon_script extends $mol_icon {
-		path( ): string
-	}
-	
-}
-
-//# sourceMappingURL=script.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $mol_icon_script_text extends $mol_icon {
-		path( ): string
-	}
-	
-}
-
-//# sourceMappingURL=text.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $mol_link_source extends $mol_link {
-		Icon( ): $mol_icon_script_text
-		hint( ): string
-		sub( ): readonly(any)[]
-	}
-	
-}
-
-//# sourceMappingURL=source.view.tree.d.ts.map
-declare namespace $ {
-}
-
-declare namespace $ {
-
-	export class $mol_check_icon extends $mol_check {
-	}
-	
-}
-
-//# sourceMappingURL=icon.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $mol_icon_brightness_4 extends $mol_icon {
-		path( ): string
-	}
-	
-}
-
-//# sourceMappingURL=4.view.tree.d.ts.map
-declare namespace $ {
-
-	export class $mol_lights_toggle extends $mol_check_icon {
-		Lights_icon( ): $mol_icon_brightness_4
-		lights( next?: boolean ): boolean
-		Icon( ): ReturnType< $mol_lights_toggle['Lights_icon'] >
-		hint( ): string
-		checked( next?: ReturnType< $mol_lights_toggle['lights'] > ): ReturnType< $mol_lights_toggle['lights'] >
-	}
-	
-}
-
-//# sourceMappingURL=toggle.view.tree.d.ts.map
-declare namespace $.$$ {
-    /**
-     * Toggle for Switcher between light/dark themes (usually for `mol_theme_auto` plugin).
-     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_lights_demo
-     */
-    class $mol_lights_toggle extends $.$mol_lights_toggle {
-        lights(next?: boolean): boolean;
-    }
 }
 
 declare namespace $ {
@@ -4920,6 +4758,72 @@ declare namespace $.$$ {
             row: string[];
         }, next?: boolean): boolean;
         sub(): readonly any[];
+    }
+}
+
+declare namespace $ {
+}
+
+declare namespace $ {
+    function $mol_dom_safe_uri(uri: string): string;
+    function $mol_dom_safe_attr(val: string): string;
+    let $mol_dom_safe_rules: Record<string, Record<string, (val: string) => string>>;
+    function $mol_dom_safe(this: $, nodes: ChildNode[]): ChildNode[];
+}
+
+declare namespace $ {
+
+	export class $mol_link extends $mol_view {
+		uri_toggle( ): string
+		uri_unsafe( ): ReturnType< $mol_link['uri_toggle'] >
+		hint( ): string
+		hint_safe( ): ReturnType< $mol_link['hint'] >
+		target( ): string
+		file_name( ): string
+		current( ): boolean
+		relation( ): string
+		event_click( next?: any ): any
+		click( next?: ReturnType< $mol_link['event_click'] > ): ReturnType< $mol_link['event_click'] >
+		uri( ): string
+		dom_name( ): string
+		uri_off( ): string
+		uri_native( ): any
+		external( ): boolean
+		attr( ): ({ 
+			'href': ReturnType< $mol_link['uri_unsafe'] >,
+			'title': ReturnType< $mol_link['hint_safe'] >,
+			'target': ReturnType< $mol_link['target'] >,
+			'download': ReturnType< $mol_link['file_name'] >,
+			'mol_link_current': ReturnType< $mol_link['current'] >,
+			'rel': ReturnType< $mol_link['relation'] >,
+		})  & ReturnType< $mol_view['attr'] >
+		sub( ): readonly($mol_view_content)[]
+		arg( ): Record<string, any>
+		event( ): ({ 
+			click( next?: ReturnType< $mol_link['click'] > ): ReturnType< $mol_link['click'] >,
+		})  & ReturnType< $mol_view['event'] >
+	}
+	
+}
+
+//# sourceMappingURL=link.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Dynamic hyperlink. It can add, change or remove parameters. A link that leads to the current page has [mol_link_current] attribute set to true.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_link_demo
+     */
+    class $mol_link extends $.$mol_link {
+        uri_toggle(): string;
+        uri(): string;
+        uri_off(): string;
+        uri_native(): URL;
+        current(): boolean;
+        file_name(): string;
+        minimal_height(): number;
+        external(): boolean;
+        target(): '_self' | '_blank' | '_top' | '_parent' | string;
+        hint_safe(): string;
+        uri_unsafe(): string;
     }
 }
 
@@ -5934,52 +5838,6 @@ declare namespace $.$$ {
 
 declare namespace $ {
 
-	export class $eve_flex extends $eve_surface {
-		direction( next?: string ): string
-		justify_content( next?: string ): string
-		align_items( next?: string ): string
-		wrap( next?: string ): string
-		gap( next?: any ): any
-	}
-	
-}
-
-//# sourceMappingURL=flex.view.tree.d.ts.map
-declare namespace $.$$ {
-    type $eve_flex_direction = typeof $eve_flex.DIRECTIONS[number];
-    type $eve_flex_wrap = 'wrap' | 'nowrap' | 'wrap-reverse';
-    type $eve_flex_justify_content = typeof $eve_flex.JUSTIFY_CONTENTS[number];
-    type $eve_flex_align_items = typeof $eve_flex.ALIGN_ITEMS[number];
-    /**
-     * Well-known basic flex component.
-     */
-    class $eve_flex extends $.$eve_flex {
-        static readonly DIRECTIONS: readonly ["row", "row-reverse", "column", "column-reverse"];
-        static readonly JUSTIFY_CONTENTS: readonly ["flex-start", "flex-end", "center", "space-between", "space-around", "space-evenly"];
-        static readonly ALIGN_ITEMS: readonly ["flex-start", "flex-end", "center", "space-between", "space-around", "space-evenly", "stretch"];
-        static readonly WRAPS: readonly ["wrap", "nowrap", "wrap-reverse"];
-        attr(): {
-            eve_flex_direction: "row" | "row-reverse" | "column" | "column-reverse";
-            eve_flex_justify_content: "center" | "flex-start" | "flex-end" | "space-between" | "space-around" | "space-evenly";
-            eve_flex_align_items: "center" | "flex-start" | "flex-end" | "space-between" | "space-around" | "space-evenly" | "stretch";
-            eve_flex_wrap: $eve_flex_wrap;
-        };
-        style(): {
-            gap?: string | undefined;
-        };
-        direction(next?: $eve_flex_direction): $eve_flex_direction;
-        justify_content(next?: $eve_flex_justify_content): $eve_flex_justify_content;
-        align_items(next?: $eve_flex_align_items): $eve_flex_align_items;
-        wrap(next?: $eve_flex_wrap): $eve_flex_wrap;
-        gap(next?: string): string | undefined;
-    }
-}
-
-declare namespace $.$$ {
-}
-
-declare namespace $ {
-
 	export class $eve_link extends $eve_text {
 		variant( next?: string ): string
 		colors( next?: string ): string
@@ -5994,6 +5852,292 @@ declare namespace $ {
 declare namespace $.$$ {
     /** Standalone link text: `$eve_text` + `interactive` + `underline` modifier. */
     class $eve_link extends $.$eve_link {
+    }
+}
+
+declare namespace $ {
+
+	type $eve_text__variant_eve_button_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_text['variant'] >
+	>
+	type $eve_text__colors_eve_button_2 = $mol_type_enforce<
+		any
+		,
+		ReturnType< $eve_text['colors'] >
+	>
+	type $eve_text__text_role_eve_button_3 = $mol_type_enforce<
+		ReturnType< $eve_button['label_text_role'] >
+		,
+		ReturnType< $eve_text['text_role'] >
+	>
+	type $eve_text__content_eve_button_4 = $mol_type_enforce<
+		ReturnType< $eve_button['label'] >
+		,
+		ReturnType< $eve_text['content'] >
+	>
+	type $mol_speck__value_eve_button_5 = $mol_type_enforce<
+		ReturnType< $eve_button['error'] >
+		,
+		ReturnType< $mol_speck['value'] >
+	>
+	export class $eve_button extends $eve_flex {
+		label_text_role( ): string
+		label( ): string
+		Label( ): $eve_text
+		event_activate( next?: any ): any
+		activate( next?: ReturnType< $eve_button['event_activate'] > ): ReturnType< $eve_button['event_activate'] >
+		clicks( next?: any ): any
+		event_key_press( next?: any ): any
+		key_press( next?: ReturnType< $eve_button['event_key_press'] > ): ReturnType< $eve_button['event_key_press'] >
+		disabled( ): boolean
+		tab_index( ): number
+		hint( ): string
+		hint_safe( ): ReturnType< $eve_button['hint'] >
+		error( ): string
+		interactive( ): boolean
+		colors( next?: string ): string
+		variant( next?: string ): string
+		size( next?: string ): string
+		justify_content( ): string
+		align_items( ): string
+		sub( ): readonly(any)[]
+		enabled( ): boolean
+		click( next?: any ): any
+		event_click( next?: any ): any
+		status( next?: readonly(any)[] ): readonly(any)[]
+		event( ): ({ 
+			click( next?: ReturnType< $eve_button['activate'] > ): ReturnType< $eve_button['activate'] >,
+			dblclick( next?: ReturnType< $eve_button['clicks'] > ): ReturnType< $eve_button['clicks'] >,
+			keydown( next?: ReturnType< $eve_button['key_press'] > ): ReturnType< $eve_button['key_press'] >,
+		})  & ReturnType< $eve_flex['event'] >
+		attr( ): ({ 
+			'disabled': ReturnType< $eve_button['disabled'] >,
+			'role': string,
+			'tabindex': ReturnType< $eve_button['tab_index'] >,
+			'title': ReturnType< $eve_button['hint_safe'] >,
+		})  & ReturnType< $eve_flex['attr'] >
+		Speck( ): $mol_speck
+	}
+	
+}
+
+//# sourceMappingURL=button.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Simple button.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_button_demo
+     */
+    class $eve_button extends $.$eve_button {
+        disabled(): boolean;
+        event_activate(next: Event): void;
+        event_key_press(event: KeyboardEvent): any;
+        tab_index(): number;
+        error(): string;
+        hint_safe(): string;
+        sub_visible(): any[];
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+    /**
+     * Идентика Vercel Geist: контрастная шкала дисплей/хединг + мелкие
+     * label-стили, гарнитура Geist. Имена стилей локальны бренду (ge_*),
+     * роли маппятся в собственные ступени Geist.
+     */
+    const $eve_identity_geist: $eve_identity_pack;
+}
+
+declare namespace $ {
+    /**
+     * Идентика Wildberries: осознанно МЕНЬШЕ стилей, чем в других паках.
+     * Роли схлопываются many-to-one (subheading → тот же wb_title, что и
+     * heading; hint/error/caption/badge → общий wb_caption) — это законный
+     * режим контракта: иерархия бренда «сплющивается», но ничего не падает.
+     * У сегментированных контролей WB свой агрегат — переопределяем
+     * компонент целиком, через свой ключ реестра поверхностей.
+     */
+    const $eve_identity_wildberries: $eve_identity_pack;
+}
+
+declare namespace $ {
+
+	type $eve_button__variant_eve_identity_select_1 = $mol_type_enforce<
+		string
+		,
+		ReturnType< $eve_button['variant'] >
+	>
+	type $eve_button__label_eve_identity_select_2 = $mol_type_enforce<
+		ReturnType< $eve_identity_select['switch_label'] >
+		,
+		ReturnType< $eve_button['label'] >
+	>
+	type $eve_button__hint_eve_identity_select_3 = $mol_type_enforce<
+		ReturnType< $eve_identity_select['switch_hint'] >
+		,
+		ReturnType< $eve_button['hint'] >
+	>
+	type $eve_button__click_eve_identity_select_4 = $mol_type_enforce<
+		ReturnType< $eve_identity_select['switch_go'] >
+		,
+		ReturnType< $eve_button['click'] >
+	>
+	export class $eve_identity_select extends $mol_select {
+		switch_go( next?: any ): any
+		hint( ): string
+		switch_name( next?: string ): string
+		switch_text( ): string
+		switch_hint( ): string
+		switch_title( ): string
+		switch_label( ): string
+		switch_href( ): string
+		Switch( ): $eve_button
+	}
+	
+}
+
+//# sourceMappingURL=select.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Переключатель идентики бренда для витрины.
+     *
+     * Строго (правило «сторибук живёт в одной идентике»): выбор идентики
+     * закрепляет её за сессией; дернувший резолвер лочит её, и «живого»
+     * смешения брендов нет. Контракт `$eve_identity_ensure` остаётся
+     * fail-fast, а **клик по опции в закреплённой сессии не валит рендер**:
+     * вместо подсказки-ошибки опция даёт явное действие
+     * «Переключить на <бренд> →» (`Switch` в списке). Действие ведёт
+     * навигацией на адрес новой сессии `#!identity=<бренд>` — строго через
+     * `$mol_state_arg.link({ identity })` (URL аргументов пишется отложенно,
+     * поэтому не `value()` + reload).
+     */
+    class $eve_identity_select extends $.$eve_identity_select {
+        packs(): $eve_identity_pack[];
+        options(): string[];
+        option_label(id: string): string;
+        value(next?: string): string;
+        /** Клик по опции: в закреплённой сессии — явное действие, не падение рендера. */
+        event_select(id: string, event?: Event): Event | null;
+        /** Заголовок бренда-цели действия (пусто — действия нет). */
+        switch_title(): string;
+        /**
+         * Текст действия: локализуемый шаблон с именем бренда. Манифест-safe:
+         * мол-локаль при непереведённом ключе возвращает сам ключ — тогда
+         * показываем имя бренда, а не сырой ключ.
+         */
+        switch_label(): string;
+        /** Адрес новой сессии с целевой идентикой (хеш-канон mol). */
+        switch_href(): string;
+        /** Действие «Переключить на <бренд> →»: навигация на адрес новой сессии. */
+        switch_go(next?: Event): Event | null;
+        /**
+         * Исполнение навигации: переход на ссылку аргументов + перезагрузка
+         * документа = новая сессия (identity/readme.md). Намеренно не
+         * `$mol_state_arg.value()`: запись URL там отложенная и перезагрузка
+         * её потеряла бы.
+         */
+        switch_navigate(href: string): void;
+        /** Действие показывается хвостом списка после запроса переключения. */
+        menu_content(): ($mol_view | $.$eve_button)[];
+    }
+}
+
+declare namespace $ {
+
+	export class $eve_theme_select extends $mol_select {
+		hint( ): string
+	}
+	
+}
+
+//# sourceMappingURL=select.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Выпадающий список пресетов тем интерфейса — строго в рамках активной
+     * идентики: темы другой идентики в список не попадают, а выбор чужой
+     * темы (программно, через канал значения) — падение: смешение брендов
+     * в одной сессии запрещено.
+     */
+    class $eve_theme_select extends $.$eve_theme_select {
+        options(): string[];
+        option_label(id: string): string;
+        value(next?: string): string;
+    }
+}
+
+declare namespace $ {
+
+	export class $mol_icon_script extends $mol_icon {
+		path( ): string
+	}
+	
+}
+
+//# sourceMappingURL=script.view.tree.d.ts.map
+declare namespace $ {
+
+	export class $mol_icon_script_text extends $mol_icon {
+		path( ): string
+	}
+	
+}
+
+//# sourceMappingURL=text.view.tree.d.ts.map
+declare namespace $ {
+
+	export class $mol_link_source extends $mol_link {
+		Icon( ): $mol_icon_script_text
+		hint( ): string
+		sub( ): readonly(any)[]
+	}
+	
+}
+
+//# sourceMappingURL=source.view.tree.d.ts.map
+declare namespace $ {
+}
+
+declare namespace $ {
+
+	export class $mol_check_icon extends $mol_check {
+	}
+	
+}
+
+//# sourceMappingURL=icon.view.tree.d.ts.map
+declare namespace $ {
+
+	export class $mol_icon_brightness_4 extends $mol_icon {
+		path( ): string
+	}
+	
+}
+
+//# sourceMappingURL=4.view.tree.d.ts.map
+declare namespace $ {
+
+	export class $mol_lights_toggle extends $mol_check_icon {
+		Lights_icon( ): $mol_icon_brightness_4
+		lights( next?: boolean ): boolean
+		Icon( ): ReturnType< $mol_lights_toggle['Lights_icon'] >
+		hint( ): string
+		checked( next?: ReturnType< $mol_lights_toggle['lights'] > ): ReturnType< $mol_lights_toggle['lights'] >
+	}
+	
+}
+
+//# sourceMappingURL=toggle.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Toggle for Switcher between light/dark themes (usually for `mol_theme_auto` plugin).
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_lights_demo
+     */
+    class $mol_lights_toggle extends $.$mol_lights_toggle {
+        lights(next?: boolean): boolean;
     }
 }
 
@@ -6531,94 +6675,6 @@ declare namespace $.$$ {
         item_delete_tree(path: number[], event?: Event): void;
         item_born(path: number[], event?: Event): void;
         list(path: number[]): $.$mol_list[];
-    }
-}
-
-declare namespace $.$$ {
-}
-
-declare namespace $ {
-
-	type $eve_text__variant_eve_button_1 = $mol_type_enforce<
-		string
-		,
-		ReturnType< $eve_text['variant'] >
-	>
-	type $eve_text__colors_eve_button_2 = $mol_type_enforce<
-		any
-		,
-		ReturnType< $eve_text['colors'] >
-	>
-	type $eve_text__text_role_eve_button_3 = $mol_type_enforce<
-		ReturnType< $eve_button['label_text_role'] >
-		,
-		ReturnType< $eve_text['text_role'] >
-	>
-	type $eve_text__content_eve_button_4 = $mol_type_enforce<
-		ReturnType< $eve_button['label'] >
-		,
-		ReturnType< $eve_text['content'] >
-	>
-	type $mol_speck__value_eve_button_5 = $mol_type_enforce<
-		ReturnType< $eve_button['error'] >
-		,
-		ReturnType< $mol_speck['value'] >
-	>
-	export class $eve_button extends $eve_flex {
-		label_text_role( ): string
-		label( ): string
-		Label( ): $eve_text
-		event_activate( next?: any ): any
-		activate( next?: ReturnType< $eve_button['event_activate'] > ): ReturnType< $eve_button['event_activate'] >
-		clicks( next?: any ): any
-		event_key_press( next?: any ): any
-		key_press( next?: ReturnType< $eve_button['event_key_press'] > ): ReturnType< $eve_button['event_key_press'] >
-		disabled( ): boolean
-		tab_index( ): number
-		hint( ): string
-		hint_safe( ): ReturnType< $eve_button['hint'] >
-		error( ): string
-		interactive( ): boolean
-		colors( next?: string ): string
-		variant( next?: string ): string
-		size( next?: string ): string
-		justify_content( ): string
-		align_items( ): string
-		sub( ): readonly(any)[]
-		enabled( ): boolean
-		click( next?: any ): any
-		event_click( next?: any ): any
-		status( next?: readonly(any)[] ): readonly(any)[]
-		event( ): ({ 
-			click( next?: ReturnType< $eve_button['activate'] > ): ReturnType< $eve_button['activate'] >,
-			dblclick( next?: ReturnType< $eve_button['clicks'] > ): ReturnType< $eve_button['clicks'] >,
-			keydown( next?: ReturnType< $eve_button['key_press'] > ): ReturnType< $eve_button['key_press'] >,
-		})  & ReturnType< $eve_flex['event'] >
-		attr( ): ({ 
-			'disabled': ReturnType< $eve_button['disabled'] >,
-			'role': string,
-			'tabindex': ReturnType< $eve_button['tab_index'] >,
-			'title': ReturnType< $eve_button['hint_safe'] >,
-		})  & ReturnType< $eve_flex['attr'] >
-		Speck( ): $mol_speck
-	}
-	
-}
-
-//# sourceMappingURL=button.view.tree.d.ts.map
-declare namespace $.$$ {
-    /**
-     * Simple button.
-     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_button_demo
-     */
-    class $eve_button extends $.$eve_button {
-        disabled(): boolean;
-        event_activate(next: Event): void;
-        event_key_press(event: KeyboardEvent): any;
-        tab_index(): number;
-        error(): string;
-        hint_safe(): string;
-        sub_visible(): any[];
     }
 }
 

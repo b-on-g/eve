@@ -5,6 +5,8 @@
 	"$eve_app_page_components_alert_Without_icon_page_title": "Without Icon",
 	"$eve_app_page_components_alert_title": "Alert",
 	"$eve_identity_select_hint": "Identity..",
+	"$eve_identity_select_switch_hint": "Новая сессия: идентика закреплена текущим рендером",
+	"$eve_identity_select_switch_text": "Переключить на {brand} →",
 	"$eve_input_Clear_hint": "Clear",
 	"$eve_theme_select_hint": "Theme..",
 	"$mol_book2_catalog_Spread_close_hint": "Close page",

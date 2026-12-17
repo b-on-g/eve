@@ -10520,377 +10520,34 @@ var $;
 })($ || ($ = {}));
 
 ;
-	($.$eve_identity_select) = class $eve_identity_select extends ($.$mol_select) {
-		hint(){
-			return (this.$.$mol_locale.text("$eve_identity_select_hint"));
+	($.$eve_flex) = class $eve_flex extends ($.$eve_surface) {
+		direction(next){
+			if(next !== undefined) return next;
+			return "row";
 		}
-	};
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    /**
-     * Идентика Vercel Geist: контрастная шкала дисплей/хединг + мелкие
-     * label-стили, гарнитура Geist. Имена стилей локальны бренду (ge_*),
-     * роли маппятся в собственные ступени Geist.
-     */
-    $.$eve_identity_geist = $eve_identity_define({
-        name: 'geist',
-        title: 'Vercel Geist',
-        themes: ['geist_dark', 'geist_light'],
-        theme_default: 'geist_light',
-        text_styles: {
-            ge_display: { size: 2.5, line: 1.1, weight: 600, font: 'Geist, Inter, system-ui, sans-serif' },
-            ge_heading1: { size: 2, line: 1.15, weight: 600, font: 'Geist, Inter, system-ui, sans-serif' },
-            ge_heading2: { size: 1.5, line: 1.2, weight: 600, font: 'Geist, Inter, system-ui, sans-serif' },
-            ge_heading3: { size: 1.25, line: 1.3, weight: 600, font: 'Geist, Inter, system-ui, sans-serif' },
-            ge_body1: { size: 1, line: 1.5, weight: 400, font: 'Geist, Inter, system-ui, sans-serif' },
-            ge_body2: { size: 0.875, line: 1.45, weight: 400, font: 'Geist, Inter, system-ui, sans-serif' },
-            ge_label1: { size: 1, line: 1.5, weight: 500, font: 'Geist, Inter, system-ui, sans-serif' },
-            ge_label2: { size: 0.875, line: 1.3, weight: 500, font: 'Geist, Inter, system-ui, sans-serif' },
-            ge_caption: { size: 0.75, line: 1.35, weight: 400, font: 'Geist, Inter, system-ui, sans-serif' },
-        },
-        text_roles: {
-            heading: 'ge_heading1',
-            subheading: 'ge_heading3',
-            body: 'ge_body2',
-            caption: 'ge_caption',
-            button_label: 'ge_label2',
-            link_text: 'ge_body2',
-            field_label: 'ge_label2',
-            field_hint: 'ge_caption',
-            field_error: 'ge_caption',
-            input_text: 'ge_body2',
-            chip_label: 'ge_label2',
-            badge_text: 'ge_caption',
-            tab_label: 'ge_label2',
-            menu_item: 'ge_body2',
-            option_text: 'ge_body2',
-        },
-        surfaces: {
-            page: { color: 'low', variant: 'solid' },
-            card: { color: 'lowest', variant: 'solid' },
-            plate: { color: 'primary', variant: 'solid' },
-        },
-    });
-    $mol_style_attach('eve/identity/geist/text.css', $eve_identity_text_styles_css($.$eve_identity_geist.text_styles));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    /**
-     * Идентика Wildberries: осознанно МЕНЬШЕ стилей, чем в других паках.
-     * Роли схлопываются many-to-one (subheading → тот же wb_title, что и
-     * heading; hint/error/caption/badge → общий wb_caption) — это законный
-     * режим контракта: иерархия бренда «сплющивается», но ничего не падает.
-     * У сегментированных контролей WB свой агрегат — переопределяем
-     * компонент целиком, через свой ключ реестра поверхностей.
-     */
-    $.$eve_identity_wildberries = $eve_identity_define({
-        name: 'wildberries',
-        title: 'Wildberries',
-        themes: ['wb_dark', 'wb_light'],
-        theme_default: 'wb_light',
-        text_styles: {
-            wb_title: { size: 1.25, line: 1.2, weight: 700, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
-            wb_label: { size: 1, line: 1.4, weight: 600, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
-            wb_text: { size: 1, line: 1.5, weight: 400, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
-            wb_text_small: { size: 0.875, line: 1.45, weight: 400, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
-            wb_caption: { size: 0.75, line: 1.3, weight: 400, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
-        },
-        text_roles: {
-            heading: 'wb_title',
-            subheading: 'wb_title',
-            body: 'wb_text',
-            caption: 'wb_caption',
-            button_label: 'wb_label',
-            link_text: 'wb_text',
-            field_label: 'wb_label',
-            field_hint: 'wb_caption',
-            field_error: 'wb_caption',
-            input_text: 'wb_text_small',
-            chip_label: 'wb_text_small',
-            badge_text: 'wb_caption',
-            tab_label: 'wb_label',
-            menu_item: 'wb_text',
-            option_text: 'wb_text_small',
-        },
-        surfaces: {
-            page: { color: 'low', variant: 'solid' },
-            card: { color: 'lowest', variant: 'solid' },
-            wb_substrate: { color: 'low', variant: 'solid' },
-            wb_plate: { color: 'primary', variant: 'soft' },
-        },
-        components: {
-            segmented: {
-                substrate: { surface: 'wb_substrate', text: null },
-                option: { surface: { color: 'primary', variant: 'text' }, text: 'option_text' },
-                plate: { surface: 'wb_plate', text: null },
-            },
-        },
-    });
-    $mol_style_attach('eve/identity/wildberries/text.css', $eve_identity_text_styles_css($.$eve_identity_wildberries.text_styles));
-})($ || ($ = {}));
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /**
-         * Переключатель идентики бренда для витрины.
-         *
-         * Строго (правило «сторибук живёт в одной идентике»): выбор идентики
-         * закрепляет её за сессией; повторное переключение в живой сессии —
-         * падение с подсказкой. Полное переключение бренда — новая сессия
-         * (пребилд/перезагрузка с `?identity=...`), см. identity/readme.md.
-         */
-        class $eve_identity_select extends $.$eve_identity_select {
-            packs() {
-                // Явные ссылки держат паки в бандле и в порядке зависимостей
-                return [$eve_identity_mol, $eve_identity_geist, $eve_identity_wildberries];
-            }
-            options() {
-                return this.packs().map(pack => pack.name);
-            }
-            option_label(id) {
-                const pack = this.packs().find(pack => pack.name === id);
-                return pack ? pack.title : id;
-            }
-            value(next) {
-                if (next) {
-                    const pack = this.packs().find(pack => pack.name === next);
-                    if (!pack) {
-                        throw new $eve_identity_failure(`Неизвестная идентика «${next}».`);
-                    }
-                    $eve_identity_ensure(pack);
-                    return next;
-                }
-                return $eve_identity_session_name() ?? $eve_identity_mol.name;
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_identity_select.prototype, "packs", null);
-        __decorate([
-            $mol_mem
-        ], $eve_identity_select.prototype, "options", null);
-        $$.$eve_identity_select = $eve_identity_select;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_theme_select) = class $eve_theme_select extends ($.$mol_select) {
-		hint(){
-			return (this.$.$mol_locale.text("$eve_theme_select_hint"));
+		justify_content(next){
+			if(next !== undefined) return next;
+			return "flex-start";
 		}
-	};
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /**
-         * Выпадающий список пресетов тем интерфейса — строго в рамках активной
-         * идентики: темы другой идентики в список не попадают, а выбор чужой
-         * темы (программно, через канал значения) — падение: смешение брендов
-         * в одной сессии запрещено.
-         */
-        class $eve_theme_select extends $.$eve_theme_select {
-            options() {
-                return ['auto', ...$eve_identity_theme_names()];
-            }
-            option_label(id) {
-                if (!id || id === 'auto')
-                    return 'Auto';
-                $eve_identity_theme_assert(id);
-                const theme = $eve_palette_theme_presets.find(theme => theme.name === id);
-                return theme ? theme.title : id;
-            }
-            value(next) {
-                if (next && next !== 'auto')
-                    $eve_identity_theme_assert(next);
-                return super.value(next);
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_theme_select.prototype, "options", null);
-        $$.$eve_theme_select = $eve_theme_select;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$mol_link) = class $mol_link extends ($.$mol_view) {
-		uri_toggle(){
-			return "";
+		align_items(next){
+			if(next !== undefined) return next;
+			return "stretch";
 		}
-		uri_unsafe(){
-			return (this.uri_toggle());
+		wrap(next){
+			if(next !== undefined) return next;
+			return "nowrap";
 		}
-		hint(){
-			return "";
-		}
-		hint_safe(){
-			return (this.hint());
-		}
-		target(){
-			return "_self";
-		}
-		file_name(){
-			return "";
-		}
-		current(){
-			return false;
-		}
-		relation(){
-			return "";
-		}
-		event_click(next){
+		gap(next){
 			if(next !== undefined) return next;
 			return null;
 		}
-		click(next){
-			return (this.event_click(next));
-		}
-		uri(){
-			return "";
-		}
-		dom_name(){
-			return "a";
-		}
-		uri_off(){
-			return "";
-		}
-		uri_native(){
-			return null;
-		}
-		external(){
-			return false;
-		}
-		attr(){
-			return {
-				...(super.attr()), 
-				"href": (this.uri_unsafe()), 
-				"title": (this.hint_safe()), 
-				"target": (this.target()), 
-				"download": (this.file_name()), 
-				"mol_link_current": (this.current()), 
-				"rel": (this.relation())
-			};
-		}
-		sub(){
-			return [(this.title())];
-		}
-		arg(){
-			return {};
-		}
-		event(){
-			return {...(super.event()), "click": (next) => (this.click(next))};
-		}
 	};
-	($mol_mem(($.$mol_link.prototype), "event_click"));
+	($mol_mem(($.$eve_flex.prototype), "direction"));
+	($mol_mem(($.$eve_flex.prototype), "justify_content"));
+	($mol_mem(($.$eve_flex.prototype), "align_items"));
+	($mol_mem(($.$eve_flex.prototype), "wrap"));
+	($mol_mem(($.$eve_flex.prototype), "gap"));
 
-
-;
-"use strict";
-var $;
-(function ($) {
-    function $mol_dom_safe_uri(uri) {
-        return uri.replace(/^(?=\w+script+:)/, 'about:blank#');
-    }
-    $.$mol_dom_safe_uri = $mol_dom_safe_uri;
-    function $mol_dom_safe_attr(val) {
-        return val;
-    }
-    $.$mol_dom_safe_attr = $mol_dom_safe_attr;
-    $.$mol_dom_safe_rules = {
-        // defaults
-        '': { id: $mol_dom_safe_attr },
-        // special
-        a: { href: $mol_dom_safe_uri },
-        img: {
-            src: $mol_dom_safe_uri,
-            width: $mol_dom_safe_attr,
-            height: $mol_dom_safe_attr,
-        },
-        object: { src: $mol_dom_safe_uri },
-        // blocks
-        div: {},
-        p: {},
-        h1: {},
-        h2: {},
-        h3: {},
-        h4: {},
-        h5: {},
-        h6: {},
-        blockquote: {},
-        pre: {},
-        ul: {},
-        ol: {},
-        li: {},
-        details: {},
-        section: {},
-        summary: {},
-        hr: {},
-        table: {},
-        tr: {},
-        td: {},
-        // inlines
-        span: {},
-        strong: {},
-        em: {},
-        br: {},
-        ins: {},
-        del: {},
-        code: {},
-    };
-    function $mol_dom_safe(nodes) {
-        const res = [];
-        for (const node of nodes) {
-            if (node.nodeType === node.TEXT_NODE) {
-                res.push(node);
-                continue;
-            }
-            if (node.nodeType === node.ELEMENT_NODE) {
-                const kids = this.$mol_dom_safe([...node.childNodes]);
-                const allowed = this.$mol_dom_safe_rules[node.localName];
-                if (!allowed) {
-                    res.push(...kids);
-                    continue;
-                }
-                for (const attr of [...node.attributes]) {
-                    const proc = allowed[attr.localName] ?? this.$mol_dom_safe_rules[''][attr.localName];
-                    if (proc)
-                        attr.nodeValue = proc(attr.nodeValue);
-                    else
-                        node.removeAttribute(attr.nodeName);
-                }
-                $mol_dom_render_children(node, kids);
-                res.push(node);
-                continue;
-            }
-        }
-        return res;
-    }
-    $.$mol_dom_safe = $mol_dom_safe;
-})($ || ($ = {}));
 
 ;
 "use strict";
@@ -10903,84 +10560,88 @@ var $;
     var $$;
     (function ($$) {
         /**
-         * Dynamic hyperlink. It can add, change or remove parameters. A link that leads to the current page has [mol_link_current] attribute set to true.
-         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_link_demo
+         * Well-known basic flex component.
          */
-        class $mol_link extends $.$mol_link {
-            uri_toggle() {
-                return this.current() ? this.uri_off() : this.uri();
+        class $eve_flex extends $.$eve_flex {
+            static DIRECTIONS = [
+                'row',
+                'row-reverse',
+                'column',
+                'column-reverse',
+            ];
+            static JUSTIFY_CONTENTS = [
+                'flex-start',
+                'flex-end',
+                'center',
+                'space-between',
+                'space-around',
+                'space-evenly',
+            ];
+            static ALIGN_ITEMS = [
+                'flex-start',
+                'flex-end',
+                'center',
+                'space-between',
+                'space-around',
+                'space-evenly',
+                'stretch',
+            ];
+            static WRAPS = [
+                'wrap',
+                'nowrap',
+                'wrap-reverse',
+            ];
+            attr() {
+                const fqnPrefix = 'eve_flex_';
+                const superAttrs = super.attr();
+                return {
+                    ...superAttrs,
+                    [`${fqnPrefix}direction`]: this.direction(),
+                    [`${fqnPrefix}justify_content`]: this.justify_content(),
+                    [`${fqnPrefix}align_items`]: this.align_items(),
+                    [`${fqnPrefix}wrap`]: this.wrap(),
+                };
             }
-            uri() {
-                return new this.$.$mol_state_arg(this.state_key()).link(this.arg());
+            style() {
+                const superStyles = super.style();
+                const gap = this.gap();
+                return {
+                    ...superStyles,
+                    ...(gap ? { gap } : {}),
+                };
             }
-            uri_off() {
-                const arg2 = {};
-                for (let i in this.arg())
-                    arg2[i] = null;
-                return new this.$.$mol_state_arg(this.state_key()).link(arg2);
+            direction(next) {
+                return next ?? 'row';
             }
-            uri_native() {
-                const base = this.$.$mol_state_arg.href();
-                return new URL(this.uri(), base);
+            justify_content(next) {
+                return next ?? 'flex-start';
             }
-            current() {
-                const base = this.$.$mol_state_arg.href_normal();
-                const target = this.uri_native().toString();
-                if (base === target)
-                    return true;
-                const args = this.arg();
-                const keys = Object.keys(args).filter(key => args[key] != null);
-                if (keys.length === 0)
-                    return false;
-                for (const key of keys) {
-                    if (this.$.$mol_state_arg.value(key) != args[key])
-                        return false;
-                }
-                return true;
+            align_items(next) {
+                return next ?? 'stretch';
             }
-            file_name() {
-                return null;
+            wrap(next) {
+                return next ?? 'nowrap';
             }
-            minimal_height() {
-                return Math.max(super.minimal_height(), 24);
-            }
-            external() {
-                return this.uri_native().origin !== $mol_dom_context.location.origin;
-            }
-            target() {
-                return this.external() ? '_blank' : '_self';
-            }
-            hint_safe() {
-                try {
-                    return this.hint();
-                }
-                catch (error) {
-                    $mol_fail_log(error);
-                    if (error instanceof Error)
-                        return '💥' + error.message;
-                    return '';
-                }
-            }
-            uri_unsafe() {
-                return $mol_dom_safe_uri(super.uri_unsafe());
+            gap(next) {
+                return next ?? undefined;
             }
         }
         __decorate([
             $mol_mem
-        ], $mol_link.prototype, "uri_toggle", null);
+        ], $eve_flex.prototype, "direction", null);
         __decorate([
             $mol_mem
-        ], $mol_link.prototype, "uri", null);
+        ], $eve_flex.prototype, "justify_content", null);
         __decorate([
             $mol_mem
-        ], $mol_link.prototype, "uri_off", null);
+        ], $eve_flex.prototype, "align_items", null);
         __decorate([
             $mol_mem
-        ], $mol_link.prototype, "uri_native", null);
+        ], $eve_flex.prototype, "wrap", null);
         __decorate([
             $mol_mem
-        ], $mol_link.prototype, "current", null);
-        $$.$mol_link = $mol_link;
+        ], $eve_flex.prototype, "gap", null);
+        $$.$eve_flex = $eve_flex;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
 
@@ -10988,164 +10649,44 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    const { rem } = $mol_style_unit;
-    $mol_style_define($mol_link, {
-        textDecoration: 'none',
-        color: $mol_theme.control,
-        stroke: 'currentColor',
-        cursor: 'pointer',
-        padding: $mol_gap.text,
-        boxSizing: 'border-box',
-        position: 'relative',
-        minWidth: rem(2.5),
-        minHeight: rem(2.5),
-        gap: $mol_gap.space,
-        border: {
-            radius: $mol_gap.round,
-        },
-        ':hover': {
-            background: {
-                color: $mol_theme.hover,
-            },
-        },
-        ':focus': {
-            outline: 'none',
-        },
-        ':focus-visible': {
-            outline: 'none',
-            background: {
-                color: $mol_theme.hover,
-            }
-        },
-        ':active': {
-            color: $mol_theme.focus,
-        },
-        '@': {
-            mol_link_current: {
-                'true': {
-                    color: $mol_theme.current,
-                    textShadow: '0 0',
-                }
-            }
-        },
-    });
-})($ || ($ = {}));
-
-;
-	($.$mol_icon_script) = class $mol_icon_script extends ($.$mol_icon) {
-		path(){
-			return "M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2H8C6.3,2 5,3.3 5,5V16H16V17C16,17.6 16.4,18 17,18H18V5C18,4.4 18.4,4 19,4C19.6,4 20,4.4 20,5V6H22V5C22,3.3 20.7,2 19,2Z";
-		}
-	};
-
-
-;
-"use strict";
-
-
-;
-	($.$mol_icon_script_text) = class $mol_icon_script_text extends ($.$mol_icon) {
-		path(){
-			return "M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2C20.7,2 22,3.3 22,5V6H20V5C20,4.4 19.6,4 19,4C18.4,4 18,4.4 18,5V18H17C16.4,18 16,17.6 16,17V16H5V5C5,3.3 6.3,2 8,2H19M8,6V8H15V6H8M8,10V12H14V10H8Z";
-		}
-	};
-
-
-;
-"use strict";
-
-
-;
-	($.$mol_link_source) = class $mol_link_source extends ($.$mol_link) {
-		Icon(){
-			const obj = new this.$.$mol_icon_script_text();
-			return obj;
-		}
-		hint(){
-			return (this.$.$mol_locale.text("$mol_link_source_hint"));
-		}
-		sub(){
-			return [(this.Icon())];
-		}
-	};
-	($mol_mem(($.$mol_link_source.prototype), "Icon"));
-
-
-;
-"use strict";
-
-
-;
-	($.$mol_check_icon) = class $mol_check_icon extends ($.$mol_check) {};
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_style_attach("mol/check/icon/icon.view.css", "[mol_check_icon]:where([mol_check_checked]) {\n\tcolor: var(--mol_theme_current);\n}\n");
-})($ || ($ = {}));
-
-;
-"use strict";
-
-
-;
-	($.$mol_icon_brightness_4) = class $mol_icon_brightness_4 extends ($.$mol_icon) {
-		path(){
-			return "M12,18C11.11,18 10.26,17.8 9.5,17.45C11.56,16.5 13,14.42 13,12C13,9.58 11.56,7.5 9.5,6.55C10.26,6.2 11.11,6 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69Z";
-		}
-	};
-
-
-;
-"use strict";
-
-
-;
-	($.$mol_lights_toggle) = class $mol_lights_toggle extends ($.$mol_check_icon) {
-		Lights_icon(){
-			const obj = new this.$.$mol_icon_brightness_4();
-			return obj;
-		}
-		lights(next){
-			if(next !== undefined) return next;
-			return false;
-		}
-		Icon(){
-			return (this.Lights_icon());
-		}
-		hint(){
-			return (this.$.$mol_locale.text("$mol_lights_toggle_hint"));
-		}
-		checked(next){
-			return (this.lights(next));
-		}
-	};
-	($mol_mem(($.$mol_lights_toggle.prototype), "Lights_icon"));
-	($mol_mem(($.$mol_lights_toggle.prototype), "lights"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
     var $$;
     (function ($$) {
-        /**
-         * Toggle for Switcher between light/dark themes (usually for `mol_theme_auto` plugin).
-         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_lights_demo
-         */
-        class $mol_lights_toggle extends $.$mol_lights_toggle {
-            lights(next) {
-                return this.$.$mol_lights(next);
+        $mol_style_define($eve_flex, {
+            '@': {
+                eve_flex_direction: {
+                    ...($eve_flex.DIRECTIONS.reduce((acc, direction) => {
+                        acc[direction] = {
+                            flexDirection: direction,
+                        };
+                        return acc;
+                    }, {})),
+                },
+                eve_flex_justify_content: {
+                    ...($eve_flex.JUSTIFY_CONTENTS.reduce((acc, justifyContent) => {
+                        acc[justifyContent] = {
+                            justifyContent: justifyContent,
+                        };
+                        return acc;
+                    }, {})),
+                },
+                eve_flex_align_items: {
+                    ...($eve_flex.ALIGN_ITEMS.reduce((acc, alignItems) => {
+                        acc[alignItems] = {
+                            alignItems: alignItems,
+                        };
+                        return acc;
+                    }, {})),
+                },
+                eve_flex_wrap: {
+                    ...($eve_flex.WRAPS.reduce((acc, wrap) => {
+                        acc[wrap] = {
+                            flexWrap: wrap,
+                        };
+                        return acc;
+                    }, {})),
+                },
             }
-        }
-        $$.$mol_lights_toggle = $mol_lights_toggle;
+        });
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
 
@@ -12360,6 +11901,301 @@ var $;
 var $;
 (function ($) {
     $mol_style_attach("mol/grid/grid.view.css", "[mol_grid] {\n\tdisplay: block;\n\tflex: 0 1 auto;\n\tposition: relative;\n\toverflow-x: auto;\n}\n\n[mol_grid_gap] {\n\tposition: absolute;\n\tpadding: .1px;\n\ttop: 0;\n\ttransform: translateZ(0);\n}\n\n[mol_grid_table] {\n\tborder-spacing: 0;\n\tdisplay: table-row-group;\n\tposition: relative;\n}\n\n[mol_grid_table] > * {\n\tdisplay: table-row;\n\ttransition: none;\n}\n\n[mol_grid_head] > *,\n[mol_grid_table] > * > * {\n\tdisplay: table-cell;\n\tpadding: var(--mol_gap_text);\n\twhite-space: nowrap;\n\tvertical-align: middle;\n\tbox-shadow: inset 2px 2px 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_row]:where(:first-child) > * {\n\tbox-shadow: inset 2px 0 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_table] > * > *:where(:first-child) {\n\tbox-shadow: inset 0px 2px 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_head] > * {\n\tbox-shadow: inset 2px -2px 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_head] > *:where(:first-child) {\n\tbox-shadow: inset 0px -2px 0 -1px var(--mol_theme_line);\n}\n\n[mol_grid_table] > [mol_grid_row]:where(:first-child) > *:where(:first-child) {\n\tbox-shadow: none;\n}\t\n\n[mol_grid_head] {\n\tdisplay: table-row;\n\ttransform: none !important;\n}\n\n/* [mol_grid_cell_number] {\n\ttext-align: end;\n} */\n\n[mol_grid_col_head] {\n\tfont-weight: inherit;\n\ttext-align: inherit;\n\tdisplay: table-cell;\n\tcolor: var(--mol_theme_shade);\n}\n\n[mol_grid_cell_dimmer] {\n\tdisplay: inline-block;\n\tvertical-align: inherit;\n}\n");
+})($ || ($ = {}));
+
+;
+	($.$mol_link) = class $mol_link extends ($.$mol_view) {
+		uri_toggle(){
+			return "";
+		}
+		uri_unsafe(){
+			return (this.uri_toggle());
+		}
+		hint(){
+			return "";
+		}
+		hint_safe(){
+			return (this.hint());
+		}
+		target(){
+			return "_self";
+		}
+		file_name(){
+			return "";
+		}
+		current(){
+			return false;
+		}
+		relation(){
+			return "";
+		}
+		event_click(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		click(next){
+			return (this.event_click(next));
+		}
+		uri(){
+			return "";
+		}
+		dom_name(){
+			return "a";
+		}
+		uri_off(){
+			return "";
+		}
+		uri_native(){
+			return null;
+		}
+		external(){
+			return false;
+		}
+		attr(){
+			return {
+				...(super.attr()), 
+				"href": (this.uri_unsafe()), 
+				"title": (this.hint_safe()), 
+				"target": (this.target()), 
+				"download": (this.file_name()), 
+				"mol_link_current": (this.current()), 
+				"rel": (this.relation())
+			};
+		}
+		sub(){
+			return [(this.title())];
+		}
+		arg(){
+			return {};
+		}
+		event(){
+			return {...(super.event()), "click": (next) => (this.click(next))};
+		}
+	};
+	($mol_mem(($.$mol_link.prototype), "event_click"));
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    function $mol_dom_safe_uri(uri) {
+        return uri.replace(/^(?=\w+script+:)/, 'about:blank#');
+    }
+    $.$mol_dom_safe_uri = $mol_dom_safe_uri;
+    function $mol_dom_safe_attr(val) {
+        return val;
+    }
+    $.$mol_dom_safe_attr = $mol_dom_safe_attr;
+    $.$mol_dom_safe_rules = {
+        // defaults
+        '': { id: $mol_dom_safe_attr },
+        // special
+        a: { href: $mol_dom_safe_uri },
+        img: {
+            src: $mol_dom_safe_uri,
+            width: $mol_dom_safe_attr,
+            height: $mol_dom_safe_attr,
+        },
+        object: { src: $mol_dom_safe_uri },
+        // blocks
+        div: {},
+        p: {},
+        h1: {},
+        h2: {},
+        h3: {},
+        h4: {},
+        h5: {},
+        h6: {},
+        blockquote: {},
+        pre: {},
+        ul: {},
+        ol: {},
+        li: {},
+        details: {},
+        section: {},
+        summary: {},
+        hr: {},
+        table: {},
+        tr: {},
+        td: {},
+        // inlines
+        span: {},
+        strong: {},
+        em: {},
+        br: {},
+        ins: {},
+        del: {},
+        code: {},
+    };
+    function $mol_dom_safe(nodes) {
+        const res = [];
+        for (const node of nodes) {
+            if (node.nodeType === node.TEXT_NODE) {
+                res.push(node);
+                continue;
+            }
+            if (node.nodeType === node.ELEMENT_NODE) {
+                const kids = this.$mol_dom_safe([...node.childNodes]);
+                const allowed = this.$mol_dom_safe_rules[node.localName];
+                if (!allowed) {
+                    res.push(...kids);
+                    continue;
+                }
+                for (const attr of [...node.attributes]) {
+                    const proc = allowed[attr.localName] ?? this.$mol_dom_safe_rules[''][attr.localName];
+                    if (proc)
+                        attr.nodeValue = proc(attr.nodeValue);
+                    else
+                        node.removeAttribute(attr.nodeName);
+                }
+                $mol_dom_render_children(node, kids);
+                res.push(node);
+                continue;
+            }
+        }
+        return res;
+    }
+    $.$mol_dom_safe = $mol_dom_safe;
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Dynamic hyperlink. It can add, change or remove parameters. A link that leads to the current page has [mol_link_current] attribute set to true.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_link_demo
+         */
+        class $mol_link extends $.$mol_link {
+            uri_toggle() {
+                return this.current() ? this.uri_off() : this.uri();
+            }
+            uri() {
+                return new this.$.$mol_state_arg(this.state_key()).link(this.arg());
+            }
+            uri_off() {
+                const arg2 = {};
+                for (let i in this.arg())
+                    arg2[i] = null;
+                return new this.$.$mol_state_arg(this.state_key()).link(arg2);
+            }
+            uri_native() {
+                const base = this.$.$mol_state_arg.href();
+                return new URL(this.uri(), base);
+            }
+            current() {
+                const base = this.$.$mol_state_arg.href_normal();
+                const target = this.uri_native().toString();
+                if (base === target)
+                    return true;
+                const args = this.arg();
+                const keys = Object.keys(args).filter(key => args[key] != null);
+                if (keys.length === 0)
+                    return false;
+                for (const key of keys) {
+                    if (this.$.$mol_state_arg.value(key) != args[key])
+                        return false;
+                }
+                return true;
+            }
+            file_name() {
+                return null;
+            }
+            minimal_height() {
+                return Math.max(super.minimal_height(), 24);
+            }
+            external() {
+                return this.uri_native().origin !== $mol_dom_context.location.origin;
+            }
+            target() {
+                return this.external() ? '_blank' : '_self';
+            }
+            hint_safe() {
+                try {
+                    return this.hint();
+                }
+                catch (error) {
+                    $mol_fail_log(error);
+                    if (error instanceof Error)
+                        return '💥' + error.message;
+                    return '';
+                }
+            }
+            uri_unsafe() {
+                return $mol_dom_safe_uri(super.uri_unsafe());
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_link.prototype, "uri_toggle", null);
+        __decorate([
+            $mol_mem
+        ], $mol_link.prototype, "uri", null);
+        __decorate([
+            $mol_mem
+        ], $mol_link.prototype, "uri_off", null);
+        __decorate([
+            $mol_mem
+        ], $mol_link.prototype, "uri_native", null);
+        __decorate([
+            $mol_mem
+        ], $mol_link.prototype, "current", null);
+        $$.$mol_link = $mol_link;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    const { rem } = $mol_style_unit;
+    $mol_style_define($mol_link, {
+        textDecoration: 'none',
+        color: $mol_theme.control,
+        stroke: 'currentColor',
+        cursor: 'pointer',
+        padding: $mol_gap.text,
+        boxSizing: 'border-box',
+        position: 'relative',
+        minWidth: rem(2.5),
+        minHeight: rem(2.5),
+        gap: $mol_gap.space,
+        border: {
+            radius: $mol_gap.round,
+        },
+        ':hover': {
+            background: {
+                color: $mol_theme.hover,
+            },
+        },
+        ':focus': {
+            outline: 'none',
+        },
+        ':focus-visible': {
+            outline: 'none',
+            background: {
+                color: $mol_theme.hover,
+            }
+        },
+        ':active': {
+            color: $mol_theme.focus,
+        },
+        '@': {
+            mol_link_current: {
+                'true': {
+                    color: $mol_theme.current,
+                    textShadow: '0 0',
+                }
+            }
+        },
+    });
 })($ || ($ = {}));
 
 ;
@@ -14119,177 +13955,6 @@ var $;
 })($ || ($ = {}));
 
 ;
-	($.$eve_flex) = class $eve_flex extends ($.$eve_surface) {
-		direction(next){
-			if(next !== undefined) return next;
-			return "row";
-		}
-		justify_content(next){
-			if(next !== undefined) return next;
-			return "flex-start";
-		}
-		align_items(next){
-			if(next !== undefined) return next;
-			return "stretch";
-		}
-		wrap(next){
-			if(next !== undefined) return next;
-			return "nowrap";
-		}
-		gap(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-	};
-	($mol_mem(($.$eve_flex.prototype), "direction"));
-	($mol_mem(($.$eve_flex.prototype), "justify_content"));
-	($mol_mem(($.$eve_flex.prototype), "align_items"));
-	($mol_mem(($.$eve_flex.prototype), "wrap"));
-	($mol_mem(($.$eve_flex.prototype), "gap"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /**
-         * Well-known basic flex component.
-         */
-        class $eve_flex extends $.$eve_flex {
-            static DIRECTIONS = [
-                'row',
-                'row-reverse',
-                'column',
-                'column-reverse',
-            ];
-            static JUSTIFY_CONTENTS = [
-                'flex-start',
-                'flex-end',
-                'center',
-                'space-between',
-                'space-around',
-                'space-evenly',
-            ];
-            static ALIGN_ITEMS = [
-                'flex-start',
-                'flex-end',
-                'center',
-                'space-between',
-                'space-around',
-                'space-evenly',
-                'stretch',
-            ];
-            static WRAPS = [
-                'wrap',
-                'nowrap',
-                'wrap-reverse',
-            ];
-            attr() {
-                const fqnPrefix = 'eve_flex_';
-                const superAttrs = super.attr();
-                return {
-                    ...superAttrs,
-                    [`${fqnPrefix}direction`]: this.direction(),
-                    [`${fqnPrefix}justify_content`]: this.justify_content(),
-                    [`${fqnPrefix}align_items`]: this.align_items(),
-                    [`${fqnPrefix}wrap`]: this.wrap(),
-                };
-            }
-            style() {
-                const superStyles = super.style();
-                const gap = this.gap();
-                return {
-                    ...superStyles,
-                    ...(gap ? { gap } : {}),
-                };
-            }
-            direction(next) {
-                return next ?? 'row';
-            }
-            justify_content(next) {
-                return next ?? 'flex-start';
-            }
-            align_items(next) {
-                return next ?? 'stretch';
-            }
-            wrap(next) {
-                return next ?? 'nowrap';
-            }
-            gap(next) {
-                return next ?? undefined;
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $eve_flex.prototype, "direction", null);
-        __decorate([
-            $mol_mem
-        ], $eve_flex.prototype, "justify_content", null);
-        __decorate([
-            $mol_mem
-        ], $eve_flex.prototype, "align_items", null);
-        __decorate([
-            $mol_mem
-        ], $eve_flex.prototype, "wrap", null);
-        __decorate([
-            $mol_mem
-        ], $eve_flex.prototype, "gap", null);
-        $$.$eve_flex = $eve_flex;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        $mol_style_define($eve_flex, {
-            '@': {
-                eve_flex_direction: {
-                    ...($eve_flex.DIRECTIONS.reduce((acc, direction) => {
-                        acc[direction] = {
-                            flexDirection: direction,
-                        };
-                        return acc;
-                    }, {})),
-                },
-                eve_flex_justify_content: {
-                    ...($eve_flex.JUSTIFY_CONTENTS.reduce((acc, justifyContent) => {
-                        acc[justifyContent] = {
-                            justifyContent: justifyContent,
-                        };
-                        return acc;
-                    }, {})),
-                },
-                eve_flex_align_items: {
-                    ...($eve_flex.ALIGN_ITEMS.reduce((acc, alignItems) => {
-                        acc[alignItems] = {
-                            alignItems: alignItems,
-                        };
-                        return acc;
-                    }, {})),
-                },
-                eve_flex_wrap: {
-                    ...($eve_flex.WRAPS.reduce((acc, wrap) => {
-                        acc[wrap] = {
-                            flexWrap: wrap,
-                        };
-                        return acc;
-                    }, {})),
-                },
-            }
-        });
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
 	($.$eve_link) = class $eve_link extends ($.$eve_text) {
 		variant(next){
 			if(next !== undefined) return next;
@@ -14327,6 +13992,671 @@ var $;
         class $eve_link extends $.$eve_link {
         }
         $$.$eve_link = $eve_link;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_button) = class $eve_button extends ($.$eve_flex) {
+		label_text_role(){
+			return "button_label";
+		}
+		label(){
+			return "";
+		}
+		Label(){
+			const obj = new this.$.$eve_text();
+			(obj.variant) = () => ("text");
+			(obj.colors) = (next) => (null);
+			(obj.text_role) = () => ((this.label_text_role()));
+			(obj.content) = () => ((this.label()));
+			return obj;
+		}
+		event_activate(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		activate(next){
+			return (this.event_activate(next));
+		}
+		clicks(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event_key_press(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		key_press(next){
+			return (this.event_key_press(next));
+		}
+		disabled(){
+			return false;
+		}
+		tab_index(){
+			return 0;
+		}
+		hint(){
+			return "";
+		}
+		hint_safe(){
+			return (this.hint());
+		}
+		error(){
+			return "";
+		}
+		interactive(){
+			return true;
+		}
+		colors(next){
+			if(next !== undefined) return next;
+			return "primary";
+		}
+		variant(next){
+			if(next !== undefined) return next;
+			return "solid";
+		}
+		size(next){
+			if(next !== undefined) return next;
+			return "m";
+		}
+		justify_content(){
+			return "center";
+		}
+		align_items(){
+			return "center";
+		}
+		sub(){
+			return [(this.Label())];
+		}
+		enabled(){
+			return true;
+		}
+		click(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event_click(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		status(next){
+			if(next !== undefined) return next;
+			return [];
+		}
+		event(){
+			return {
+				...(super.event()), 
+				"click": (next) => (this.activate(next)), 
+				"dblclick": (next) => (this.clicks(next)), 
+				"keydown": (next) => (this.key_press(next))
+			};
+		}
+		attr(){
+			return {
+				...(super.attr()), 
+				"disabled": (this.disabled()), 
+				"role": "button", 
+				"tabindex": (this.tab_index()), 
+				"title": (this.hint_safe())
+			};
+		}
+		Speck(){
+			const obj = new this.$.$mol_speck();
+			(obj.value) = () => ((this.error()));
+			return obj;
+		}
+	};
+	($mol_mem(($.$eve_button.prototype), "Label"));
+	($mol_mem(($.$eve_button.prototype), "event_activate"));
+	($mol_mem(($.$eve_button.prototype), "clicks"));
+	($mol_mem(($.$eve_button.prototype), "event_key_press"));
+	($mol_mem(($.$eve_button.prototype), "colors"));
+	($mol_mem(($.$eve_button.prototype), "variant"));
+	($mol_mem(($.$eve_button.prototype), "size"));
+	($mol_mem(($.$eve_button.prototype), "click"));
+	($mol_mem(($.$eve_button.prototype), "event_click"));
+	($mol_mem(($.$eve_button.prototype), "status"));
+	($mol_mem(($.$eve_button.prototype), "Speck"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Simple button.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_button_demo
+         */
+        class $eve_button extends $.$eve_button {
+            disabled() {
+                return !this.enabled();
+            }
+            event_activate(next) {
+                if (!next)
+                    return;
+                if (!this.enabled())
+                    return;
+                try {
+                    this.event_click(next);
+                    this.click(next);
+                    this.status([null]);
+                }
+                catch (error) {
+                    // Calling actions from catch section, if throwing promise breaks idempotency
+                    Promise.resolve().then(() => this.status([error]));
+                    $mol_fail_hidden(error);
+                }
+            }
+            event_key_press(event) {
+                switch (event.keyCode) {
+                    case $mol_keyboard_code.enter:
+                    case $mol_keyboard_code.space:
+                        return this.activate(event);
+                }
+            }
+            tab_index() {
+                return this.enabled() ? super.tab_index() : -1;
+            }
+            error() {
+                const error = this.status()?.[0];
+                if (!error)
+                    return '';
+                if ($mol_promise_like(error)) {
+                    return $mol_fail_hidden(error);
+                }
+                return this.$.$mol_error_message(error);
+            }
+            hint_safe() {
+                try {
+                    return this.hint();
+                }
+                catch (error) {
+                    $mol_fail_log(error);
+                    return '';
+                }
+            }
+            sub_visible() {
+                return [
+                    ...this.error() ? [this.Speck()] : [],
+                    ...this.sub(),
+                ];
+            }
+        }
+        $$.$eve_button = $eve_button;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        const { rem } = $mol_style_unit;
+        // Use token helpers from surface namespace
+        const get_token_size = $.$$.get_token_size;
+        const var_token = $.$$.var_token;
+        $mol_style_define($.$eve_button, {
+            // Button-specific styles
+            whiteSpace: 'nowrap',
+            userSelect: 'none',
+            ':disabled': {
+                pointerEvents: 'none',
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_identity_select) = class $eve_identity_select extends ($.$mol_select) {
+		switch_go(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		hint(){
+			return (this.$.$mol_locale.text("$eve_identity_select_hint"));
+		}
+		switch_name(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		switch_text(){
+			return (this.$.$mol_locale.text("$eve_identity_select_switch_text"));
+		}
+		switch_hint(){
+			return (this.$.$mol_locale.text("$eve_identity_select_switch_hint"));
+		}
+		switch_title(){
+			return "";
+		}
+		switch_label(){
+			return "";
+		}
+		switch_href(){
+			return "";
+		}
+		Switch(){
+			const obj = new this.$.$eve_button();
+			(obj.variant) = () => ("ghost");
+			(obj.label) = () => ((this.switch_label()));
+			(obj.hint) = () => ((this.switch_hint()));
+			(obj.click) = (next) => ((this.switch_go(next)));
+			return obj;
+		}
+	};
+	($mol_mem(($.$eve_identity_select.prototype), "switch_go"));
+	($mol_mem(($.$eve_identity_select.prototype), "switch_name"));
+	($mol_mem(($.$eve_identity_select.prototype), "Switch"));
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    /**
+     * Идентика Vercel Geist: контрастная шкала дисплей/хединг + мелкие
+     * label-стили, гарнитура Geist. Имена стилей локальны бренду (ge_*),
+     * роли маппятся в собственные ступени Geist.
+     */
+    $.$eve_identity_geist = $eve_identity_define({
+        name: 'geist',
+        title: 'Vercel Geist',
+        themes: ['geist_dark', 'geist_light'],
+        theme_default: 'geist_light',
+        text_styles: {
+            ge_display: { size: 2.5, line: 1.1, weight: 600, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_heading1: { size: 2, line: 1.15, weight: 600, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_heading2: { size: 1.5, line: 1.2, weight: 600, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_heading3: { size: 1.25, line: 1.3, weight: 600, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_body1: { size: 1, line: 1.5, weight: 400, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_body2: { size: 0.875, line: 1.45, weight: 400, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_label1: { size: 1, line: 1.5, weight: 500, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_label2: { size: 0.875, line: 1.3, weight: 500, font: 'Geist, Inter, system-ui, sans-serif' },
+            ge_caption: { size: 0.75, line: 1.35, weight: 400, font: 'Geist, Inter, system-ui, sans-serif' },
+        },
+        text_roles: {
+            heading: 'ge_heading1',
+            subheading: 'ge_heading3',
+            body: 'ge_body2',
+            caption: 'ge_caption',
+            button_label: 'ge_label2',
+            link_text: 'ge_body2',
+            field_label: 'ge_label2',
+            field_hint: 'ge_caption',
+            field_error: 'ge_caption',
+            input_text: 'ge_body2',
+            chip_label: 'ge_label2',
+            badge_text: 'ge_caption',
+            tab_label: 'ge_label2',
+            menu_item: 'ge_body2',
+            option_text: 'ge_body2',
+        },
+        surfaces: {
+            page: { color: 'low', variant: 'solid' },
+            card: { color: 'lowest', variant: 'solid' },
+            plate: { color: 'primary', variant: 'solid' },
+        },
+    });
+    $mol_style_attach('eve/identity/geist/text.css', $eve_identity_text_styles_css($.$eve_identity_geist.text_styles));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    /**
+     * Идентика Wildberries: осознанно МЕНЬШЕ стилей, чем в других паках.
+     * Роли схлопываются many-to-one (subheading → тот же wb_title, что и
+     * heading; hint/error/caption/badge → общий wb_caption) — это законный
+     * режим контракта: иерархия бренда «сплющивается», но ничего не падает.
+     * У сегментированных контролей WB свой агрегат — переопределяем
+     * компонент целиком, через свой ключ реестра поверхностей.
+     */
+    $.$eve_identity_wildberries = $eve_identity_define({
+        name: 'wildberries',
+        title: 'Wildberries',
+        themes: ['wb_dark', 'wb_light'],
+        theme_default: 'wb_light',
+        text_styles: {
+            wb_title: { size: 1.25, line: 1.2, weight: 700, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
+            wb_label: { size: 1, line: 1.4, weight: 600, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
+            wb_text: { size: 1, line: 1.5, weight: 400, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
+            wb_text_small: { size: 0.875, line: 1.45, weight: 400, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
+            wb_caption: { size: 0.75, line: 1.3, weight: 400, font: 'WB Sans, Helvetica Neue, Arial, sans-serif' },
+        },
+        text_roles: {
+            heading: 'wb_title',
+            subheading: 'wb_title',
+            body: 'wb_text',
+            caption: 'wb_caption',
+            button_label: 'wb_label',
+            link_text: 'wb_text',
+            field_label: 'wb_label',
+            field_hint: 'wb_caption',
+            field_error: 'wb_caption',
+            input_text: 'wb_text_small',
+            chip_label: 'wb_text_small',
+            badge_text: 'wb_caption',
+            tab_label: 'wb_label',
+            menu_item: 'wb_text',
+            option_text: 'wb_text_small',
+        },
+        surfaces: {
+            page: { color: 'low', variant: 'solid' },
+            card: { color: 'lowest', variant: 'solid' },
+            wb_substrate: { color: 'low', variant: 'solid' },
+            wb_plate: { color: 'primary', variant: 'soft' },
+        },
+        components: {
+            segmented: {
+                substrate: { surface: 'wb_substrate', text: null },
+                option: { surface: { color: 'primary', variant: 'text' }, text: 'option_text' },
+                plate: { surface: 'wb_plate', text: null },
+            },
+        },
+    });
+    $mol_style_attach('eve/identity/wildberries/text.css', $eve_identity_text_styles_css($.$eve_identity_wildberries.text_styles));
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Переключатель идентики бренда для витрины.
+         *
+         * Строго (правило «сторибук живёт в одной идентике»): выбор идентики
+         * закрепляет её за сессией; дернувший резолвер лочит её, и «живого»
+         * смешения брендов нет. Контракт `$eve_identity_ensure` остаётся
+         * fail-fast, а **клик по опции в закреплённой сессии не валит рендер**:
+         * вместо подсказки-ошибки опция даёт явное действие
+         * «Переключить на <бренд> →» (`Switch` в списке). Действие ведёт
+         * навигацией на адрес новой сессии `#!identity=<бренд>` — строго через
+         * `$mol_state_arg.link({ identity })` (URL аргументов пишется отложенно,
+         * поэтому не `value()` + reload).
+         */
+        class $eve_identity_select extends $.$eve_identity_select {
+            packs() {
+                // Явные ссылки держат паки в бандле и в порядке зависимостей
+                return [$eve_identity_mol, $eve_identity_geist, $eve_identity_wildberries];
+            }
+            options() {
+                return this.packs().map(pack => pack.name);
+            }
+            option_label(id) {
+                const pack = this.packs().find(pack => pack.name === id);
+                return pack ? pack.title : id;
+            }
+            value(next) {
+                if (next) {
+                    const pack = this.packs().find(pack => pack.name === next);
+                    if (!pack) {
+                        throw new $eve_identity_failure(`Неизвестная идентика «${next}».`);
+                    }
+                    $eve_identity_ensure(pack);
+                    this.switch_name('');
+                    return next;
+                }
+                return $eve_identity_session_name() ?? $eve_identity_mol.name;
+            }
+            /** Клик по опции: в закреплённой сессии — явное действие, не падение рендера. */
+            event_select(id, event) {
+                try {
+                    super.event_select(id, event);
+                }
+                catch (error) {
+                    if (!(error instanceof $eve_identity_failure))
+                        $mol_fail_hidden(error);
+                    // Строгость сохраняется: идентика сессии не меняется. Список
+                    // остаётся открытым — в нём видно действие переключения.
+                    this.switch_name(id);
+                    this.showed(true);
+                }
+                return event ?? null;
+            }
+            /** Заголовок бренда-цели действия (пусто — действия нет). */
+            switch_title() {
+                const name = this.switch_name();
+                const pack = this.packs().find(pack => pack.name === name);
+                return pack ? pack.title : '';
+            }
+            /**
+             * Текст действия: локализуемый шаблон с именем бренда. Манифест-safe:
+             * мол-локаль при непереведённом ключе возвращает сам ключ — тогда
+             * показываем имя бренда, а не сырой ключ.
+             */
+            switch_label() {
+                const title = this.switch_title();
+                if (!title)
+                    return '';
+                const template = this.switch_text();
+                return template.includes('{brand}')
+                    ? template.replace('{brand}', title)
+                    : title;
+            }
+            /** Адрес новой сессии с целевой идентикой (хеш-канон mol). */
+            switch_href() {
+                const name = this.switch_name();
+                if (!name)
+                    return '';
+                return this.$.$mol_state_arg.link({ identity: name });
+            }
+            /** Действие «Переключить на <бренд> →»: навигация на адрес новой сессии. */
+            switch_go(next) {
+                if (!next)
+                    return null;
+                if (next.defaultPrevented)
+                    return next;
+                const href = this.switch_href();
+                if (!href)
+                    return next;
+                this.switch_navigate(href);
+                return next;
+            }
+            /**
+             * Исполнение навигации: переход на ссылку аргументов + перезагрузка
+             * документа = новая сессия (identity/readme.md). Намеренно не
+             * `$mol_state_arg.value()`: запись URL там отложенная и перезагрузка
+             * её потеряла бы.
+             */
+            switch_navigate(href) {
+                const location = this.$.$mol_dom_context.location;
+                location.href = href;
+                location.reload();
+            }
+            /** Действие показывается хвостом списка после запроса переключения. */
+            menu_content() {
+                return [
+                    ...super.menu_content(),
+                    ...(this.switch_name() ? [this.Switch()] : []),
+                ];
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_identity_select.prototype, "packs", null);
+        __decorate([
+            $mol_mem
+        ], $eve_identity_select.prototype, "options", null);
+        $$.$eve_identity_select = $eve_identity_select;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$eve_theme_select) = class $eve_theme_select extends ($.$mol_select) {
+		hint(){
+			return (this.$.$mol_locale.text("$eve_theme_select_hint"));
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Выпадающий список пресетов тем интерфейса — строго в рамках активной
+         * идентики: темы другой идентики в список не попадают, а выбор чужой
+         * темы (программно, через канал значения) — падение: смешение брендов
+         * в одной сессии запрещено.
+         */
+        class $eve_theme_select extends $.$eve_theme_select {
+            options() {
+                return ['auto', ...$eve_identity_theme_names()];
+            }
+            option_label(id) {
+                if (!id || id === 'auto')
+                    return 'Auto';
+                $eve_identity_theme_assert(id);
+                const theme = $eve_palette_theme_presets.find(theme => theme.name === id);
+                return theme ? theme.title : id;
+            }
+            value(next) {
+                if (next && next !== 'auto')
+                    $eve_identity_theme_assert(next);
+                return super.value(next);
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $eve_theme_select.prototype, "options", null);
+        $$.$eve_theme_select = $eve_theme_select;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$mol_icon_script) = class $mol_icon_script extends ($.$mol_icon) {
+		path(){
+			return "M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2H8C6.3,2 5,3.3 5,5V16H16V17C16,17.6 16.4,18 17,18H18V5C18,4.4 18.4,4 19,4C19.6,4 20,4.4 20,5V6H22V5C22,3.3 20.7,2 19,2Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_icon_script_text) = class $mol_icon_script_text extends ($.$mol_icon) {
+		path(){
+			return "M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2C20.7,2 22,3.3 22,5V6H20V5C20,4.4 19.6,4 19,4C18.4,4 18,4.4 18,5V18H17C16.4,18 16,17.6 16,17V16H5V5C5,3.3 6.3,2 8,2H19M8,6V8H15V6H8M8,10V12H14V10H8Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_link_source) = class $mol_link_source extends ($.$mol_link) {
+		Icon(){
+			const obj = new this.$.$mol_icon_script_text();
+			return obj;
+		}
+		hint(){
+			return (this.$.$mol_locale.text("$mol_link_source_hint"));
+		}
+		sub(){
+			return [(this.Icon())];
+		}
+	};
+	($mol_mem(($.$mol_link_source.prototype), "Icon"));
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_check_icon) = class $mol_check_icon extends ($.$mol_check) {};
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/check/icon/icon.view.css", "[mol_check_icon]:where([mol_check_checked]) {\n\tcolor: var(--mol_theme_current);\n}\n");
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+	($.$mol_icon_brightness_4) = class $mol_icon_brightness_4 extends ($.$mol_icon) {
+		path(){
+			return "M12,18C11.11,18 10.26,17.8 9.5,17.45C11.56,16.5 13,14.42 13,12C13,9.58 11.56,7.5 9.5,6.55C10.26,6.2 11.11,6 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_lights_toggle) = class $mol_lights_toggle extends ($.$mol_check_icon) {
+		Lights_icon(){
+			const obj = new this.$.$mol_icon_brightness_4();
+			return obj;
+		}
+		lights(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		Icon(){
+			return (this.Lights_icon());
+		}
+		hint(){
+			return (this.$.$mol_locale.text("$mol_lights_toggle_hint"));
+		}
+		checked(next){
+			return (this.lights(next));
+		}
+	};
+	($mol_mem(($.$mol_lights_toggle.prototype), "Lights_icon"));
+	($mol_mem(($.$mol_lights_toggle.prototype), "lights"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Toggle for Switcher between light/dark themes (usually for `mol_theme_auto` plugin).
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_lights_demo
+         */
+        class $mol_lights_toggle extends $.$mol_lights_toggle {
+            lights(next) {
+                return this.$.$mol_lights(next);
+            }
+        }
+        $$.$mol_lights_toggle = $mol_lights_toggle;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
 
@@ -15282,224 +15612,6 @@ var $;
             // 		grow: 0,
             // 	},
             // },
-        });
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-	($.$eve_button) = class $eve_button extends ($.$eve_flex) {
-		label_text_role(){
-			return "button_label";
-		}
-		label(){
-			return "";
-		}
-		Label(){
-			const obj = new this.$.$eve_text();
-			(obj.variant) = () => ("text");
-			(obj.colors) = (next) => (null);
-			(obj.text_role) = () => ((this.label_text_role()));
-			(obj.content) = () => ((this.label()));
-			return obj;
-		}
-		event_activate(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		activate(next){
-			return (this.event_activate(next));
-		}
-		clicks(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		event_key_press(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		key_press(next){
-			return (this.event_key_press(next));
-		}
-		disabled(){
-			return false;
-		}
-		tab_index(){
-			return 0;
-		}
-		hint(){
-			return "";
-		}
-		hint_safe(){
-			return (this.hint());
-		}
-		error(){
-			return "";
-		}
-		interactive(){
-			return true;
-		}
-		colors(next){
-			if(next !== undefined) return next;
-			return "primary";
-		}
-		variant(next){
-			if(next !== undefined) return next;
-			return "solid";
-		}
-		size(next){
-			if(next !== undefined) return next;
-			return "m";
-		}
-		justify_content(){
-			return "center";
-		}
-		align_items(){
-			return "center";
-		}
-		sub(){
-			return [(this.Label())];
-		}
-		enabled(){
-			return true;
-		}
-		click(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		event_click(next){
-			if(next !== undefined) return next;
-			return null;
-		}
-		status(next){
-			if(next !== undefined) return next;
-			return [];
-		}
-		event(){
-			return {
-				...(super.event()), 
-				"click": (next) => (this.activate(next)), 
-				"dblclick": (next) => (this.clicks(next)), 
-				"keydown": (next) => (this.key_press(next))
-			};
-		}
-		attr(){
-			return {
-				...(super.attr()), 
-				"disabled": (this.disabled()), 
-				"role": "button", 
-				"tabindex": (this.tab_index()), 
-				"title": (this.hint_safe())
-			};
-		}
-		Speck(){
-			const obj = new this.$.$mol_speck();
-			(obj.value) = () => ((this.error()));
-			return obj;
-		}
-	};
-	($mol_mem(($.$eve_button.prototype), "Label"));
-	($mol_mem(($.$eve_button.prototype), "event_activate"));
-	($mol_mem(($.$eve_button.prototype), "clicks"));
-	($mol_mem(($.$eve_button.prototype), "event_key_press"));
-	($mol_mem(($.$eve_button.prototype), "colors"));
-	($mol_mem(($.$eve_button.prototype), "variant"));
-	($mol_mem(($.$eve_button.prototype), "size"));
-	($mol_mem(($.$eve_button.prototype), "click"));
-	($mol_mem(($.$eve_button.prototype), "event_click"));
-	($mol_mem(($.$eve_button.prototype), "status"));
-	($mol_mem(($.$eve_button.prototype), "Speck"));
-
-
-;
-"use strict";
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        /**
-         * Simple button.
-         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_button_demo
-         */
-        class $eve_button extends $.$eve_button {
-            disabled() {
-                return !this.enabled();
-            }
-            event_activate(next) {
-                if (!next)
-                    return;
-                if (!this.enabled())
-                    return;
-                try {
-                    this.event_click(next);
-                    this.click(next);
-                    this.status([null]);
-                }
-                catch (error) {
-                    // Calling actions from catch section, if throwing promise breaks idempotency
-                    Promise.resolve().then(() => this.status([error]));
-                    $mol_fail_hidden(error);
-                }
-            }
-            event_key_press(event) {
-                switch (event.keyCode) {
-                    case $mol_keyboard_code.enter:
-                    case $mol_keyboard_code.space:
-                        return this.activate(event);
-                }
-            }
-            tab_index() {
-                return this.enabled() ? super.tab_index() : -1;
-            }
-            error() {
-                const error = this.status()?.[0];
-                if (!error)
-                    return '';
-                if ($mol_promise_like(error)) {
-                    return $mol_fail_hidden(error);
-                }
-                return this.$.$mol_error_message(error);
-            }
-            hint_safe() {
-                try {
-                    return this.hint();
-                }
-                catch (error) {
-                    $mol_fail_log(error);
-                    return '';
-                }
-            }
-            sub_visible() {
-                return [
-                    ...this.error() ? [this.Speck()] : [],
-                    ...this.sub(),
-                ];
-            }
-        }
-        $$.$eve_button = $eve_button;
-    })($$ = $.$$ || ($.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    var $$;
-    (function ($$) {
-        const { rem } = $mol_style_unit;
-        // Use token helpers from surface namespace
-        const get_token_size = $.$$.get_token_size;
-        const var_token = $.$$.var_token;
-        $mol_style_define($.$eve_button, {
-            // Button-specific styles
-            whiteSpace: 'nowrap',
-            userSelect: 'none',
-            ':disabled': {
-                pointerEvents: 'none',
-            },
         });
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
@@ -32800,110 +32912,48 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    // Сюит покрывает добавленные виджетом слоты (`packs`); контрактные
-    // `value`/`options`/`option_label` наследованы от `$mol_select` и живут
-    // в сценариях ниже — `value` ещё и лочит сессию бренда.
-    $eve_testing_props_suite($eve_identity_select);
-    $mol_test({
-        'identity_select: lists brand packs of the bundle'($) {
-            const view = $eve_testing_make($eve_identity_select, $);
-            $eve_identity_reset();
-            try {
-                $mol_assert_equal($eve_testing_channel(view, 'options')().join(), 'mol,geist,wildberries');
-                $mol_assert_equal($eve_testing_channel(view, 'option_label')('geist'), 'Vercel Geist');
-                $mol_assert_equal($eve_testing_channel(view, 'option_label')('wildberries'), 'Wildberries');
-            }
-            finally {
-                $eve_identity_reset();
-            }
-        },
-        'identity_select: choice pins identity, locked session switch fails'($) {
-            const view = $eve_testing_make($eve_identity_select, $);
-            $eve_identity_reset();
-            try {
-                // До закрепления сессии выбор работает и пишет бренд сессии.
-                $eve_testing_channel(view, 'value')('geist');
-                $mol_assert_equal($eve_testing_channel(view, 'value')(), 'geist');
-                $mol_assert_equal($eve_identity_session_name(), 'geist');
-                // Первый рендере-резолв лочит сессию в выбранной идентике.
-                $eve_identity_active();
-                try {
-                    $eve_testing_channel(view, 'value')('wildberries');
-                    $mol_fail(new Error('Expected $eve_identity_failure'));
-                }
-                catch (error) {
-                    $mol_assert_ok(error instanceof $eve_identity_failure);
-                }
-                $mol_assert_equal($eve_identity_session_name(), 'geist');
-            }
-            finally {
-                $eve_identity_reset();
-            }
-        },
-        'identity_select: unknown identity name is rejected'($) {
-            const view = $eve_testing_make($eve_identity_select, $);
-            $eve_identity_reset();
-            try {
-                try {
-                    $eve_testing_channel(view, 'value')('unknown_brand');
-                    $mol_fail(new Error('Expected $eve_identity_failure'));
-                }
-                catch (error) {
-                    $mol_assert_ok(error instanceof $eve_identity_failure);
-                }
-            }
-            finally {
-                $eve_identity_reset();
-            }
+    $eve_testing_props_suite($eve_flex, {
+        samples: {
+            'colors': 'low',
+            'variant': 'ghost',
+            'direction': 'column',
+            'justify_content': 'center',
+            'align_items': 'center',
+            'wrap': 'wrap',
+            'gap': '0.5rem',
         },
     });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $eve_testing_props_suite($eve_theme_select);
-    $mol_test({
-        'theme_select: lists auto plus identity themes'($) {
-            const view = $eve_testing_make($eve_theme_select, $);
-            $mol_assert_equal(view.options(), ['auto', ...$eve_identity_theme_names()]);
-        },
-        'theme_select: labels come from the palette'($) {
-            const view = $eve_testing_make($eve_theme_select, $);
-            $mol_assert_equal(view.option_label('auto'), 'Auto');
-            $mol_assert_equal(view.option_label(''), 'Auto');
-            const name = $eve_identity_theme_names()[0];
-            const preset = $eve_palette_theme_presets.find(theme => theme.name === name);
-            $mol_assert_equal(view.option_label(name), preset ? preset.title : name);
+    $eve_testing_conformance($eve_flex, {
+        attr: {
+            'role': null,
         },
     });
-})($ || ($ = {}));
-
-;
-"use strict";
-/** @jsx $mol_jsx */
-/** @jsxFrag $mol_jsx_frag */
-var $;
-(function ($) {
     $mol_test({
-        'safe tag'() {
-            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("div", null, "foo")])[0]), $mol_dom_serialize($mol_jsx("div", null, "foo")));
+        'flex: layout channels map into prefixed attributes'($) {
+            const view = $eve_testing_make($eve_flex, $);
+            $eve_testing_channel(view, 'direction')('row-reverse');
+            $eve_testing_channel(view, 'justify_content')('space-between');
+            $eve_testing_channel(view, 'align_items')('flex-end');
+            $eve_testing_channel(view, 'wrap')('wrap-reverse');
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_direction'), 'row-reverse');
+            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_justify_content'), 'space-between');
+            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_align_items'), 'flex-end');
+            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_wrap'), 'wrap-reverse');
         },
-        'bad tag'() {
-            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("script", null, "alert('ahtung!')")])[0]), $mol_dom_serialize($mol_jsx($mol_jsx_frag, null, "alert('ahtung!')")));
+        'flex: gap flows into style channel'($) {
+            const view = $eve_testing_make($eve_flex, $);
+            $eve_testing_channel(view, 'gap')('2px');
+            $eve_testing_dom(view);
+            $mol_assert_equal(view.style()['gap'], '2px');
         },
-        'common attr'() {
-            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { id: "foo" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", { id: "foo" }, "foo")));
-        },
-        'safe attr'() {
-            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { href: "https://example.org/" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", { href: "https://example.org/" }, "foo")));
-        },
-        'bad attr'() {
-            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { onclick: "alert('ahtung!')" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", null, "foo")));
-        },
-        'danger attr'() {
-            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { href: "javascript:alert('ahtung!')" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", { href: "about:blank#javascript:alert('ahtung!')" }, "foo")));
+        'flex: layout defaults'($) {
+            const view = $eve_testing_make($eve_flex, $);
+            $eve_testing_dom(view);
+            $mol_assert_equal(view.direction(), 'row');
+            $mol_assert_equal(view.justify_content(), 'flex-start');
+            $mol_assert_equal(view.align_items(), 'stretch');
+            $mol_assert_equal(view.wrap(), 'nowrap');
         },
     });
 })($ || ($ = {}));
@@ -32964,6 +33014,34 @@ var $;
 
 ;
 "use strict";
+/** @jsx $mol_jsx */
+/** @jsxFrag $mol_jsx_frag */
+var $;
+(function ($) {
+    $mol_test({
+        'safe tag'() {
+            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("div", null, "foo")])[0]), $mol_dom_serialize($mol_jsx("div", null, "foo")));
+        },
+        'bad tag'() {
+            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("script", null, "alert('ahtung!')")])[0]), $mol_dom_serialize($mol_jsx($mol_jsx_frag, null, "alert('ahtung!')")));
+        },
+        'common attr'() {
+            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { id: "foo" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", { id: "foo" }, "foo")));
+        },
+        'safe attr'() {
+            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { href: "https://example.org/" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", { href: "https://example.org/" }, "foo")));
+        },
+        'bad attr'() {
+            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { onclick: "alert('ahtung!')" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", null, "foo")));
+        },
+        'danger attr'() {
+            $mol_assert_equal($mol_dom_serialize($$.$mol_dom_safe([$mol_jsx("a", { href: "javascript:alert('ahtung!')" }, "foo")])[0]), $mol_dom_serialize($mol_jsx("a", { href: "about:blank#javascript:alert('ahtung!')" }, "foo")));
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
 var $;
 (function ($_1) {
     $eve_testing_conformance($eve_text, {
@@ -33008,56 +33086,6 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    $eve_testing_props_suite($eve_flex, {
-        samples: {
-            'colors': 'low',
-            'variant': 'ghost',
-            'direction': 'column',
-            'justify_content': 'center',
-            'align_items': 'center',
-            'wrap': 'wrap',
-            'gap': '0.5rem',
-        },
-    });
-    $eve_testing_conformance($eve_flex, {
-        attr: {
-            'role': null,
-        },
-    });
-    $mol_test({
-        'flex: layout channels map into prefixed attributes'($) {
-            const view = $eve_testing_make($eve_flex, $);
-            $eve_testing_channel(view, 'direction')('row-reverse');
-            $eve_testing_channel(view, 'justify_content')('space-between');
-            $eve_testing_channel(view, 'align_items')('flex-end');
-            $eve_testing_channel(view, 'wrap')('wrap-reverse');
-            $eve_testing_dom(view);
-            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_direction'), 'row-reverse');
-            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_justify_content'), 'space-between');
-            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_align_items'), 'flex-end');
-            $mol_assert_equal($eve_testing_attr(view, 'eve_flex_wrap'), 'wrap-reverse');
-        },
-        'flex: gap flows into style channel'($) {
-            const view = $eve_testing_make($eve_flex, $);
-            $eve_testing_channel(view, 'gap')('2px');
-            $eve_testing_dom(view);
-            $mol_assert_equal(view.style()['gap'], '2px');
-        },
-        'flex: layout defaults'($) {
-            const view = $eve_testing_make($eve_flex, $);
-            $eve_testing_dom(view);
-            $mol_assert_equal(view.direction(), 'row');
-            $mol_assert_equal(view.justify_content(), 'flex-start');
-            $mol_assert_equal(view.align_items(), 'stretch');
-            $mol_assert_equal(view.wrap(), 'nowrap');
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
     $eve_testing_props_suite($eve_link, {
         samples: {
             'colors': 'danger',
@@ -33070,6 +33098,303 @@ var $;
             const view = $eve_testing_make($eve_link, $);
             $mol_assert_equal(view instanceof $eve_text, true);
             $eve_testing_dom(view);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    class $eve_button_test extends $eve_button {
+        label_text = '';
+        hint_text = '';
+        enabled_state = true;
+        fail = false;
+        log = [];
+        label() {
+            return this.label_text;
+        }
+        hint() {
+            return this.hint_text;
+        }
+        enabled() {
+            return this.enabled_state;
+        }
+        click(next) {
+            if (next === undefined)
+                return null;
+            if (this.fail)
+                throw new Error('boom');
+            this.log.push(next);
+            return next;
+        }
+    }
+    class $eve_button_bad_hint extends $eve_button_test {
+        hint() {
+            throw new Error('hint boom');
+        }
+    }
+    function button_make($) {
+        const view = new $eve_button_test();
+        view.$ = $;
+        return view;
+    }
+    $eve_testing_props_suite($eve_button, {
+        samples: {
+            'colors': 'danger',
+            'variant': 'outline',
+            'size': 's',
+            'enabled': false,
+            'interactive': false,
+            'status': [new Error('boom')],
+        },
+    });
+    $eve_testing_conformance($eve_button, {
+        role: 'button',
+        attr: {
+            'role': 'button',
+            'tabindex': '0',
+            'disabled': null,
+            'title': '',
+        },
+        channels: {
+            'colors': 'danger',
+            'variant': 'outline',
+            'size': 's',
+        },
+    });
+    $eve_testing_action({
+        make: button_make,
+        enable: (view, on) => { view.enabled_state = on; },
+        activate: (view, event) => { view.activate(event); },
+        key: (view, event) => { view.key_press(event); },
+        events: view => view.log,
+    });
+    $mol_test({
+        'button: label is rendered as text content'($) {
+            const view = button_make($);
+            view.label_text = 'Go';
+            $mol_assert_equal(view.Label().content(), 'Go');
+            $mol_assert_equal($eve_testing_dom(view).textContent, 'Go');
+        },
+        'button: hint becomes title attribute'($) {
+            const view = button_make($);
+            view.hint_text = 'Help';
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'title'), 'Help');
+        },
+        'button: hint error degrades to empty title'($) {
+            const view = new $eve_button_bad_hint();
+            view.$ = $;
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'title'), '');
+        },
+        'button: enabled state hides disabled attribute'($) {
+            const view = button_make($);
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'disabled'), null);
+            $mol_assert_equal($eve_testing_attr(view, 'tabindex'), '0');
+        },
+        'button: disabled state blocks tab stop'($) {
+            const view = button_make($);
+            view.enabled_state = false;
+            $eve_testing_dom(view);
+            $mol_assert_equal($eve_testing_attr(view, 'disabled'), 'true');
+            $mol_assert_equal($eve_testing_attr(view, 'tabindex'), '-1');
+        },
+        'button: click error moves to status and speck'($) {
+            const view = button_make($);
+            view.fail = true;
+            $mol_assert_fail(() => { view.activate($eve_testing_click_event()); }, 'boom');
+            return Promise.resolve().then(() => {
+                $mol_assert_equal(view.error() !== '', true);
+                $mol_assert_equal(view.sub_visible().length, 2);
+                view.fail = false;
+                view.activate($eve_testing_click_event());
+                $mol_assert_equal(view.error(), '');
+                $mol_assert_equal(view.sub_visible().length, 1);
+            });
+        },
+        'button: activation without event is ignored'($) {
+            const view = button_make($);
+            view.event_activate(undefined);
+            $mol_assert_equal(view.log.length, 0);
+        },
+        'button: sub visible hides speck without error'($) {
+            const view = button_make($);
+            $mol_assert_equal(view.sub_visible().length, 1);
+        },
+        'button: status keeps error codes from actions'($) {
+            const view = button_make($);
+            $mol_assert_equal(view.status().length, 0);
+            view.activate($eve_testing_click_event());
+            $mol_assert_equal(view.status().length, 1);
+        },
+        'button: dom node is interactive surface with single text slot'($) {
+            const view = button_make($);
+            $mol_assert_equal(view.interactive(), true);
+            $mol_assert_equal(view.sub().length, 1);
+            $mol_assert_equal(view.dom_name(), $eve_testing_dom(view).nodeName.toLowerCase());
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    // Сюит покрывает добавленные виджетом слоты (`packs`, действие переключения);
+    // контрактные `value`/`options`/`option_label`/`event_select` наследованы
+    // от `$mol_select` (machinery `$mol_*` не в инвентаре) и гоняются сценариями
+    // ниже. `switch_navigate` — реальная навигация документа, сценарий мокает её.
+    $eve_testing_props_suite($eve_identity_select, {
+        handlers: [
+            'switch_go',
+        ],
+        samples: {
+            'switch_name': 'geist',
+        },
+        skip: {
+            'switch_navigate': 'реальная навигация/перезагрузка документа; сценарий ниже мокает её',
+        },
+    });
+    function identity_select_make($) {
+        return $eve_testing_make($eve_identity_select, $);
+    }
+    $mol_test({
+        'identity_select: lists brand packs of the bundle'($) {
+            const view = identity_select_make($);
+            $eve_identity_reset();
+            try {
+                $mol_assert_equal($eve_testing_channel(view, 'options')().join(), 'mol,geist,wildberries');
+                $mol_assert_equal($eve_testing_channel(view, 'option_label')('geist'), 'Vercel Geist');
+                $mol_assert_equal($eve_testing_channel(view, 'option_label')('wildberries'), 'Wildberries');
+            }
+            finally {
+                $eve_identity_reset();
+            }
+        },
+        'identity_select: choice pins identity, session is never mixed'($) {
+            const view = identity_select_make($);
+            $eve_identity_reset();
+            try {
+                // До закрепления сессии выбор работает и пишет бренд сессии.
+                $eve_testing_channel(view, 'value')('geist');
+                $mol_assert_equal($eve_testing_channel(view, 'value')(), 'geist');
+                $mol_assert_equal($eve_identity_session_name(), 'geist');
+                // Первый резолв лочит сессию в выбранной идентике.
+                $eve_identity_active();
+                // Программный контракт остаётся fail-fast.
+                try {
+                    $eve_testing_channel(view, 'value')('wildberries');
+                    $mol_fail(new Error('Expected $eve_identity_failure'));
+                }
+                catch (error) {
+                    $mol_assert_ok(error instanceof $eve_identity_failure);
+                }
+                $mol_assert_equal($eve_identity_session_name(), 'geist');
+            }
+            finally {
+                $eve_identity_reset();
+            }
+        },
+        'identity_select: locked session click becomes explicit switch action'($) {
+            // Шаблон действия перекрыт sample-ом: сценарий проверяет сборку
+            // «<шаблон> + бренд», не завися от локалей тестового раннера.
+            const view = $eve_testing_make($eve_identity_select, $, {
+                switch_text: 'Switch to {brand} →',
+            });
+            $eve_identity_reset();
+            try {
+                $eve_testing_channel(view, 'value')('geist');
+                $eve_identity_active();
+                // Клик по опции в живой сессии НЕ валит рендер и НЕ смешивает бренды.
+                view.event_select('wildberries', $eve_testing_click_event());
+                $mol_assert_equal($eve_identity_session_name(), 'geist');
+                $mol_assert_equal($eve_testing_channel(view, 'value')(), 'geist');
+                // …а даёт явное действие «Переключить на <бренд> →».
+                $mol_assert_equal($eve_testing_channel(view, 'switch_name')(), 'wildberries');
+                $mol_assert_equal(view.switch_title(), 'Wildberries');
+                $mol_assert_equal(view.switch_label(), 'Switch to Wildberries →');
+                const rows = view.menu_content();
+                $mol_assert_equal(rows.some(item => item === view.Switch()), true);
+                // Успешный выбор целевого действия не появляется.
+                $eve_testing_channel(view, 'switch_name')('');
+                $mol_assert_equal(view.switch_label(), '');
+                // Манифест-safe: мол-локаль при непереведённом ключе возвращает
+                // сам ключ — в подписи остаётся имя бренда, не сырой ключ.
+                const bare = $eve_testing_make($eve_identity_select, $, {
+                    switch_text: '$eve_identity_select_switch_text',
+                    switch_name: 'wildberries',
+                });
+                $mol_assert_equal(bare.switch_label(), 'Wildberries');
+            }
+            finally {
+                $eve_identity_reset();
+            }
+        },
+        'identity_select: switch action navigates by state arg link'($) {
+            $eve_testing_state_arg_safe($);
+            const navigated = [];
+            const test = $eve_testing_make($eve_identity_select, $, {
+                switch_navigate: (href) => { navigated.push(href); },
+            });
+            $eve_identity_reset();
+            try {
+                const arg = $.$mol_state_arg;
+                $eve_testing_channel(test, 'switch_name')('wildberries');
+                // Адрес новой сессии строится ссылкой аргументов, не отложенной записью.
+                const href = test.switch_href();
+                $mol_assert_equal(href, arg.link({ identity: 'wildberries' }));
+                $mol_assert_ok(href.includes('identity=wildberries'));
+                test.switch_go($eve_testing_click_event());
+                $mol_assert_equal(navigated.join(), href);
+                // Путь строго навигационный: канал аргументов не переписан,
+                // перезагрузка отдана браузеру по новому адресу.
+                $mol_assert_equal(arg.value('identity'), null);
+            }
+            finally {
+                $eve_identity_reset();
+            }
+        },
+        'identity_select: unknown identity name is rejected'($) {
+            const view = identity_select_make($);
+            $eve_identity_reset();
+            try {
+                try {
+                    $eve_testing_channel(view, 'value')('unknown_brand');
+                    $mol_fail(new Error('Expected $eve_identity_failure'));
+                }
+                catch (error) {
+                    $mol_assert_ok(error instanceof $eve_identity_failure);
+                }
+                $mol_assert_equal($eve_testing_channel(view, 'switch_name')(), '');
+            }
+            finally {
+                $eve_identity_reset();
+            }
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    $eve_testing_props_suite($eve_theme_select);
+    $mol_test({
+        'theme_select: lists auto plus identity themes'($) {
+            const view = $eve_testing_make($eve_theme_select, $);
+            $mol_assert_equal(view.options(), ['auto', ...$eve_identity_theme_names()]);
+        },
+        'theme_select: labels come from the palette'($) {
+            const view = $eve_testing_make($eve_theme_select, $);
+            $mol_assert_equal(view.option_label('auto'), 'Auto');
+            $mol_assert_equal(view.option_label(''), 'Auto');
+            const name = $eve_identity_theme_names()[0];
+            const preset = $eve_palette_theme_presets.find(theme => theme.name === name);
+            $mol_assert_equal(view.option_label(name), preset ? preset.title : name);
         },
     });
 })($ || ($ = {}));
@@ -33276,144 +33601,6 @@ var $;
                 'bar': (input, belt) => [input.struct('777', input.hack(belt))],
             });
             $mol_assert_equal(res.map(String), ['foo 777 xxx\n']);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    class $eve_button_test extends $eve_button {
-        label_text = '';
-        hint_text = '';
-        enabled_state = true;
-        fail = false;
-        log = [];
-        label() {
-            return this.label_text;
-        }
-        hint() {
-            return this.hint_text;
-        }
-        enabled() {
-            return this.enabled_state;
-        }
-        click(next) {
-            if (next === undefined)
-                return null;
-            if (this.fail)
-                throw new Error('boom');
-            this.log.push(next);
-            return next;
-        }
-    }
-    class $eve_button_bad_hint extends $eve_button_test {
-        hint() {
-            throw new Error('hint boom');
-        }
-    }
-    function button_make($) {
-        const view = new $eve_button_test();
-        view.$ = $;
-        return view;
-    }
-    $eve_testing_props_suite($eve_button, {
-        samples: {
-            'colors': 'danger',
-            'variant': 'outline',
-            'size': 's',
-            'enabled': false,
-            'interactive': false,
-            'status': [new Error('boom')],
-        },
-    });
-    $eve_testing_conformance($eve_button, {
-        role: 'button',
-        attr: {
-            'role': 'button',
-            'tabindex': '0',
-            'disabled': null,
-            'title': '',
-        },
-        channels: {
-            'colors': 'danger',
-            'variant': 'outline',
-            'size': 's',
-        },
-    });
-    $eve_testing_action({
-        make: button_make,
-        enable: (view, on) => { view.enabled_state = on; },
-        activate: (view, event) => { view.activate(event); },
-        key: (view, event) => { view.key_press(event); },
-        events: view => view.log,
-    });
-    $mol_test({
-        'button: label is rendered as text content'($) {
-            const view = button_make($);
-            view.label_text = 'Go';
-            $mol_assert_equal(view.Label().content(), 'Go');
-            $mol_assert_equal($eve_testing_dom(view).textContent, 'Go');
-        },
-        'button: hint becomes title attribute'($) {
-            const view = button_make($);
-            view.hint_text = 'Help';
-            $eve_testing_dom(view);
-            $mol_assert_equal($eve_testing_attr(view, 'title'), 'Help');
-        },
-        'button: hint error degrades to empty title'($) {
-            const view = new $eve_button_bad_hint();
-            view.$ = $;
-            $eve_testing_dom(view);
-            $mol_assert_equal($eve_testing_attr(view, 'title'), '');
-        },
-        'button: enabled state hides disabled attribute'($) {
-            const view = button_make($);
-            $eve_testing_dom(view);
-            $mol_assert_equal($eve_testing_attr(view, 'disabled'), null);
-            $mol_assert_equal($eve_testing_attr(view, 'tabindex'), '0');
-        },
-        'button: disabled state blocks tab stop'($) {
-            const view = button_make($);
-            view.enabled_state = false;
-            $eve_testing_dom(view);
-            $mol_assert_equal($eve_testing_attr(view, 'disabled'), 'true');
-            $mol_assert_equal($eve_testing_attr(view, 'tabindex'), '-1');
-        },
-        'button: click error moves to status and speck'($) {
-            const view = button_make($);
-            view.fail = true;
-            $mol_assert_fail(() => { view.activate($eve_testing_click_event()); }, 'boom');
-            return Promise.resolve().then(() => {
-                $mol_assert_equal(view.error() !== '', true);
-                $mol_assert_equal(view.sub_visible().length, 2);
-                view.fail = false;
-                view.activate($eve_testing_click_event());
-                $mol_assert_equal(view.error(), '');
-                $mol_assert_equal(view.sub_visible().length, 1);
-            });
-        },
-        'button: activation without event is ignored'($) {
-            const view = button_make($);
-            view.event_activate(undefined);
-            $mol_assert_equal(view.log.length, 0);
-        },
-        'button: sub visible hides speck without error'($) {
-            const view = button_make($);
-            $mol_assert_equal(view.sub_visible().length, 1);
-        },
-        'button: status keeps error codes from actions'($) {
-            const view = button_make($);
-            $mol_assert_equal(view.status().length, 0);
-            view.activate($eve_testing_click_event());
-            $mol_assert_equal(view.status().length, 1);
-        },
-        'button: dom node is interactive surface with single text slot'($) {
-            const view = button_make($);
-            $mol_assert_equal(view.interactive(), true);
-            $mol_assert_equal(view.sub().length, 1);
-            $mol_assert_equal(view.dom_name(), $eve_testing_dom(view).nodeName.toLowerCase());
         },
     });
 })($ || ($ = {}));

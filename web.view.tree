@@ -370,50 +370,14 @@ $mol_select $mol_pick
 	Trigger_icon $mol_icon_dots_vertical
 	trigger_enabled <= enabled
 
-$eve_identity_select $mol_select
-	hint @ \Identity..
-
-$eve_theme_select $mol_select
-	hint @ \Theme..
-
-$mol_link $mol_view
-	uri \
-	dom_name \a
-	uri_off \
-	uri_native null
-	external false
-	attr *
-		^
-		href <= uri_unsafe <= uri_toggle \
-		title <= hint_safe <= hint \
-		target <= target \_self
-		download <= file_name \
-		mol_link_current <= current false
-		rel <= relation \
-	sub /$mol_view_content
-		<= title
-	arg *
-	event *
-		^
-		click? <=> click? <=> event_click? null
-
-$mol_icon_script $mol_icon path \M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2H8C6.3,2 5,3.3 5,5V16H16V17C16,17.6 16.4,18 17,18H18V5C18,4.4 18.4,4 19,4C19.6,4 20,4.4 20,5V6H22V5C22,3.3 20.7,2 19,2Z
-
-$mol_icon_script_text $mol_icon path \M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2C20.7,2 22,3.3 22,5V6H20V5C20,4.4 19.6,4 19,4C18.4,4 18,4.4 18,5V18H17C16.4,18 16,17.6 16,17V16H5V5C5,3.3 6.3,2 8,2H19M8,6V8H15V6H8M8,10V12H14V10H8Z
-
-$mol_link_source $mol_link
-	hint @ \Source code
-	sub /
-		<= Icon $mol_icon_script_text
-
-$mol_check_icon $mol_check
-
-$mol_icon_brightness_4 $mol_icon path \M12,18C11.11,18 10.26,17.8 9.5,17.45C11.56,16.5 13,14.42 13,12C13,9.58 11.56,7.5 9.5,6.55C10.26,6.2 11.11,6 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69Z
-
-$mol_lights_toggle $mol_check_icon
-	Icon <= Lights_icon $mol_icon_brightness_4
-	hint @ \Toggle lights
-	checked? <=> lights? false
+$eve_flex $eve_surface
+	direction? \row
+	justify_content? \flex-start
+	align_items? \stretch
+	wrap? \nowrap
+	- потом подумать про спейсинги отдельно, 
+	- чтобы можно было прокинуть переменную типа или var(--SPx4) или shortcut типа SPx4
+	gap? null
 
 $mol_stack $mol_view
 
@@ -559,6 +523,27 @@ $mol_grid_cell $mol_view
 	minimal_height 40
 
 $mol_grid_number $mol_grid_cell
+
+$mol_link $mol_view
+	uri \
+	dom_name \a
+	uri_off \
+	uri_native null
+	external false
+	attr *
+		^
+		href <= uri_unsafe <= uri_toggle \
+		title <= hint_safe <= hint \
+		target <= target \_self
+		download <= file_name \
+		mol_link_current <= current false
+		rel <= relation \
+	sub /$mol_view_content
+		<= title
+	arg *
+	event *
+		^
+		click? <=> click? <=> event_click? null
 
 $mol_image $mol_view
 	dom_name \img
@@ -809,15 +794,6 @@ $eve_text $eve_surface
 		<= Body $mol_text
 			text <= content \
 
-$eve_flex $eve_surface
-	direction? \row
-	justify_content? \flex-start
-	align_items? \stretch
-	wrap? \nowrap
-	- потом подумать про спейсинги отдельно, 
-	- чтобы можно было прокинуть переменную типа или var(--SPx4) или shortcut типа SPx4
-	gap? null
-
 $eve_link $eve_text
 	variant? \text
 	colors? \primary
@@ -825,6 +801,78 @@ $eve_link $eve_text
 	text_role \link_text
 	modifiers /
 		\underline
+
+$eve_button $eve_flex
+	interactive true
+	colors? \primary
+	variant? \solid
+	size? \m
+	
+	justify_content \center
+	align_items \center
+	
+	sub /
+		<= Label $eve_text
+			variant \text
+			colors? null
+			text_role <= label_text_role \button_label
+			content <= label \
+	- mol_button
+	enabled true
+	click?event null
+	event_click?event null
+	status? /
+	event *
+		^
+		click?event <=> activate?event <=> event_activate?event null
+		dblclick?event <=> clicks?event null
+		keydown?event <=> key_press?event <=> event_key_press?event null
+	attr *
+		^
+		disabled <= disabled false
+		role \button
+		tabindex <= tab_index 0
+		title <= hint_safe <= hint \
+	Speck $mol_speck
+		value <= error \
+
+$eve_identity_select $mol_select
+	- Переключатель идентики витрины: выбор закрепляет бренд за сессией,
+	- а в закреплённой сессии клик по опции даёт явное действие
+	- «Переключить на <бренд> →» — навигацию на адрес новой сессии.
+	hint @ \Identity..
+	switch_name? \
+	switch_text @ \Переключить на {brand} →
+	switch_hint @ \Новая сессия: идентика закреплена текущим рендером
+	switch_title \
+	switch_label \
+	switch_href \
+	Switch $eve_button
+		variant \ghost
+		label <= switch_label
+		hint <= switch_hint
+		click?event <=> switch_go?event null
+
+$eve_theme_select $mol_select
+	hint @ \Theme..
+
+$mol_icon_script $mol_icon path \M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2H8C6.3,2 5,3.3 5,5V16H16V17C16,17.6 16.4,18 17,18H18V5C18,4.4 18.4,4 19,4C19.6,4 20,4.4 20,5V6H22V5C22,3.3 20.7,2 19,2Z
+
+$mol_icon_script_text $mol_icon path \M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2C20.7,2 22,3.3 22,5V6H20V5C20,4.4 19.6,4 19,4C18.4,4 18,4.4 18,5V18H17C16.4,18 16,17.6 16,17V16H5V5C5,3.3 6.3,2 8,2H19M8,6V8H15V6H8M8,10V12H14V10H8Z
+
+$mol_link_source $mol_link
+	hint @ \Source code
+	sub /
+		<= Icon $mol_icon_script_text
+
+$mol_check_icon $mol_check
+
+$mol_icon_brightness_4 $mol_icon path \M12,18C11.11,18 10.26,17.8 9.5,17.45C11.56,16.5 13,14.42 13,12C13,9.58 11.56,7.5 9.5,6.55C10.26,6.2 11.11,6 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69Z
+
+$mol_lights_toggle $mol_check_icon
+	Icon <= Lights_icon $mol_icon_brightness_4
+	hint @ \Toggle lights
+	checked? <=> lights? false
 
 $eve_app_page_libraries $eve_page
 	title \Libraries
@@ -988,40 +1036,6 @@ $hyoo_tree_edit $mol_list
 								click? <=> item_delete_tree*? null
 								sub / \Truncate
 			<= List* $mol_list rows <= list*
-
-$eve_button $eve_flex
-	interactive true
-	colors? \primary
-	variant? \solid
-	size? \m
-	
-	justify_content \center
-	align_items \center
-	
-	sub /
-		<= Label $eve_text
-			variant \text
-			colors? null
-			text_role <= label_text_role \button_label
-			content <= label \
-	- mol_button
-	enabled true
-	click?event null
-	event_click?event null
-	status? /
-	event *
-		^
-		click?event <=> activate?event <=> event_activate?event null
-		dblclick?event <=> clicks?event null
-		keydown?event <=> key_press?event <=> event_key_press?event null
-	attr *
-		^
-		disabled <= disabled false
-		role \button
-		tabindex <= tab_index 0
-		title <= hint_safe <= hint \
-	Speck $mol_speck
-		value <= error \
 
 $eve_tab $eve_button
 	size? null
