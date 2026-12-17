@@ -18,7 +18,24 @@ namespace $.$$ {
 				return preset.names[ 0 ]
 			}
 
-			return this.$.$mol_lights() ? this.light() : this.dark()
+			// Auto: тема строго из активной идентики, по освещению экрана.
+			// Молчаливых замен на темы другой идентики не бывает.
+			const mode: $eve_palette_mode = this.$.$mol_lights() ? 'light' : 'dark'
+			const allowed = $eve_identity_theme_names()
+			const found = $eve_palette_theme_presets.find(
+				theme => allowed.includes( theme.name ) && theme.mode === mode
+			) ?? $eve_palette_theme_presets.find(
+				theme => allowed.includes( theme.name )
+			)
+
+			if( !found ) {
+				throw new $eve_identity_failure(
+					`В идентике «${ $eve_identity_active().name }» нет темы режима «${ mode }».`
+				)
+			}
+
+			$eve_identity_theme_assert( found.name )
+			return found.names[ 0 ]
 		}
 
 	}

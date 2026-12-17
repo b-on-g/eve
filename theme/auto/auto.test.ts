@@ -26,16 +26,22 @@ namespace $ {
 			$mol_assert_equal( view.theme(), preset!.names[ 0 ] )
 		},
 
-		'theme_auto: without preset theme follows screen lights'( $ ) {
+		'theme_auto: without preset theme follows screen lights within identity'( $ ) {
+			const allowed = $eve_palette_theme_presets.filter(
+				theme => $eve_identity_theme_names().includes( theme.name )
+			)
+			const light_theme = allowed.find( theme => theme.mode === 'light' )!
+			const dark_theme = allowed.find( theme => theme.mode === 'dark' )!
+
 			const light_ctx = Object.create( $ ) as any
 			light_ctx.$mol_lights = ()=> true
 			const light = $eve_testing_make( $eve_theme_auto, light_ctx, { preset: ()=> '' } )
-			$mol_assert_equal( light.theme(), light.light() )
+			$mol_assert_equal( light.theme(), light_theme.names[ 0 ] )
 
 			const dark_ctx = Object.create( $ ) as any
 			dark_ctx.$mol_lights = ()=> false
 			const dark = $eve_testing_make( $eve_theme_auto, dark_ctx, { preset: ()=> '' } )
-			$mol_assert_equal( dark.theme(), dark.dark() )
+			$mol_assert_equal( dark.theme(), dark_theme.names[ 0 ] )
 		},
 
 	} )

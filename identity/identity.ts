@@ -179,7 +179,7 @@ namespace $ {
 		if( session_pack.name === pack.name ) return
 		if( session_locked ) {
 			throw new $eve_identity_failure(
-				`Идентика «${ session_pack.name }» закреплена рендером: переключение на «${ pack.name }» в этой сессии запрещено. Переключение идентики — только новой сессией (identity selector → пребилд/перезагрузка).`
+				`Идентика «${ session_pack.name }» закреплена рендером: переключение на «${ pack.name }» в этой сессии запрещено. Переключение идентики — только новой сессией: перезагрузка с адресом «#!identity=${ pack.name }» (или «?identity=${ pack.name }»).`
 			)
 		}
 		session_pack = pack
